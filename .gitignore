@@ -1,0 +1,12 @@
+# Local environment and operating system files
+.DS_Store
+.netlify/
+node_modules/
+.env
+.env.*
+!.env.example
+
+# Keep original photography and project artwork local.
+/IMG/Home Page IMG/
+/IMG/mydp1.jpeg
+/PROJECTS/

@@ -1,0 +1,16 @@
+/* Cross-document transitions for direct page loads. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition { background: var(--paper, white); pointer-events: none; }
+  ::view-transition-old(root) {
+    animation: page-out .14s ease-in-out both;
+  }
+  ::view-transition-new(root) {
+    animation: page-in .32s .09s cubic-bezier(.22,.7,.28,1) both;
+  }
+  @keyframes page-out {
+    to { opacity: 0; transform: translateY(-4px); }
+  }
+  @keyframes page-in {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+}

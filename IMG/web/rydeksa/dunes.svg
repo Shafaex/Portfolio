@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 680 560" fill="none">
+  <defs>
+    <linearGradient id="sand" x2="1" y2=".24">
+      <stop stop-color="#b68944" stop-opacity="0"/>
+      <stop offset=".42" stop-color="#e9bd6b" stop-opacity=".85"/>
+      <stop offset=".7" stop-color="#976633" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#f7d99b"/>
+    </linearGradient>
+    <path id="ridge" d="M-90 465 C145 520 134 156 382 226 S590 115 790 6"/>
+    <g id="fold">
+      <use xlink:href="#ridge"/>
+      <use xlink:href="#ridge" transform="translate(0 8) skewY(.6)"/>
+      <use xlink:href="#ridge" transform="translate(0 16) skewY(1.2)"/>
+      <use xlink:href="#ridge" transform="translate(0 24) skewY(1.8)"/>
+    </g>
+    <g id="dune">
+      <use xlink:href="#fold"/>
+      <use xlink:href="#fold" transform="translate(0 32) skewY(2.4)"/>
+      <use xlink:href="#fold" transform="translate(0 64) skewY(4.8)"/>
+      <use xlink:href="#fold" transform="translate(0 96) skewY(7.2)"/>
+    </g>
+  </defs>
+  <g stroke="url(#sand)" stroke-width=".85">
+    <use xlink:href="#dune" opacity=".45"/>
+    <use xlink:href="#dune" transform="translate(0 128) skewY(9.5)" opacity=".22"/>
+    <use xlink:href="#dune" transform="translate(35 -119) skewY(-10)" opacity=".15"/>
+  </g>
+</svg>
