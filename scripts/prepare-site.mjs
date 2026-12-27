@@ -27,7 +27,10 @@ include('IMG/web/saint-martin', /^(?:shore|boats)\.webp$/);
 include('IMG/web/veggievan', /^(?:home|shop|basket|van)\.webp$/);
 include('IMG/web/rydeksa', /^(?:icon|map|pickup|vehicle|booking|guests|saved)\.webp$|^(?:app-store|dunes)\.svg$/);
 
-const output = mkdtempSync(join(tmpdir(), 'shafaex-site-'));
+// Netlify publishes a fixed directory. Manual builds still use a fresh temporary folder.
+const output = process.argv.includes('--netlify')
+  ? join(root, 'dist')
+  : mkdtempSync(join(tmpdir(), 'shafaex-site-'));
 for (const file of files) {
   const destination = join(output, file);
   mkdirSync(dirname(destination), { recursive: true });

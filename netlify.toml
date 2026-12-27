@@ -1,0 +1,3 @@
+[build]
+  command = "node scripts/prepare-site.mjs --netlify"
+  publish = "dist"
