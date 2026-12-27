@@ -17,12 +17,14 @@ Open `index.html` in a browser for a local preview. The site uses query paramete
 
 In `index.html`, use `data-feature` to include a project on the homepage with a short description. Entries follow document order by default. Use `data-home-order` to place entries after the unnumbered projects, and `data-feature-title` to override a section heading. Add videos to the appropriate channel in `.playlist` with a YouTube video ID and a local thumbnail.
 
-## Prepare the site
+## Publish
 
-With Node.js installed, run the following from the repository root.
+Each push to `main` triggers a Netlify build. Netlify runs `node scripts/prepare-site.mjs --netlify` and publishes `dist/` as configured in `netlify.toml`.
+
+To preview the public files locally before pushing, run the following from the repository root with Node.js installed.
 
 ```sh
 node scripts/prepare-site.mjs
 ```
 
-The script prints the path to a temporary folder containing the public files and Netlify redirects. It does not publish anything. Use that folder for deployment. When adding assets, check that the script includes them.
+The script prints the path to a temporary folder containing the public files and Netlify redirects. This local command does not publish anything. When adding assets, check that the script includes them.
