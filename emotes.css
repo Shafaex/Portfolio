@@ -14,20 +14,17 @@
 }
 .emote-cover img:first-child { --angle: -8deg; }
 .emote-cover img:last-child { --angle: 7deg; }
-.emote-feature {
+.cast {
   position: relative;
   isolation: isolate;
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: 42% 58%;
+  height: var(--art-height);
+  padding-inline: 5%;
   align-items: center;
-  overflow: clip;
-  border-radius: 20px;
-  color: #fff;
-  background: linear-gradient(112deg, #8e1016 4%, #bd1619 45%, #ef3b29 100%);
+  overflow: hidden;
+  background: linear-gradient(112deg, #9e1318, #e73724);
   --dots: #ffffff38;
 }
-.emote-feature::before, .emote-stage::before {
+.cast::before, .emote-stage::before {
   position: absolute;
   inset: 0;
   content: '';
@@ -35,19 +32,15 @@
   mask-image: linear-gradient(100deg,transparent 23%,black 85%);
   z-index: -1;
 }
-.emote-feature>div:first-child { padding: clamp(28px,3vw,44px) 0 clamp(28px,3vw,44px) clamp(28px,3vw,44px); }
-.emote-feature h2 { font-size: clamp(25px,2.5vw,32px); letter-spacing: -.045em; }
-.emote-feature p { font-size: 15px; color: #fff2ef; max-width: 31ch; margin-top: 8px; line-height: 1.55; }
-.emote-feature .inline-action { color: inherit; font-weight: 600; }
-.cast { align-self: end; padding-right: 3%; }
-.cast img { width: 30%; margin-inline: -3%; filter: drop-shadow(0 8px 13px #4606084a); }
-.cast img:first-child { --angle: -10deg; }
-.cast img:nth-child(2) { --angle: -4deg; width: 35%; }
-.cast img:nth-child(3) { --angle: 4deg; width: 32%; }
-.cast img:last-child { --angle: 10deg; }
+.cast img { width: 28%; margin-inline: -3%; transform: translateY(var(--lift)) rotate(var(--angle)); filter: drop-shadow(0 8px 13px #4606084a); }
+.cast img:first-child { --angle: -12deg; --lift: 12%; }
+.cast img:nth-child(2) { --angle: -5deg; --lift: -12%; width: 33%; }
+.cast img:nth-child(3) { --angle: 5deg; --lift: 12%; width: 32%; }
+.cast img:last-child { --angle: 12deg; --lift: -12%; }
 @media (hover:hover) {
-  .entry:hover .emote-cover img, .emote-feature:hover .cast img { transform: rotate(0deg) translateY(4%); }
-  .emote-feature:hover .cast img:nth-child(even) { transform: rotate(3deg) translateY(1%); }
+  .entry:hover .emote-cover img { transform: rotate(0deg) translateY(4%); }
+  .emote-feature:hover .cast img { transform: translateY(calc(var(--lift) - 5%)) rotate(-4deg); }
+  .emote-feature:hover .cast img:nth-child(even) { transform: translateY(calc(var(--lift) + 5%)) rotate(3deg); }
 }
 
 /* The four preview palettes are independent of the Selected Work covers. */
@@ -221,12 +214,6 @@
   .emote-grid button { padding: 10px 0 7px; gap: 5px; border-radius: 14px; }
 }
 @media(max-width:640px) {
-  .emote-feature { grid-template-columns: 1fr; }
-  .emote-feature>div:first-child { padding: 25px 25px 10px; }
-  .emote-feature p { max-width: 38ch; }
-  .emote-feature .inline-action { margin-top: 14px; }
-  .cast { margin: 0 20px; }
-  .cast img { max-width: 128px; }
   #view-emotes { padding-top: 28px; }
   #view-emotes .back { margin-bottom: 12px; }
   #view-emotes .lead { margin-top: 10px; }

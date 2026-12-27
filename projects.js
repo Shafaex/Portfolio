@@ -22,11 +22,19 @@
     button.setAttribute('aria-label', title);
     button.innerHTML = '<svg aria-hidden="true"><use href="#i-' + icon + '"/></svg>';
     picker.append(button);
-    return {image, button, title, copy, src:'IMG/web/rydeksa/' + file + '.webp'};
+    // Stack descriptions in one grid cell so changing screens never moves the controls.
+    const description = document.createElement('div');
+    const heading = document.createElement('h3');
+    const detail = document.createElement('p');
+    heading.textContent = title;
+    detail.textContent = copy;
+    description.append(heading, detail);
+    description.setAttribute('aria-hidden', 'true');
+    caption.append(description);
+    return {image, button, description, src:'IMG/web/rydeksa/' + file + '.webp'};
   });
   initTour({project, device, picker, track, screens, update(screen) {
-    caption.querySelector('h3').textContent = screen.title;
-    caption.querySelector('p').textContent = screen.copy;
+    screens.forEach(({description}) => description.setAttribute('aria-hidden', description !== screen.description));
   }});
 })();
 
@@ -244,50 +252,80 @@ function initTour({project, device, picker, track, screens, update}) {
   reset();
 }
 
-// Load the original film only on a deliberate play request. Keep the
-// poster in place while the player connects, with a direct link below.
+// Keep one inline player for the two channels. No YouTube requests until play.
 (() => {
   const stage = find('.film-still');
   const poster = find('.film-poster');
   const close = find('.film-close');
-  const link = find('.film h2 a');
-  const videoId = new URL(link.href).searchParams.get('v');
+  const link = find('.film-credit a');
+  const title = link.querySelector('span');
+  const caption = find('.screening p');
+  const description = caption.textContent;
+  const tracks = all('.playlist .track');
   let player;
+  let current;
 
+  function identify(track) {
+    current?.removeAttribute('aria-current');
+    current = track;
+    track.setAttribute('aria-current', 'true');
+    title.textContent = track.querySelector('span').textContent;
+    link.href = 'https://www.youtube.com/watch?v=' + track.dataset.video;
+    caption.textContent = track === tracks[0] ? description : track.closest('.channel').querySelector('h3').textContent.trim();
+  }
   function stop() {
     player?.remove();
     player = null;
     close.hidden = true;
     poster.removeAttribute('aria-busy');
     poster.removeAttribute('aria-hidden');
+    poster.classList.remove('switching');
     poster.tabIndex = 0;
+    identify(tracks[0]);
   }
-  poster.addEventListener('click', () => {
-    if (localFile) return link.click();
-    if (player) return;
+  function play(track) {
+    if (localFile) {
+      window.open('https://www.youtube.com/watch?v=' + track.dataset.video, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    const bounds = stage.getBoundingClientRect();
+    if (bounds.top < 84 || bounds.bottom > innerHeight) {
+      stage.scrollIntoView({block:'start', behavior:scrollLinkedHeader.matches ? 'smooth' : 'instant'});
+    }
+    if (player && current === track) {
+      player.focus({preventScroll:true});
+      return;
+    }
+    player?.remove();
+    poster.classList.toggle('switching', track !== tracks[0]);
+    identify(track);
     const frame = document.createElement('iframe');
-    frame.title = 'Saint Martin’s Island on YouTube';
+    frame.title = title.textContent + ' on YouTube';
     frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     frame.allowFullscreen = true;
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    frame.src = 'https://www.youtube-nocookie.com/embed/' + videoId + '?playsinline=1&rel=0&autoplay=1';
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + track.dataset.video + '?playsinline=1&rel=0&autoplay=1';
     frame.onload = () => {
       if (frame !== player) return;
       frame.classList.add('ready');
       poster.removeAttribute('aria-busy');
-      if (document.activeElement === poster) frame.focus({preventScroll:true});
+      if (document.activeElement === poster || document.activeElement === track) frame.focus({preventScroll:true});
       poster.setAttribute('aria-hidden', 'true');
       poster.tabIndex = -1;
     };
     player = frame;
     poster.setAttribute('aria-busy', 'true');
+    poster.tabIndex = -1;
     close.hidden = false;
     stage.append(frame);
-  });
+  }
+  poster.onclick = () => play(tracks[0]);
+  tracks.forEach(track => track.onclick = () => play(track));
   close.onclick = () => {
     stop();
     poster.focus({preventScroll:true});
   };
   window.addEventListener('portfolio:navigate', stop);
   window.addEventListener('pagehide', stop);
+  stop();
 })();

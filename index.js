@@ -113,22 +113,23 @@ routes.set('/connect', 'contact');
 const localFile = location.protocol === 'file:';
 const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + name;
 
-// Opt projects into the homepage with data-feature. Their order, titles
-// and destinations follow the Projects page.
+// Projects follow document order unless their homepage placement is explicit.
 const workList = find('.work-list');
-for (const project of all('.project-grid > [data-feature]')) {
+const featuredWork = all('#view-projects [data-feature]');
+featuredWork.sort((a,b) => (a.dataset.homeOrder || 0) - (b.dataset.homeOrder || 0));
+for (const project of featuredWork) {
   const item = find('#work-entry').content.firstElementChild.cloneNode(true);
   const entry = item.querySelector('a');
   const cover = item.querySelector('.work-cover');
   const heading = project.querySelector('h2');
-  item.querySelector('h3').textContent = heading.textContent.trim();
+  item.querySelector('h3').textContent = project.dataset.featureTitle || heading.textContent.trim();
   item.querySelector('.entry-copy span').textContent = project.dataset.feature;
 
   if (project.id) {
     entry.href = paths.projects;
     entry.dataset.project = project.id;
   } else {
-    const link = project.matches('a') ? project : project.querySelector('h2 a, .inline-action');
+    const link = project.matches('a') ? project : project.querySelector('.project-heading a');
     entry.href = link.getAttribute('href');
     if (link.target) {
       entry.target = link.target;

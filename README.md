@@ -11,11 +11,11 @@ Open `index.html` in a browser for a local preview. The site uses query paramete
 ## Edit
 
 - **Pages and navigation** — `index.html`, `index.css` and `index.js`.
-- **Project previews** — `projects.js` handles the RydeKSA and VeggieVan tours and the Saint Martin’s Island player. RydeKSA styles live in `rydeksa.css`.
+- **Project previews** — `projects.js` handles the RydeKSA and VeggieVan tours and the shared SHafaex and SpecBuff player. RydeKSA styles live in `rydeksa.css`.
 - **Emotes and contact** — Each has a matching JavaScript and CSS file.
 - **Assets** — `IMG/web/` holds optimized images by project. Brochure images live in `IMG/Brochure/`. Shared fonts and transitions live in `assets/`.
 
-To reorder featured work, move the project elements inside `.project-grid` in `index.html`. The homepage follows their order and uses each `data-feature` value as the short description.
+In `index.html`, use `data-feature` to include a project on the homepage with a short description. Entries follow document order by default. Use `data-home-order` to place entries after the unnumbered projects, and `data-feature-title` to override a section heading. Add videos to the appropriate channel in `.playlist` with a YouTube video ID and a local thumbnail.
 
 ## Prepare the site
 

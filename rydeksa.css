@@ -1,5 +1,5 @@
 /* RydeKSA uses the same night palette in both portfolio themes. */
-#rydeksa, .ryde-cover {
+.ryde-stage, .ryde-cover {
   position: relative;
   isolation: isolate;
   background: #141311;
@@ -22,43 +22,34 @@
   .entry:hover .ryde-cover img { transform: scale(1.08); }
 }
 
-#rydeksa {
-  --gold: #e5c17a;
-  --inset: clamp(28px,5.3cqi,56px);
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: 46% 1fr;
-  grid-template-areas: 'info device';
-  align-items: center;
-  column-gap: 4%;
-  padding: clamp(22px,3cqi,32px) var(--inset);
-  border-radius: 24px;
-  scroll-margin-top: 84px;
-}
 #rydeksa:focus { outline: none; }
-#rydeksa :focus-visible { outline-color: var(--gold); }
-.ryde-info { grid-area: info; display: grid; grid-template-areas: "intro" "tour" "links"; gap: clamp(16px,2.3cqi,24px); }
-.ryde-intro { grid-area: intro; }
-.ryde-intro h2 {
-  display: flex;
+#ryde-title img { width: 1.36em; border-radius: 22%; }
+.app-store img { width: clamp(90px,24cqi,112px); }
+.ryde-stage {
+  --gold: #e5c17a;
+  display: grid;
+  grid-template-columns: 41% 1fr;
+  gap: 7%;
   align-items: center;
-  gap: .42em;
-  font-size: clamp(32px,4.4cqi,45px);
-  line-height: 1.14;
-  font-weight: 600;
-  letter-spacing: -.055em;
+  justify-items: center;
+  padding: 17px 6%;
+  background: linear-gradient(90deg, transparent 25%, #141311b3 66%),
+    url("IMG/web/rydeksa/dunes.svg") center / cover no-repeat,
+    radial-gradient(ellipse at 22% 60%, #574127, transparent 58%), #141311;
 }
-.ryde-intro img { width: 1.4em; border-radius: 22%; }
-#rydeksa p { color: #c7c4bd; line-height: 1.6; }
-.ryde-intro p { margin-top: 16px; font-size: clamp(16px,1.68cqi,17px); }
-.ryde-intro a { text-decoration: underline; text-underline-offset: 4px; }
-.ryde-tour { grid-area: tour; }
+.ryde-stage :focus-visible { outline-color: var(--gold); }
+.ryde-tour { width: 100%; display: grid; gap: 18px; }
+.ryde-caption { display: grid; grid-row: 1; align-items: center; }
+.ryde-caption > div { grid-area: 1 / 1; }
+.ryde-caption [aria-hidden=true] { visibility: hidden; }
+.ryde-caption h3 { font-size: clamp(15px,4cqi,19px); line-height: 1.22; }
+.ryde-caption p { margin-top: 7px; line-height: 1.45; font-size: clamp(13px,3.2cqi,14px); color: #d6d1c9; }
 .ryde-picker {
   display: grid;
-  grid-template-columns: repeat(6,minmax(0,1fr));
+  grid-template-columns: repeat(3,minmax(0,1fr));
   padding: 4px;
   max-width: 354px;
-  background: #ffffff0c;
+  background: #272521;
   border-radius: 18px;
   box-shadow: inset 0 0 0 1px #fff1;
 }
@@ -71,41 +62,9 @@
   transition: background-color .16s, color .16s;
 }
 .ryde-picker [aria-pressed=true] { background: var(--gold); color: #1d170e; }
-.ryde-caption h3 { font-size: 18px; margin: 16px 0 5px; }
-.ryde-caption p { font-size: 15px; min-height: 3.2em; max-width: 39ch; }
-.ryde-links {
-  grid-area: links;
-  align-self: start;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px clamp(16px,2.6cqi,28px);
-
-}
-.ryde-links a {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--icon-gap);
-  min-height: 44px;
-  font-size: 14px;
-  font-weight: 550;
-  border-radius: 6px;
-  color: var(--gold);
-}
-.ryde-links svg { width: var(--action-icon); height: var(--action-icon); }
-.ryde-stage { grid-area: device; display: flex; justify-content: center; align-items: center; }
-.ryde-stage::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 0 40%;
-  background: url("IMG/web/rydeksa/dunes.svg") center / cover no-repeat,
-    radial-gradient(ellipse, #58452d 0%, transparent 72%);
-  mask-image: linear-gradient(90deg,transparent,black 27%);
-}
 .ryde-device {
   position: relative;
-  width: clamp(175px,22cqi,220px);
+  width: min(100%,clamp(130px,36cqi - 14px,158px));
   border: 0;
   appearance: none;
   display: grid;
@@ -148,36 +107,11 @@
 .ryde-track img { flex: 0 0 100%; width: 100%; height: 100%; }
 @media (hover:hover) {
   .ryde-picker button[aria-pressed=false]:hover { background-color: #ffffff16; color: white; }
-  .ryde-links a:hover { color: white; }
 }
-@container (max-width: 850px) {
-  #rydeksa { column-gap: 2%; grid-template-columns: 49% 1fr; }
-  .ryde-caption p { min-height: 4.8em; }
-}
-@container (max-width: 650px) {
-  #rydeksa {
-    --inset: clamp(18px,6cqi,32px);
-    grid-template-columns: minmax(0,1fr);
-    grid-template-areas: 'intro' 'device' 'tour' 'links';
-    gap: 15px;
-    padding-block: 21px;
-    border-radius: 20px;
-  }
-  .ryde-info { display: contents; }
-  .ryde-intro h2 { font-size: 30px; }
-  .ryde-intro p { font-size: 15px; margin-top: 12px; }
-  .ryde-device { width: clamp(153px,min(48cqi, 21svh),196px); }
-  .ryde-stage { position: relative; margin-inline: calc(-1 * var(--inset)); }
-  .ryde-stage::before {
-    inset: -16px 0;
-    mask-image: linear-gradient(transparent,#000 20% 80%,transparent);
-  }
-  .ryde-picker { max-width: none; }
-  .ryde-caption h3 { font-size: 16px; margin: 12px 0 3px; }
-  .ryde-caption p { font-size: 14px; min-height: 3.2em; max-width: none; }
-}
-@container (max-width: 330px) {
-  .ryde-caption p { min-height: 4.8em; }
-  .ryde-links a { font-size: 13px; gap: 4px; }
-  .ryde-links { gap: 10px; }
+@container (max-width: 395px) {
+  .ryde-stage { padding: 16px 4%; grid-template-columns: 43% 1fr; gap: 5%; }
+  .ryde-picker { padding: 3px; }
+  .ryde-tour { gap: 12px; }
+  .ryde-picker button { min-height: 40px; }
+  .ryde-picker svg { width: 18px; height: 18px; }
 }
