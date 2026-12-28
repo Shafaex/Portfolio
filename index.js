@@ -47,7 +47,7 @@ function updateHeader() {
   // Ignore elastic overscroll at either end of the page.
   const y = Math.max(0, Math.min(scrollY, root.scrollHeight - root.clientHeight));
   if (mobile.matches) {
-    header.classList.toggle('hide-theme', y > 56);
+    header.classList.toggle('hide-theme', y > 42);
     mobileDock.follow(y, y - lastScroll);
     lastScroll = y;
     return;
@@ -182,33 +182,41 @@ const mobileDock = (() => {
   const dock = find('.dock');
   const row = find('.dock-row');
   const links = all('.dock a');
+  const baseLabels = links.map(link => link.getAttribute('aria-label') || '');
   let travel = 0;
   let gesture;
   let hold;
   let suppressClick = false;
 
   const compact = () => dock.classList.contains('compact');
-  const spot = link => dock.style.setProperty('--spot', links.indexOf(link));
+  const spot = link => {
+    const idx = links.indexOf(link);
+    if (idx >= 0) dock.style.setProperty('--spot', idx);
+  };
   const current = () => dock.querySelector('[aria-current]');
 
   function fold(value) {
     travel = 0;
     if (compact() === value) return;
     dock.classList.toggle('compact', value);
-    for (const link of links) {
+    links.forEach((link, i) => {
       const active = link.hasAttribute('aria-current');
       link.inert = value && !active;
-      link.setAttribute('aria-label', link.textContent.trim() + (value && active ? ', expand navigation' : ''));
-    }
+      link.setAttribute('aria-label', baseLabels[i] + (value && active ? ', expand navigation' : ''));
+    });
   }
 
   function follow(y, delta) {
     if (!delta || gesture || dock.querySelector(':focus-visible')) return;
     if (Math.sign(delta) !== Math.sign(travel)) travel = 0;
     travel += delta;
-    if (y <= 10 || travel <= -12) fold(false);
-    else if (y > 45 && travel >= 32) fold(true);
+    if (y <= 10 || travel <= -14) fold(false);
+    else if (y > 42 && travel >= 26) fold(true);
   }
+
+  find('.footer-top')?.addEventListener('click', () => {
+    window.scrollTo({top: 0, behavior: scrollLinkedHeader.matches ? 'smooth' : 'instant'});
+  });
 
   links.forEach((link, i) => {
     link.style.setProperty('--i', i);
