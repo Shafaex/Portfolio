@@ -1496,10 +1496,13 @@ setFold(Number(foldSlider.value));
   const expRows = all('#exp-spotlight .exp-row');
   let expActive = '';
   let sceneTimer = 0;
+  let sceneRaf = 0;
 
   function stopSceneLoop() {
     clearInterval(sceneTimer);
+    cancelAnimationFrame(sceneRaf);
     sceneTimer = 0;
+    sceneRaf = 0;
   }
 
   function renderExpScene(id) {
@@ -1557,71 +1560,244 @@ setFold(Number(foldSlider.value));
     }
 
     if (id === 'ix') {
-      const modes = {
-        linear: { ease: 'linear', ms: 520, label: 'linear · 520ms', d: 'M 10 66 L 310 10' },
-        smooth: { ease: 'cubic-bezier(.22, .76, .26, 1)', ms: 460, label: 'ease-out · 460ms', d: 'M 10 66 C 78 66, 98 10, 310 10' },
-        spring: { ease: 'cubic-bezier(.22, 1.34, .36, 1)', ms: 580, label: 'spring · 580ms', d: 'M 10 66 C 64 66, 70 -10, 178 14 C 228 24, 260 10, 310 10' }
+      // Real 60fps curve evaluators (t in [0..1] -> normalized position, spring overshoots > 1.0!)
+      const evalLinear = t => t;
+      const evalSmooth = t => 1 - Math.pow(1 - t, 3.2);
+      const evalSpring = t => {
+        if (t <= 0) return 0;
+        if (t >= 1) return 1;
+        // Underdamped harmonic oscillator: crisp overshoot (~1.16) & clean settle
+        return 1 - Math.exp(-5.4 * t) * (Math.cos(10.8 * t) + 0.5 * Math.sin(10.8 * t));
       };
+
+      const MODES = [
+        { key: 'linear', label: 'Linear', dur: 640, fn: evalLinear, info: 'linear · constant' },
+        { key: 'smooth', label: 'Smooth', dur: 580, fn: evalSmooth, info: 'ease-out · decel' },
+        { key: 'spring', label: 'Spring', dur: 880, fn: evalSpring, info: 'spring · overshoot' }
+      ];
+
+      // Pre-sample crisp SVG curve path & area polygon in viewBox 320 x 84 (y=72 is 0.0, y=22 is 1.0, y<22 is overshoot!)
+      const W = 320, Y0 = 72, Y1 = 22;
+      const samplePath = fn => {
+        const pts = [];
+        for (let i = 0; i <= 60; i++) {
+          const t = i / 60;
+          const x = 6 + t * (W - 12);
+          const y = Y0 - fn(t) * (Y0 - Y1);
+          pts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`);
+        }
+        return pts.join(' ');
+      };
+      const sampleArea = fn => `${samplePath(fn)} L ${W - 6} ${Y0} L 6 ${Y0} Z`;
+
       expStage.innerHTML = `
         <div class="exp-scene">
           <div class="ix-lab">
-            <div class="ix-track-box">
-              <div class="ix-rail"><span class="ix-puck" id="ix-puck"></span></div>
+            <div class="ix-header">
+              <span class="ix-hint"><span class="ix-hint-dot" aria-hidden="true"></span>Drag puck or switch curve</span>
+              <span class="ix-live-num" id="ix-meta">${MODES[2].info}</span>
+            </div>
+            <div class="ix-track-box" id="ix-track">
+              <div class="ix-rail" id="ix-rail">
+                <div class="ix-ticks" aria-hidden="true">
+                  <span class="is-end" style="left:8%"></span>
+                  <span style="left:28%"></span>
+                  <span style="left:48%"></span>
+                  <span style="left:68%"></span>
+                  <span class="is-end" style="left:88%"></span>
+                </div>
+                <span class="ix-rail-fill" id="ix-fill"></span>
+                <span class="ix-ghost" data-g="0"></span>
+                <span class="ix-ghost" data-g="1"></span>
+                <span class="ix-ghost" data-g="2"></span>
+                <span class="ix-ghost" data-g="3"></span>
+                <span class="ix-puck" id="ix-puck"></span>
+              </div>
             </div>
             <div class="ix-graph">
-              <svg viewBox="0 0 320 76" aria-hidden="true">
-                <line x1="0" y1="66" x2="320" y2="66" stroke="var(--line)" stroke-width="1"/>
-                <line x1="0" y1="10" x2="320" y2="10" stroke="var(--line)" stroke-width="1"/>
-                <path d="M 10 66 L 310 10" stroke="var(--line)" stroke-width="1.25" stroke-dasharray="4 4" fill="none"/>
-                <path id="ix-curve" d="${modes.spring.d}" stroke="var(--accent)" stroke-width="2.2" fill="none"/>
-                <circle cx="10" cy="66" r="3.5" fill="var(--accent)" stroke="none"/>
-                <circle cx="310" cy="10" r="3.5" fill="var(--accent)" stroke="none"/>
+              <span class="ix-graph-label">target 1.0</span>
+              <svg viewBox="0 0 320 84" aria-hidden="true">
+                <defs>
+                  <linearGradient id="ix-grad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="var(--accent)" stop-opacity=".22"/>
+                    <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <line x1="6" y1="72" x2="314" y2="72" stroke="var(--line)" stroke-width="1"/>
+                <line x1="6" y1="22" x2="314" y2="22" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3 4" opacity=".4"/>
+                <path id="ix-area" d="${sampleArea(evalSpring)}" fill="url(#ix-grad)" stroke="none"/>
+                <path id="ix-curve" d="${samplePath(evalSpring)}" stroke="var(--accent)" stroke-width="2.2" fill="none"/>
+                <line id="ix-scan" x1="6" y1="22" x2="6" y2="72" stroke="var(--accent)" stroke-width="1" stroke-dasharray="2 3" opacity=".55"/>
+                <circle id="ix-play-halo" cx="6" cy="72" r="9" fill="var(--accent)" opacity=".22" stroke="none"/>
+                <circle id="ix-play-dot" cx="6" cy="72" r="4.2" fill="var(--accent)" stroke="none"/>
               </svg>
             </div>
             <div class="ix-foot">
               <div class="ix-pills" role="group" aria-label="Motion curve">
-                <button type="button" data-mode="linear">Linear</button>
-                <button type="button" data-mode="smooth">Smooth</button>
-                <button type="button" data-mode="spring" class="is-on">Spring</button>
+                <span class="ix-pill-thumb" id="ix-pill-thumb" style="transform:translateX(200%)" aria-hidden="true"></span>
+                <button type="button" data-idx="0">Linear</button>
+                <button type="button" data-idx="1">Smooth</button>
+                <button type="button" data-idx="2" class="is-on">Spring</button>
               </div>
-              <span class="ix-meta" id="ix-meta">${modes.spring.label}</span>
+              <button type="button" class="ix-replay" id="ix-replay" aria-label="Replay motion">
+                <svg aria-hidden="true"><use href="#i-flip"/></svg>Replay
+              </button>
             </div>
           </div>
         </div>`;
 
+      const trackBox = find('#ix-track');
+      const rail = find('#ix-rail');
+      const fill = find('#ix-fill');
       const puck = find('#ix-puck');
-      const rail = puck?.parentElement;
-      const curve = find('#ix-curve');
-      const meta = find('#ix-meta');
-      const btns = all('#exp-stage .ix-pills button');
-      let modeKey = 'spring';
-      let dir = 1;
+      const ghosts = all('#exp-stage .ix-ghost');
+      const areaEl = find('#ix-area');
+      const curveEl = find('#ix-curve');
+      const scanEl = find('#ix-scan');
+      const playHalo = find('#ix-play-halo');
+      const playDot = find('#ix-play-dot');
+      const metaEl = find('#ix-meta');
+      const pillThumb = find('#ix-pill-thumb');
+      const pillBtns = all('#exp-stage .ix-pills button');
+      const replayBtn = find('#ix-replay');
 
-      const kick = () => {
-        if (!puck || !rail) return;
-        const m = modes[modeKey];
-        const maxX = Math.max(0, rail.clientWidth - 24);
-        puck.style.transition = `transform ${m.ms}ms ${m.ease}`;
-        puck.style.transform = `translate(${dir > 0 ? maxX : 0}px, -50%)`;
-        dir *= -1;
-      };
+      let modeIdx = 2; // Start on Spring
+      let fromVal = 0;
+      let toVal = 1;
+      let pos = 0;
+      let animStart = 0;
+      let paused = false;
+      let dragging = false;
+      let autoPauseUntil = 0;
+      const trail = [0, 0, 0, 0, 0, 0, 0, 0];
 
-      btns.forEach(b => {
-        b.addEventListener('click', () => {
-          modeKey = b.dataset.mode;
-          btns.forEach(x => x.classList.toggle('is-on', x === b));
-          if (curve) curve.setAttribute('d', modes[modeKey].d);
-          if (meta) meta.textContent = modes[modeKey].label;
-          kick();
+      function triggerRun(nextTarget) {
+        fromVal = pos;
+        toVal = nextTarget;
+        animStart = performance.now();
+        paused = false;
+      }
+
+      function paintVisual(pNorm, tCurve, velocity) {
+        if (!rail || !puck) return;
+        const w = rail.clientWidth || 1;
+        const toPx = v => (0.08 + v * 0.80) * w;
+        const px = toPx(pNorm);
+        const startPx = toPx(0);
+        const stretch = Math.min(0.22, Math.abs(velocity) * 0.055);
+        puck.style.transform = `translate3d(${px.toFixed(1)}px, -50%, 0) translateX(-50%) scale(${(1 + stretch).toFixed(3)}, ${(1 - stretch * 0.52).toFixed(3)})`;
+        if (fill) {
+          fill.style.left = Math.min(startPx, px).toFixed(1) + 'px';
+          fill.style.width = Math.max(0, Math.abs(px - startPx)).toFixed(1) + 'px';
+        }
+
+        // Onion-skin ghost echoes show actual motion spacing
+        trail.pop();
+        trail.unshift(pNorm);
+        ghosts.forEach((g, i) => {
+          const gp = trail[(i + 1) * 2 - 1] ?? pNorm;
+          const dist = Math.abs(gp - pNorm);
+          const op = Math.min(0.32, dist * 1.45) * (1 - i * 0.2);
+          g.style.opacity = op.toFixed(3);
+          g.style.transform = `translate3d(${toPx(gp).toFixed(1)}px, -50%, 0) translateX(-50%) scale(${(0.92 - i * 0.12).toFixed(2)})`;
         });
+
+        // Live synchronized playhead riding along the SVG curve
+        const m = MODES[modeIdx];
+        const cx = 6 + tCurve * (W - 12);
+        const cy = Y0 - m.fn(tCurve) * (Y0 - Y1);
+        scanEl?.setAttribute('x1', cx.toFixed(1));
+        scanEl?.setAttribute('x2', cx.toFixed(1));
+        scanEl?.setAttribute('y1', Math.min(cy, Y0).toFixed(1));
+        playHalo?.setAttribute('cx', cx.toFixed(1));
+        playHalo?.setAttribute('cy', cy.toFixed(1));
+        playDot?.setAttribute('cx', cx.toFixed(1));
+        playDot?.setAttribute('cy', cy.toFixed(1));
+      }
+
+      let lastPos = 0;
+      function tick(now) {
+        sceneRaf = requestAnimationFrame(tick);
+        if (view.hidden) return;
+        const m = MODES[modeIdx];
+        if (dragging) {
+          paintVisual(pos, Math.max(0, Math.min(1, pos)), pos - lastPos);
+          lastPos = pos;
+          return;
+        }
+        const elapsed = now - animStart;
+        const t = Math.max(0, Math.min(1, elapsed / m.dur));
+        const eased = m.fn(t);
+        pos = fromVal + (toVal - fromVal) * eased;
+        const vel = (pos - lastPos) * 16;
+        lastPos = pos;
+        paintVisual(pos, t, vel);
+
+        // Auto-bounce back & forth calmly every ~1.5s if user isn't dragging
+        if (scrollLinkedHeader.matches && !paused && t >= 1 && now > autoPauseUntil && elapsed > m.dur + 680) {
+          triggerRun(toVal > 0.5 ? 0 : 1);
+        }
+      }
+
+      function setMode(idx) {
+        modeIdx = idx;
+        const m = MODES[idx];
+        pillBtns.forEach((b, i) => b.classList.toggle('is-on', i === idx));
+        if (pillThumb) {
+          pillThumb.style.transition = `transform ${m.dur * 0.65}ms ${idx === 0 ? 'linear' : idx === 1 ? 'cubic-bezier(.22,.76,.26,1)' : 'cubic-bezier(.22,1.28,.36,1)'}`;
+          pillThumb.style.transform = `translateX(${idx * 100}%)`;
+        }
+        areaEl?.setAttribute('d', sampleArea(m.fn));
+        curveEl?.setAttribute('d', samplePath(m.fn));
+        if (metaEl) metaEl.textContent = m.info;
+        pos = 0;
+        lastPos = 0;
+        trail.fill(0);
+        triggerRun(1);
+      }
+
+      pillBtns.forEach((b, i) => b.addEventListener('click', () => setMode(i)));
+      replayBtn?.addEventListener('click', () => {
+        pos = 0;
+        lastPos = 0;
+        trail.fill(0);
+        triggerRun(1);
       });
 
-      requestAnimationFrame(() => setTimeout(kick, 60));
-      if (scrollLinkedHeader.matches) {
-        sceneTimer = setInterval(() => {
-          if (!view.hidden) kick();
-        }, 1250);
-      }
+      // Drag or click anywhere on the physics rail!
+      const fracFromEvent = e => {
+        const r = rail.getBoundingClientRect();
+        const raw = (e.clientX - r.left) / (r.width || 1);
+        return Math.max(-0.08, Math.min(1.12, (raw - 0.08) / 0.80));
+      };
+      let dragStartX = 0;
+      let dragMoved = false;
+      trackBox?.addEventListener('pointerdown', e => {
+        dragging = true;
+        dragMoved = false;
+        dragStartX = e.clientX;
+        trackBox.classList.add('is-dragging');
+        trackBox.setPointerCapture(e.pointerId);
+        pos = fracFromEvent(e);
+      });
+      trackBox?.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        if (Math.abs(e.clientX - dragStartX) > 3) dragMoved = true;
+        pos = fracFromEvent(e);
+      });
+      const releaseDrag = e => {
+        if (!dragging) return;
+        dragging = false;
+        trackBox.classList.remove('is-dragging');
+        autoPauseUntil = performance.now() + 2600;
+        const target = dragMoved ? (pos >= 0.5 ? 1 : 0) : (toVal > 0.5 ? 0 : 1);
+        triggerRun(target);
+      };
+      trackBox?.addEventListener('pointerup', releaseDrag);
+      trackBox?.addEventListener('pointercancel', releaseDrag);
+
+      triggerRun(1);
+      sceneRaf = requestAnimationFrame(tick);
       return;
     }
 

@@ -1733,28 +1733,55 @@ footer { margin-top: clamp(128px, 15vw, 208px); }
 .ai-node-tag { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ai-node.is-running .ai-node-tag { color: var(--accent); font-weight: 540; }
 
-/* Scene 2: Live Interactive Physics Playground */
+/* Scene 2: 60fps Real-Physics Interaction Design Playground */
 .ix-lab {
   width: 100%;
-  border-radius: 16px;
-  padding: 18px;
-  background: var(--exp-card-bg);
-  border: 1px solid var(--exp-card-border);
-  box-shadow: var(--exp-shadow);
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
-.ix-track-box {
-  position: relative;
-  height: 52px;
-  border-radius: 12px;
-  background: var(--exp-well);
-  border: 1px solid var(--line);
-  padding: 0 22px;
+.ix-header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px;
 }
+.ix-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 530;
+  color: var(--muted);
+}
+.ix-hint-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.ix-live-num {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  font-weight: 550;
+}
+.ix-track-box {
+  position: relative;
+  height: 68px;
+  border-radius: 14px;
+  background: var(--exp-card-bg);
+  border: 1px solid var(--exp-card-border);
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+  transition: border-color .2s ease;
+}
+.ix-track-box:hover { border-color: color-mix(in srgb, var(--accent) 42%, var(--exp-card-border)); }
 .ix-rail {
   position: relative;
   width: 100%;
@@ -1762,7 +1789,33 @@ footer { margin-top: clamp(128px, 15vw, 208px); }
   background: var(--exp-card-border);
   border-radius: 2px;
 }
-.ix-puck {
+.ix-ticks {
+  position: absolute;
+  inset: -8px 0;
+  pointer-events: none;
+}
+.ix-ticks span {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 18px;
+  background: var(--line);
+}
+.ix-ticks span.is-end {
+  background: color-mix(in srgb, var(--accent) 70%, var(--line));
+}
+.ix-rail-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 0;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: .55;
+  pointer-events: none;
+}
+.ix-ghost {
   position: absolute;
   left: 0;
   top: 50%;
@@ -1770,18 +1823,52 @@ footer { margin-top: clamp(128px, 15vw, 208px); }
   height: 24px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 20%, transparent);
-  transform: translate(0, -50%);
-  will-change: transform;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  will-change: transform, opacity;
 }
+.ix-puck {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent), 0 6px 16px -4px rgb(0 0 0 / 55%);
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  will-change: transform;
+  z-index: 3;
+}
+.ix-puck::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: var(--paper);
+  opacity: .9;
+}
+.ix-track-box.is-dragging .ix-puck { cursor: grabbing; }
 .ix-graph {
-  height: 92px;
-  border-radius: 12px;
-  background: var(--exp-well);
-  border: 1px solid var(--line);
-  padding: 12px 16px;
+  position: relative;
+  height: 112px;
+  border-radius: 14px;
+  background: var(--exp-card-bg);
+  border: 1px solid var(--exp-card-border);
+  padding: 14px 18px 12px;
 }
 .ix-graph svg { width: 100%; height: 100%; overflow: visible; }
+.ix-graph-label {
+  position: absolute;
+  right: 12px;
+  top: 8px;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  opacity: .72;
+  pointer-events: none;
+}
 .ix-foot {
   display: flex;
   align-items: center;
@@ -1790,33 +1877,55 @@ footer { margin-top: clamp(128px, 15vw, 208px); }
   flex-wrap: wrap;
 }
 .ix-pills {
-  display: inline-flex;
-  gap: 4px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   padding: 3px;
-  border-radius: 10px;
-  background: var(--exp-well);
-  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--exp-card-bg);
+  border: 1px solid var(--exp-card-border);
+}
+.ix-pill-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(33.333% - 2px);
+  border-radius: 8px;
+  background: var(--accent);
+  transition: transform .42s cubic-bezier(.22, 1.24, .36, 1);
+  pointer-events: none;
 }
 .ix-pills button {
-  height: 28px;
-  padding: 0 11px;
-  border-radius: 7px;
+  position: relative;
+  z-index: 1;
+  height: 29px;
+  padding: 0 13px;
+  border-radius: 8px;
   font-size: 12.5px;
-  font-weight: 540;
+  font-weight: 560;
   color: var(--muted);
-  transition: background-color .18s, color .18s;
+  transition: color .18s ease;
 }
 .ix-pills button:hover { color: var(--ink); }
-.ix-pills button.is-on {
-  background: var(--accent);
-  color: var(--paper);
-}
-.ix-meta {
+.ix-pills button.is-on { color: var(--paper); }
+.ix-replay {
+  height: 33px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: var(--exp-card-bg);
+  border: 1px solid var(--exp-card-border);
   font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: var(--accent);
-  font-weight: 530;
+  font-weight: 540;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color .18s, border-color .18s, transform .18s var(--ease-out);
 }
+.ix-replay svg { width: 13px; height: 13px; }
+.ix-replay:hover { color: var(--ink); border-color: color-mix(in srgb, var(--accent) 45%, var(--exp-card-border)); }
+.ix-replay:active { transform: scale(.95); }
 
 /* Scene 3: Crisp Matte iPhone Micro-App (Zero Blurry Glass) */
 .mob-frame {
