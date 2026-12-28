@@ -751,7 +751,7 @@ navigate();
     const width = stage.clientWidth;
     if (!width) return false;
     stageWidth = width;
-    const wantsScroll = mobile.matches || width < 540;
+    const wantsScroll = mobile.matches || width < 620;
     if (wantsScroll) {
       if (mode !== 'scroll') {
         stopLoop();
@@ -780,21 +780,21 @@ navigate();
     stage.classList.add('is-ready');
 
     // Scale base icon size smoothly for 15 icons + 3 separators inside the MacBook Air display.
-    base = Math.max(30, Math.min(46, Math.floor((width - 24) / 21.4)));
-    gap = Math.max(5, Math.round(base * .17));
-    sepGap = Math.max(10, Math.round(base * .28));
-    padX = Math.max(9, Math.round(base * .25));
-    padTop = Math.max(8, Math.round(base * .19));
-    padBottom = Math.max(12, Math.round(base * .27));
-    maxScale = motion.matches ? 1.66 : 1;
-    maxLift = motion.matches ? Math.round(base * .19) : 0;
-    influence = base * 3.15;
+    base = Math.max(26, Math.min(48, Math.floor((width - 20) / 19.6)));
+    gap = Math.max(5, Math.round(base * .145));
+    sepGap = Math.max(9, Math.round(base * .23));
+    padX = Math.max(9, Math.round(base * .23));
+    padTop = Math.max(8, Math.round(base * .17));
+    padBottom = Math.max(12, Math.round(base * .25));
+    maxScale = motion.matches ? 1.54 : 1;
+    maxLift = motion.matches ? Math.round(base * .09) : 0;
+    influence = base * 2.65;
 
     const shelfHeight = base + padTop + padBottom;
-    const stageHeight = Math.ceil(base * maxScale + maxLift + padBottom + 36);
+    const stageHeight = Math.ceil(base * maxScale + maxLift + padBottom + 38);
     stage.style.height = stageHeight + 'px';
     shelf.style.height = shelfHeight + 'px';
-    shelf.style.borderRadius = Math.round(shelfHeight * .29) + 'px';
+    shelf.style.borderRadius = Math.round(shelfHeight * .28) + 'px';
 
     const sepHeight = Math.round(base * .72);
     const sepBottom = padBottom + Math.round((base - sepHeight) / 2);
@@ -913,13 +913,19 @@ navigate();
     }
 
     const targetActivity = pointerInside ? 1 : 0;
-    const actAlpha = 1 - Math.exp(-22 * dt);
+    const actAlpha = 1 - Math.exp(-(pointerInside ? 32 : 18) * dt);
     activity += (targetActivity - activity) * actAlpha;
     if (Math.abs(targetActivity - activity) < .001) activity = targetActivity;
 
-    // Critically damped macOS spring integrator (2 substeps for 60/120/144Hz stability).
-    const stiffness = 360;
-    const damping = 35;
+    // Remap pointer proportionally onto unmagnified shelf coordinates so edge icons reach 100% peak without drift.
+    const innerLive = Math.max(1, shelfWidth - padX * 2);
+    const innerRest = Math.max(1, restRight - restLeft);
+    const relX = (pointerX - (shelfLeft + padX)) / innerLive;
+    const mappedX = restLeft + Math.max(-.15, Math.min(1.15, relX)) * innerRest;
+
+    // Pure critically damped macOS spring integrator (zeta = 1.0, 2 substeps for 60/120/144Hz butter).
+    const stiffness = 540;
+    const damping = 46.5;
     const subDt = dt / 2;
     let maxEnergy = Math.abs(targetActivity - activity);
 
@@ -927,7 +933,7 @@ navigate();
       let target = 1;
       if (motion.matches) {
         if (activity > .001) {
-          const d = Math.abs(pointerX - restCenters[i]);
+          const d = Math.abs(mappedX - restCenters[i]);
           if (d < influence) {
             const c = Math.cos((d / influence) * (Math.PI / 2));
             target = Math.max(target, 1 + (maxScale - 1) * activity * c * c);
@@ -1028,24 +1034,25 @@ navigate();
     }
     if (hoverIndex !== prevHover) syncDisplay();
 
-    // Smoothly track & pop the floating macOS tooltip.
+    // Track & pop the floating macOS tooltip crisply above the hovered icon.
     const tipIndex = hoverIndex >= 0 ? hoverIndex : focusIndex;
     if (tipIndex >= 0) {
       const s = liveScales[tipIndex];
       const lift = maxScale > 1 ? Math.max(0, (s - 1) / (maxScale - 1)) * maxLift : 0;
       const targetTipX = liveCenters[tipIndex];
-      const targetTipY = -(padBottom + base * s + lift + 11);
-      if (!tipVisible || !motion.matches) {
+      const targetTipY = -(padBottom + base * s + lift + 12);
+      const switched = hoverIndex !== prevHover;
+      if (!tipVisible || switched || !motion.matches) {
         tipX = targetTipX;
         tipY = targetTipY;
-        tipScale = motion.matches ? .92 : 1;
+        tipScale = !tipVisible && motion.matches ? .94 : 1;
         tipVisible = true;
       } else {
-        const tAlpha = 1 - Math.exp(-34 * dt);
+        const tAlpha = 1 - Math.exp(-42 * dt);
         tipX += (targetTipX - tipX) * tAlpha;
         tipY += (targetTipY - tipY) * tAlpha;
       }
-      const sAlpha = 1 - Math.exp(-28 * dt);
+      const sAlpha = 1 - Math.exp(-32 * dt);
       tipScale += (1 - tipScale) * sAlpha;
       if (Math.abs(1 - tipScale) < .002) tipScale = 1;
       else maxEnergy = Math.max(maxEnergy, Math.abs(1 - tipScale));
@@ -1054,7 +1061,7 @@ navigate();
       }
     } else {
       tipVisible = false;
-      tipScale = .92;
+      tipScale = .94;
     }
 
     render();
