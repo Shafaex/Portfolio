@@ -1177,44 +1177,34 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   .introduction { padding-top: 146px; }
 }
 
-/* Toolkit: macOS-style interactive dock with GPU-composited magnification. */
-.toolkit { margin-top: clamp(72px, 9vw, 112px); }
-.toolkit-heading {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px 28px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--line);
+/* Essentials: centered Apple-style header + macOS interactive dock. */
+.toolkit {
+  --tk-pad-b: max(0px, calc(164px - clamp(128px, 15vw, 208px)));
+  position: relative;
+  margin-top: clamp(44px, 5.5vw, 64px);
+  padding-top: clamp(40px, 5vw, 56px);
+  padding-bottom: var(--tk-pad-b);
+  border-top: 1px solid var(--line);
 }
-.tk-intro { max-width: 640px; min-width: 0; }
+.toolkit-heading {
+  max-width: 660px;
+  margin-inline: auto;
+  text-align: center;
+}
+.toolkit-heading h2 {
+  font-size: clamp(24px, 2.6vw, 30px);
+  font-weight: 600;
+  letter-spacing: -.038em;
+  line-height: 1.2;
+}
 .tk-lead {
-  margin-top: 8px;
+  margin: 10px auto 0;
   color: var(--muted);
   font-size: 14.5px;
   line-height: 1.65;
-  text-align: left;
-  text-wrap: pretty;
+  text-align: center;
+  text-wrap: balance;
 }
-.tk-filter { display: inline-flex; flex: none; gap: 2px; padding: 4px; max-width: 100%; }
-.tk-filter button {
-  padding: 0 14px;
-  line-height: 32px;
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 510;
-  letter-spacing: -.01em;
-  white-space: nowrap;
-  transition: color .2s, background-color .2s, box-shadow .2s;
-}
-.tk-filter [aria-pressed="true"] {
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--edge);
-}
-@media (hover:hover) { .tk-filter button:hover { color: var(--ink); } }
 
 .tk-stage {
   position: relative;
@@ -1240,7 +1230,7 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
 /* Desktop / wide dock: GPU-composited macOS magnification with zero reflow. */
 .tk-stage.is-ready {
   display: block;
-  margin-top: 6px;
+  margin-top: 4px;
   contain: layout style;
 }
 .tk-stage.is-ready .tk-app {
@@ -1447,18 +1437,42 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   .tk-stage.is-rising { transition: opacity .48s ease-out, transform .72s cubic-bezier(.16,1,.3,1); }
 }
 
-/* Frameless Apple-style centered editorial showcase beneath the dock. */
-.tk-card {
+/* Frameless Apple-style centered editorial showcase: floats in the footer gap with zero layout shift. */
+.tk-reveal {
+  position: absolute;
+  left: 50%;
+  top: calc(100% - var(--tk-pad-b));
   width: min(560px, 100%);
-  min-height: 118px;
-  margin: 26px auto 0;
+  padding-top: 22px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(-50%, -6px, 0);
+  pointer-events: none;
+  transition:
+    opacity .22s ease,
+    transform .32s cubic-bezier(.22,1,.36,1),
+    visibility 0s linear .22s;
+  will-change: opacity, transform;
+}
+.tk-reveal.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(-50%, 0, 0);
+  pointer-events: auto;
+  transition:
+    opacity .24s ease,
+    transform .34s cubic-bezier(.22,1,.36,1),
+    visibility 0s linear 0s;
+}
+.tk-card {
+  width: 100%;
   text-align: center;
 }
-.tk-card:empty { display: none; }
 .tk-card-body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding: 2px 4px 6px;
 }
 .tk-eyebrow {
   display: block;
@@ -1550,11 +1564,13 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
 }
 
 @media (max-width: 600px) {
-  .toolkit-heading { flex-direction: column; align-items: flex-start; gap: 14px; }
-  .tk-filter { overflow-x: auto; scrollbar-width: none; }
-  .tk-filter::-webkit-scrollbar { display: none; }
-  .tk-filter button { padding: 0 11px; font-size: 12.5px; }
-  .tk-card { margin-top: 22px; min-height: 110px; }
+  .toolkit {
+    --tk-pad-b: 68px;
+    margin-top: 40px;
+    padding-top: 36px;
+  }
+  .tk-lead { font-size: 14px; }
+  .tk-reveal { padding-top: 18px; }
   .tk-card h3 { font-size: 19px; }
   .tk-card p { font-size: 14px; }
   .tk-chip { white-space: normal; line-height: 1.3; min-height: 28px; padding-block: 4px; }

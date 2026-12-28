@@ -476,7 +476,7 @@ dialog.addEventListener('touchend', e => {
 
 navigate();
 
-// Essentials: macOS-style dock with damped spring magnification, press bounce & glass sheen.
+// Essentials: macOS-style dock with damped spring magnification, hover preview & click pin.
 (() => {
   const toolkit = find('.toolkit');
   if (!toolkit) return;
@@ -484,27 +484,31 @@ navigate();
   const shelf = stage.querySelector('.tk-shelf');
   const dot = stage.querySelector('.tk-dot');
   const tip = stage.querySelector('.tk-tip');
+  const revealWrap = toolkit.querySelector('.tk-reveal');
   const card = toolkit.querySelector('.tk-card');
   const detailsRoot = toolkit.querySelector('.tk-details');
-  const filters = [...toolkit.querySelectorAll('.tk-filter button')];
   const nodes = [...stage.children].filter(el => el.classList.contains('tk-app') || el.classList.contains('tk-sep'));
   const apps = nodes.filter(el => el.classList.contains('tk-app'));
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 
-  let activeIndex = 0;
-  let filter = 'all';
+  let pinnedIndex = -1;
+  let shownIndex = -1;
+  let rovingIndex = 0;
+  let cardHovered = false;
+  let hideTimer = 0;
+
   let mode = ''; // 'dock' | 'scroll'
   let stageWidth = 0;
-  let base = 52;
+  let base = 50;
   let gap = 10;
-  let sepGap = 16;
+  let sepGap = 15;
   let padX = 14;
   let padTop = 10;
   let padBottom = 14;
   let maxScale = 1.66;
   let maxLift = 10;
-  let influence = 164;
+  let influence = 158;
 
   // Static rest centers (never read from live DOM rects during motion -> zero jitter).
   const restCenters = new Float64Array(apps.length);
@@ -567,61 +571,94 @@ navigate();
     ], {duration: 740});
   }
 
-  function updateCard(index, animateSwap) {
-    const app = apps[index];
-    const detail = detailsMap.get(app.dataset.tool);
-    if (!detail) return;
-    const bodyClone = detail.cloneNode(true);
-    bodyClone.removeAttribute('data-tool');
-    bodyClone.className = 'tk-card-body';
-    card.replaceChildren(bodyClone);
-    if (animateSwap && motion.matches) {
-      card.classList.remove('is-swapping');
-      void card.offsetWidth;
-      card.classList.add('is-swapping');
-    }
-    syncThemeChip();
-  }
-
   function syncThemeChip() {
     const chip = card.querySelector('[data-action="theme"] use');
     if (!chip) return;
     chip.setAttribute('href', root.dataset.theme === 'dark' ? '#i-sun' : '#i-moon');
   }
 
-  function select(index, {bounceIcon = false, focus = false, scroll = false, animateSwap = true} = {}) {
-    activeIndex = index;
+  function syncRoving() {
     apps.forEach((app, i) => {
-      app.setAttribute('aria-pressed', i === index ? 'true' : 'false');
-      app.tabIndex = i === index ? 0 : -1;
+      app.setAttribute('aria-pressed', i === pinnedIndex ? 'true' : 'false');
+      app.tabIndex = i === rovingIndex ? 0 : -1;
     });
-    if (bounceIcon) bounce(apps[index]);
-    if (focus) apps[index].focus();
-    updateCard(index, animateSwap);
-    if (mode === 'dock') {
-      dot.classList.add('is-on');
-      if (!motion.matches || !dotReady) {
-        dotX = liveCenters[index];
-        dotVel = 0;
-        dotReady = true;
-        render();
-      } else {
-        startLoop();
+  }
+
+  function showTool(index, {animateSwap = true} = {}) {
+    clearTimeout(hideTimer);
+    if (index < 0) {
+      shownIndex = -1;
+      revealWrap.classList.remove('is-open');
+      revealWrap.setAttribute('aria-hidden', 'true');
+      return;
+    }
+    const wasOpen = revealWrap.classList.contains('is-open');
+    const changed = index !== shownIndex;
+    shownIndex = index;
+    if (changed || !card.children.length) {
+      const app = apps[index];
+      const detail = detailsMap.get(app.dataset.tool);
+      if (!detail) return;
+      const bodyClone = detail.cloneNode(true);
+      bodyClone.removeAttribute('data-tool');
+      bodyClone.className = 'tk-card-body';
+      card.replaceChildren(bodyClone);
+      if (animateSwap && motion.matches) {
+        card.classList.remove('is-swapping');
+        void card.offsetWidth;
+        card.classList.add('is-swapping');
       }
-    } else if (scroll && mode === 'scroll') {
-      apps[index].scrollIntoView({behavior: motion.matches ? 'smooth' : 'auto', inline: 'center', block: 'nearest'});
+      syncThemeChip();
+    }
+    if (!wasOpen) {
+      revealWrap.classList.add('is-open');
+      revealWrap.setAttribute('aria-hidden', 'false');
     }
   }
 
-  function applyFilter(next) {
-    filter = next;
-    for (const btn of filters) btn.setAttribute('aria-pressed', btn.dataset.filter === next ? 'true' : 'false');
-    for (const app of apps) {
-      app.classList.toggle('is-dim', next !== 'all' && app.dataset.cat !== next);
+  function syncDisplay() {
+    clearTimeout(hideTimer);
+    const target = hoverIndex >= 0 ? hoverIndex : (focusIndex >= 0 ? focusIndex : pinnedIndex);
+    if (target >= 0) {
+      showTool(target);
+      return;
     }
-    if (next !== 'all' && apps[activeIndex].dataset.cat !== next) {
-      const firstMatch = apps.findIndex(app => app.dataset.cat === next);
-      if (firstMatch >= 0) select(firstMatch, {bounceIcon: true, scroll: true});
+    if (cardHovered) return;
+    // Brief grace delay lets a mouse glide from an icon down to its action chips.
+    hideTimer = setTimeout(() => {
+      if (hoverIndex < 0 && focusIndex < 0 && pinnedIndex < 0 && !cardHovered) {
+        showTool(-1);
+      }
+    }, 170);
+  }
+
+  function pin(index, {bounceIcon = false, focus = false, scroll = false} = {}) {
+    clearTimeout(hideTimer);
+    pinnedIndex = index;
+    if (index >= 0) rovingIndex = index;
+    syncRoving();
+    if (index >= 0) {
+      if (bounceIcon) bounce(apps[index]);
+      if (focus) apps[index].focus();
+      showTool(index);
+      if (mode === 'dock') {
+        dot.classList.add('is-on');
+        if (!motion.matches || !dotReady) {
+          dotX = liveCenters[index];
+          dotVel = 0;
+          dotReady = true;
+          render();
+        } else {
+          startLoop();
+        }
+      } else if (scroll && mode === 'scroll') {
+        apps[index].scrollIntoView({behavior: motion.matches ? 'smooth' : 'auto', inline: 'center', block: 'nearest'});
+      }
+    } else {
+      dot.classList.remove('is-on');
+      dotReady = false;
+      if (hoverIndex < 0 && focusIndex < 0) showTool(-1);
+      else syncDisplay();
     }
   }
 
@@ -667,7 +704,7 @@ navigate();
     influence = base * 3.15;
 
     const shelfHeight = base + padTop + padBottom;
-    const stageHeight = Math.ceil(base * maxScale + maxLift + padBottom + 44);
+    const stageHeight = Math.ceil(base * maxScale + maxLift + padBottom + 36);
     stage.style.height = stageHeight + 'px';
     shelf.style.height = shelfHeight + 'px';
     shelf.style.borderRadius = Math.round(shelfHeight * .29) + 'px';
@@ -684,7 +721,7 @@ navigate();
       }
     }
     dot.style.bottom = Math.max(3, Math.round((padBottom - 4) / 2)) + 'px';
-    dot.classList.add('is-on');
+    dot.classList.toggle('is-on', pinnedIndex >= 0);
 
     // Compute static unmagnified icon centers once for oscillation-free magnification.
     let totalRest = padX * 2;
@@ -707,10 +744,12 @@ navigate();
     restRight = cursor;
     dotReady = false;
     render();
-    dotX = liveCenters[activeIndex];
-    dotVel = 0;
-    dotReady = true;
-    dot.style.transform = `translate3d(${(dotX - 2).toFixed(2)}px,0,0)`;
+    if (pinnedIndex >= 0) {
+      dotX = liveCenters[pinnedIndex];
+      dotVel = 0;
+      dotReady = true;
+      dot.style.transform = `translate3d(${(dotX - 2).toFixed(2)}px,0,0)`;
+    }
     return true;
   }
 
@@ -754,8 +793,10 @@ navigate();
       if (idx < nodes.length - 1) cursor += gap;
     });
 
-    const activeDotX = dotReady ? dotX : liveCenters[activeIndex];
-    dot.style.transform = `translate3d(${(activeDotX - 2).toFixed(2)}px,0,0)`;
+    if (pinnedIndex >= 0) {
+      const activeDotX = dotReady ? dotX : liveCenters[pinnedIndex];
+      dot.style.transform = `translate3d(${(activeDotX - 2).toFixed(2)}px,0,0)`;
+    }
 
     const tipIndex = hoverIndex >= 0 ? hoverIndex : focusIndex;
     if (tipIndex >= 0) {
@@ -863,28 +904,31 @@ navigate();
       if (idx < nodes.length - 1) cursor += gap;
     });
 
-    // Spring-glide the active running dot beneath the selected icon.
-    const dotTarget = liveCenters[activeIndex];
-    if (!dotReady || !motion.matches) {
-      dotX = dotTarget;
-      dotVel = 0;
-      dotReady = true;
-    } else {
-      for (let s = 0; s < 2; s++) {
-        const acc = (dotTarget - dotX) * 420 - dotVel * 36;
-        dotVel += acc * subDt;
-        dotX += dotVel * subDt;
-      }
-      const dotErr = Math.abs(dotTarget - dotX);
-      if (dotErr < .08 && Math.abs(dotVel) < .5) {
+    // Spring-glide the active running dot beneath the pinned icon.
+    if (pinnedIndex >= 0) {
+      const dotTarget = liveCenters[pinnedIndex];
+      if (!dotReady || !motion.matches) {
         dotX = dotTarget;
         dotVel = 0;
+        dotReady = true;
       } else {
-        maxEnergy = Math.max(maxEnergy, dotErr * .01);
+        for (let s = 0; s < 2; s++) {
+          const acc = (dotTarget - dotX) * 420 - dotVel * 36;
+          dotVel += acc * subDt;
+          dotX += dotVel * subDt;
+        }
+        const dotErr = Math.abs(dotTarget - dotX);
+        if (dotErr < .08 && Math.abs(dotVel) < .5) {
+          dotX = dotTarget;
+          dotVel = 0;
+        } else {
+          maxEnergy = Math.max(maxEnergy, dotErr * .01);
+        }
       }
     }
 
-    // Identify closest icon for the floating macOS tooltip while hovering.
+    // Identify closest icon for hover preview and floating macOS tooltip.
+    const prevHover = hoverIndex;
     if (pointerInside) {
       let best = -1;
       let bestDist = Infinity;
@@ -900,6 +944,7 @@ navigate();
     } else {
       hoverIndex = -1;
     }
+    if (hoverIndex !== prevHover) syncDisplay();
 
     // Smoothly track & pop the floating macOS tooltip.
     const tipIndex = hoverIndex >= 0 ? hoverIndex : focusIndex;
@@ -975,6 +1020,7 @@ navigate();
     } else if (pointerInside) {
       pointerInside = false;
       hoverIndex = -1;
+      syncDisplay();
       startLoop();
     }
   });
@@ -983,45 +1029,67 @@ navigate();
     if (!pointerInside) return;
     pointerInside = false;
     hoverIndex = -1;
+    syncDisplay();
     startLoop();
+  });
+
+  // Keep hovered description open while moving onto its interactive chips.
+  revealWrap.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'mouse') return;
+    clearTimeout(hideTimer);
+    cardHovered = true;
+  });
+  revealWrap.addEventListener('pointerleave', event => {
+    if (event.pointerType !== 'mouse') return;
+    cardHovered = false;
+    syncDisplay();
   });
 
   apps.forEach((app, index) => {
     app.addEventListener('click', () => {
-      if (filter !== 'all' && app.dataset.cat !== filter) applyFilter('all');
-      select(index, {bounceIcon: true, scroll: true});
+      if (pinnedIndex === index) pin(-1);
+      else pin(index, {bounceIcon: true, scroll: true});
     });
     app.addEventListener('focus', () => {
-      focusIndex = app.matches(':focus-visible') ? index : -1;
-      if (index !== activeIndex) select(index, {animateSwap: true, scroll: true});
-      startLoop();
+      rovingIndex = index;
+      syncRoving();
+      if (app.matches(':focus-visible')) {
+        focusIndex = index;
+        syncDisplay();
+        startLoop();
+      }
     });
     app.addEventListener('blur', () => {
       if (focusIndex === index) {
         focusIndex = -1;
+        syncDisplay();
         startLoop();
       }
     });
   });
 
   stage.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && pinnedIndex >= 0) {
+      pin(-1);
+      return;
+    }
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
-    const visible = apps.map((app, i) => ({app, i}))
-      .filter(({app}) => filter === 'all' || app.dataset.cat === filter)
-      .map(({i}) => i);
-    if (!visible.length) return;
-    let pos = visible.indexOf(activeIndex);
-    if (pos < 0) pos = 0;
-    if (event.key === 'Home') pos = 0;
-    else if (event.key === 'End') pos = visible.length - 1;
-    else pos = (pos + (event.key === 'ArrowRight' ? 1 : -1) + visible.length) % visible.length;
-    select(visible[pos], {focus: true, scroll: true});
+    let next = rovingIndex;
+    if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = apps.length - 1;
+    else next = (rovingIndex + (event.key === 'ArrowRight' ? 1 : -1) + apps.length) % apps.length;
+    rovingIndex = next;
+    syncRoving();
+    apps[next].focus();
   });
 
-  for (const btn of filters) {
-    btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
-  }
+  // Clicking outside the dock and readout unpins the active tool.
+  document.addEventListener('pointerdown', event => {
+    if (pinnedIndex < 0) return;
+    if (stage.contains(event.target) || card.contains(event.target)) return;
+    pin(-1);
+  });
 
   // Creative actions on the HTML, CSS and JavaScript detail chips.
   card.addEventListener('click', event => {
@@ -1072,11 +1140,13 @@ navigate();
 
   window.addEventListener('portfolio:navigate', () => {
     stopLoop();
+    cardHovered = false;
+    pin(-1);
     toolkit.classList.remove('is-blueprint');
     if (!find('#view-about').hidden) requestAnimationFrame(computeMetrics);
   });
 
-  select(0, {animateSwap: false});
+  syncRoving();
   computeMetrics();
 })();
 
