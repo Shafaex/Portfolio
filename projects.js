@@ -33,7 +33,16 @@
     caption.append(description);
     return {image, button, description, src:'IMG/web/rydeksa/' + file + '.webp'};
   });
-  initTour({project, device, picker, track, screens, update(screen) {
+  const progress = document.createElement('div');
+  progress.className = 'ryde-progress';
+  progress.setAttribute('aria-hidden', 'true');
+  const number = n => String(n).padStart(2, '0');
+  progress.dataset.total = number(screens.length);
+  progress.append(document.createElement('span'));
+  caption.before(progress);
+  initTour({project, device, picker, track, screens, update(screen, index) {
+    progress.dataset.current = number(index + 1);
+    progress.style.setProperty('--progress', (index + 1) / screens.length);
     screens.forEach(({description}) => description.setAttribute('aria-hidden', description !== screen.description));
   }});
 })();
@@ -164,6 +173,14 @@ function initTour({project, device, picker, track, screens, update}) {
   project.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('a')) return;
     const keys = {ArrowLeft:target - 1, ArrowRight:target + 1, Home:0, End:last};
+    if (picker.contains(event.target) && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+      const columns = getComputedStyle(picker).gridTemplateColumns.split(' ').length;
+      if (columns >= screens.length) return;
+      // After a swipe the focused button may differ from the displayed screen.
+      const focused = screens.findIndex(screen => screen.button === event.target);
+      keys.ArrowUp = focused - columns;
+      keys.ArrowDown = focused + columns;
+    }
     if (!Object.hasOwn(keys, event.key)) return;
     event.preventDefault();
     select(keys[event.key]);

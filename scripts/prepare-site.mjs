@@ -10,7 +10,7 @@ const files = [
   'rydeksa.css', 'projects.js',
   'assets/transitions.css', 'assets/fonts/LICENSE', 'assets/fonts/inter-latin-wght-normal.woff2',
   'IMG/favicon.png', 'IMG/web/profile.webp', 'IMG/web/about.webp', 'IMG/web/contact-qr.png',
-  'IMG/web/ils.webp', 'IMG/web/final-cut-pro.png',
+  'IMG/web/ils.webp', 'IMG/web/ps.webp', 'IMG/web/final-cut-pro.png',
   'IMG/web/html.webp', 'IMG/web/css.webp', 'IMG/web/js.webp',
 ];
 
@@ -23,7 +23,7 @@ include('IMG/Brochure', /^project-brochure-\d+\.jpg$/);
 include('IMG/web/home', /^\d+(-preview)?\.webp$/);
 include('IMG/web/emotes', /^\d+-\d+a?\.webp$/);
 include('IMG/web/toolkit', /\.(svg|jpg)$/);
-include('IMG/web/saint-martin', /^(?:shore|boats)\.webp$/);
+include('IMG/web/saint-martin', /^(?:anchored|horizon)\.webp$/);
 include('IMG/web/youtube', /^(?:shafaex|specbuff|qP_HXfvKE8A|z6UdZNKzVfM|iPz-lw3oodY)\.jpg$/);
 include('IMG/web/veggievan', /^(?:home|shop|basket|van)\.webp$/);
 include('IMG/web/rydeksa', /^(?:icon|map|pickup|vehicle|booking|guests|saved)\.webp$|^(?:app-store|dunes)\.svg$/);

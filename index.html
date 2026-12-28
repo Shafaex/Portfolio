@@ -78,15 +78,49 @@
       <a href="/projects">Projects</a>
       <a href="/contact">Contact</a>
     </nav>
-    <button type="button" class="glass menu-toggle" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false">
-      <span>Home</span>
-      <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m2.5 5.25 5.5 5.5 5.5-5.5"/></svg>
-    </button>
     <button type="button" class="glass theme" aria-label="Switch to light theme">
       <svg class="moon"><use href="#i-moon"/></svg>
       <svg class="sun"><use href="#i-sun"/></svg>
     </button>
   </header>
+  <nav class="dock" aria-label="Main navigation">
+    <div class="dock-glass" aria-hidden="true"></div>
+    <div class="dock-row">
+      <span class="dock-selection" aria-hidden="true"></span>
+      <a href="/" draggable="false" aria-label="Home">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path class="line" d="M3 10.6q0-1.4 1.2-2.4L10.3 3Q12 1.5 13.7 3l6.1 5.2q1.2 1 1.2 2.4V20q0 1.5-1.5 1.5h-4.4V15a3.1 3.1 0 0 0-6.2 0v6.5H4.5Q3 21.5 3 20Z"/>
+          <path class="solid" d="M1.6 10.8q0-2 1.8-3.6L9.7 2q2.3-2 4.6 0l6.3 5.2q1.8 1.6 1.8 3.6v9.3q0 2.4-2.4 2.4h-3.7q-1.4 0-1.4-1.4v-6a2.9 2.9 0 0 0-5.8 0v6q0 1.4-1.4 1.4H4q-2.4 0-2.4-2.4Z"/>
+        </svg>
+        <span class="dock-label" aria-hidden="true">Home</span>
+      </a>
+      <a href="/timeline" draggable="false" aria-label="Timeline">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <g class="line"><path d="M2.3 10A9.55 9.55 0 1 1 4.5 18M2.1 5v5.2h5.2M12 6.5V12l3.6 2.2"/></g>
+          <path class="solid" fill-rule="evenodd" d="M12 1a11 11 0 1 0 .01 0ZM11 6.5a1 1 0 0 1 2 0v4.9l3.3 2a1 1 0 0 1-1 1.75l-3.8-2.3q-.5-.25-.5-.86Z"/>
+        </svg>
+        <span class="dock-label" aria-hidden="true">Timeline</span>
+      </a>
+      <a href="/projects" draggable="false" aria-label="Projects">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path class="line" d="M2 7q0-3 3-3h3.7q1 0 1.6.75L12 6.6h7q3 0 3 3v7.5q0 3-3 3H5q-3 0-3-3zM2 10h20"/>
+          <path class="solid" d="M1 7q0-4 4-4h4q1.3 0 2.1 1L13 6h6q4 0 4 3H1zm0 4h22v6q0 4-4 4H5q-4 0-4-4Z"/>
+        </svg>
+        <span class="dock-label" aria-hidden="true">Projects</span>
+      </a>
+      <a href="/contact" draggable="false" aria-label="Contact">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path class="line" d="M3.3 3.6 20 2.3q2.4-.2 1.6 2.2l-6.4 16q-.9 2.2-2.3.3L9 14 2 6q-1.7-2.1 1.3-2.4ZM9 14l6.3-6"/>
+          <path class="solid" d="M3.3 2.7 20 1.3q3.8-.2 2.5 3.6L16 21q-1.6 3.5-4 .3l-3.2-6.2 7.6-7a1 1 0 0 0-1.4-1.5l-7.3 6.7L1.2 6.6Q-1 3 3.3 2.7Z"/>
+        </svg>
+        <span class="dock-label" aria-hidden="true">Contact</span>
+      </a>
+      <a href="/about" draggable="false" aria-label="About">
+        <span class="dock-portrait"><img alt="" src="IMG/web/profile.webp"></span>
+        <span class="dock-label" aria-hidden="true">About</span>
+      </a>
+    </div>
+  </nav>
   <main id="content" tabindex="-1">
     <section id="view-home" class="page">
       <div class="wrap introduction">
@@ -102,36 +136,80 @@
       <div class="gallery" aria-label="Photo gallery" role="group">
         <div class="filmstrip"></div>
       </div>
-      <div class="wrap columns">
-        <section class="selected">
-          <div class="featured-heading">
-            <h2 class="eyebrow">Featured projects</h2>
-            <a href="/projects">View all <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          </div>
-          <ul class="work-list"></ul>
-          <template id="work-entry">
-            <li>
-              <a class="entry">
-                <div class="work-cover" aria-hidden="true"></div>
-                <div class="entry-copy">
-                  <h3></h3>
-                  <span></span>
+      <section class="wrap selected" aria-labelledby="selected-title">
+        <div class="home-heading">
+          <h2 id="selected-title">Featured Projects</h2>
+          <a class="inline-action" href="/projects">All projects <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+        <ul class="work-list" id="work-list">
+          <li>
+            <a class="entry is-preview" href="/projects" data-project="rydeksa">
+              <div class="work-art ride-art" aria-hidden="true">
+                <img loading="lazy" src="IMG/web/rydeksa/map.webp" width="600" height="1298" alt="">
+                <img loading="lazy" src="IMG/web/rydeksa/pickup.webp" width="600" height="1298" alt="">
+              </div>
+              <div class="work-label">
+                <img src="IMG/web/rydeksa/icon.webp" loading="lazy" alt="">
+                <div>
+                  <h3>RydeKSA</h3>
+                  <p>Ride booking app in Riyadh, Saudi</p>
                 </div>
                 <svg aria-hidden="true"><use href="#i-up"/></svg>
-              </a>
-            </li>
-          </template>
-        </section>
-        <aside class="history">
-          <h2 class="eyebrow"><svg><use href="#i-history"/></svg>Timeline</h2>
-          <ol>
-            <li><span class="mark"><svg><use href="#i-grad"/></svg></span><div>North South University<small>Business administration</small></div><time datetime="2024">2024 – Present</time></li>
-            <li><span class="mark cs">CS50</span><div>Harvard CS50<small>Computer science course</small></div><time>2023</time></li>
-            <li><span class="mark"><svg><use href="#i-code"/></svg></span><div>SuperSimpleDev<small>Web development</small></div><time>2022</time></li>
-          </ol>
-          <a class="inline-action" href="/timeline">Full timeline <svg><use href="#i-arrow"/></svg></a>
-        </aside>
-      </div>
+              </div>
+            </a>
+          </li>
+          <li>
+            <a class="entry" href="/projects" data-project="veggievan">
+              <div class="work-art market-art" aria-hidden="true">
+                <img loading="lazy" src="IMG/web/veggievan/home.webp" width="1350" height="840" alt="">
+              </div>
+              <div class="work-label">
+                <img src="IMG/web/veggievan/van.webp" loading="lazy" alt="">
+                <div>
+                  <h3>VeggieVan</h3>
+                  <p>Online grocery store</p>
+                </div>
+                <svg aria-hidden="true"><use href="#i-up"/></svg>
+              </div>
+            </a>
+          </li>
+          <li>
+            <a class="entry" href="/emotes">
+              <div class="work-art chat-art" aria-hidden="true">
+                <img src="IMG/web/emotes/4-1.webp" loading="lazy" alt="">
+                <img src="IMG/web/emotes/1-4.webp" loading="lazy" alt="">
+                <img src="IMG/web/emotes/3-4.webp" loading="lazy" alt="">
+                <img src="IMG/web/emotes/2-1.webp" loading="lazy" alt="">
+              </div>
+              <div class="work-label">
+                <img src="IMG/web/emotes/1-4.webp" loading="lazy" alt="">
+                <div>
+                  <h3>Emotes for Twitch</h3>
+                  <p>Custom character artwork</p>
+                </div>
+                <svg aria-hidden="true"><use href="#i-up"/></svg>
+              </div>
+            </a>
+          </li>
+        </ul>
+        <div class="work-controls">
+          <span class="sr" role="status"></span>
+          <button aria-label="Previous project" aria-controls="work-list" disabled><svg aria-hidden="true"><use href="#i-left"/></svg></button>
+          <button aria-label="Next project" aria-controls="work-list"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
+        </div>
+      </section>
+      <section class="wrap journey" aria-labelledby="journey-title">
+        <div class="home-heading">
+          <h2 id="journey-title">Along the way</h2>
+          <a class="inline-action" href="/timeline">Full timeline <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+        <ol>
+          <li><time>2020</time><h3>Graphic design</h3><p>Udemy</p></li>
+          <li><time>2022</time><h3>Web development</h3><p>SuperSimpleDev</p></li>
+          <li><time>2023</time><h3>CS50</h3><p>Harvard University</p></li>
+          <li><time datetime="2024">2024 – Present</time><h3>Business administration</h3><p>North South University</p></li>
+        </ol>
+      </section>
     </section>
     <section id="view-about" class="wrap page inner" hidden>
       <div class="bio">
@@ -147,96 +225,143 @@
           <img class="portrait" src="IMG/web/about.webp" width="1000" height="1090" alt="Black and white portrait of Shafayat Uddin" loading="lazy">
         </div>
       </div>
-      <section class="toolkit" aria-labelledby="toolkit-title">
+      <section class="toolkit" aria-labelledby="essentials-title">
         <div class="toolkit-heading">
-          <h2 id="toolkit-title">Toolkit</h2>
+          <h2 id="essentials-title">Essentials</h2>
+          <div class="tk-filter glass" role="group" aria-label="Filter essentials">
+            <button type="button" aria-pressed="true" data-filter="all">All</button>
+            <button type="button" aria-pressed="false" data-filter="creative">Creative</button>
+            <button type="button" aria-pressed="false" data-filter="dev">Development</button>
+            <button type="button" aria-pressed="false" data-filter="biz">Marketing</button>
+          </div>
         </div>
-        <div id="toolkit-groups">
-          <div>
-            <h3>Business &amp; Marketing</h3>
-            <ul>
-              <li>
-                <button type="button" aria-expanded="false">
-                  <img src="IMG/web/toolkit/excel.svg" width="34" height="34" alt="" loading="lazy">
-                  <span>Microsoft Excel<small>Budgets and reports</small></span>
-                </button>
-              </li>
-              <li>
-                <button type="button" aria-expanded="false">
-                  <img src="IMG/web/toolkit/google-analytics.svg" width="34" height="34" alt="" loading="lazy">
-                  <span>Google Analytics<small>Website traffic</small></span>
-                </button>
-              </li>
-              <li>
-                <button type="button" aria-expanded="false">
-                  <img src="IMG/web/toolkit/google-ads.svg" width="34" height="34" alt="" loading="lazy">
-                  <span>Google Ads<small>Search campaigns</small></span>
-                </button>
-              </li>
-              <li>
-                <button type="button" aria-expanded="false">
-                  <img src="IMG/web/toolkit/meta-business-suite.jpg" width="34" height="34" alt="" loading="lazy">
-                  <span>Meta Business Suite<small>Post scheduling</small></span>
-                </button>
-              </li>
-            </ul>
+        <div class="tk-stage" role="toolbar" aria-label="Essentials" aria-controls="tk-card">
+          <span class="tk-shelf" aria-hidden="true"></span>
+          <button type="button" class="tk-app" data-tool="fcp" data-cat="creative" aria-label="Final Cut Pro"><span class="tk-icon tile-bare"><img src="IMG/web/final-cut-pro.png" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
+          <button type="button" class="tk-app" data-tool="figma" data-cat="creative" aria-label="Figma"><span class="tk-icon tile-dark"><img src="IMG/web/toolkit/figma.svg" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
+          <button type="button" class="tk-app" data-tool="photoshop" data-cat="creative" aria-label="Adobe Photoshop"><span class="tk-icon tile-full"><img src="IMG/web/ps.webp" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
+          <button type="button" class="tk-app" data-tool="illustrator" data-cat="creative" aria-label="Adobe Illustrator"><span class="tk-icon tile-full"><img src="IMG/web/ils.webp" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
+          <span class="tk-sep" aria-hidden="true"></span>
+          <button type="button" class="tk-app" data-tool="js" data-cat="dev" aria-label="JavaScript"><span class="tk-icon tile-full"><img src="IMG/web/js.webp" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
+          <button type="button" class="tk-app" data-tool="html" data-cat="dev" aria-label="HTML"><span class="tk-icon tile-light"><img src="IMG/web/html.webp" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
+          <button type="button" class="tk-app" data-tool="css" data-cat="dev" aria-label="CSS"><span class="tk-icon tile-light"><img src="IMG/web/css.webp" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
+          <button type="button" class="tk-app" data-tool="react-native" data-cat="dev" aria-label="React Native"><span class="tk-icon tile-dark"><img src="IMG/web/toolkit/react-native.svg" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
+          <span class="tk-sep" aria-hidden="true"></span>
+          <button type="button" class="tk-app" data-tool="excel" data-cat="biz" aria-label="Microsoft Excel"><span class="tk-icon tile-light"><img src="IMG/web/toolkit/excel.svg" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
+          <button type="button" class="tk-app" data-tool="analytics" data-cat="biz" aria-label="Google Analytics"><span class="tk-icon tile-light"><img src="IMG/web/toolkit/google-analytics.svg" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
+          <button type="button" class="tk-app" data-tool="ads" data-cat="biz" aria-label="Google Ads"><span class="tk-icon tile-light"><img src="IMG/web/toolkit/google-ads.svg" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
+          <button type="button" class="tk-app" data-tool="meta" data-cat="biz" aria-label="Meta Business Suite"><span class="tk-icon tile-full"><img src="IMG/web/toolkit/meta-business-suite.jpg" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
+          <span class="tk-dot" aria-hidden="true"></span>
+          <span class="tk-tip" aria-hidden="true"></span>
+        </div>
+        <div class="tk-card" id="tk-card" aria-live="polite"></div>
+        <p class="tk-outro">Tools change fast, so I care less about the list and more about what they help bring to life. Still, these are the ones that stay open on my screen.</p>
+        <div class="tk-details" hidden>
+          <div data-tool="illustrator">
+            <span class="tk-eyebrow">Creative</span>
+            <h3>Adobe Illustrator</h3>
+            <p>Custom emotes, print layouts and brand assets.</p>
+            <div class="tk-chips">
+              <a class="tk-chip" href="/emotes"><img src="IMG/web/emotes/1-4.webp" alt="" loading="lazy">Emotes for Twitch<svg class="tk-arrow" aria-hidden="true"><use href="#i-up"/></svg></a>
+              <a class="tk-chip" href="/brochure"><img src="IMG/Brochure/project-brochure-1.jpg" alt="" loading="lazy">Corporate bi-fold<svg class="tk-arrow" aria-hidden="true"><use href="#i-up"/></svg></a>
+            </div>
           </div>
-          <div>
-            <h3>Creative</h3>
-            <ul>
-              <li>
-                <button type="button" aria-expanded="false">
-                  <img src="IMG/web/ils.webp" width="34" height="34" alt="" loading="lazy">
-                  <span>Adobe Illustrator<small>Emotes and brochures</small></span>
-                </button>
-              </li>
-              <li>
-                <button type="button" aria-expanded="false">
-                  <img src="IMG/web/toolkit/figma.svg" width="34" height="34" alt="" loading="lazy">
-                  <span>Figma<small>Interface prototypes</small></span>
-                </button>
-              </li>
-              <li>
-                <button type="button" aria-expanded="false">
-                  <img src="IMG/web/final-cut-pro.png" width="34" height="34" alt="" loading="lazy">
-                  <span>Final Cut Pro<small>Video edits and sound</small></span>
-                </button>
-              </li>
-            </ul>
+          <div data-tool="photoshop">
+            <span class="tk-eyebrow">Creative</span>
+            <h3>Adobe Photoshop</h3>
+            <p>Photo retouching, thumbnails and print visuals.</p>
+            <div class="tk-chips">
+              <a class="tk-chip" href="/brochure"><img src="IMG/Brochure/project-brochure-1.jpg" alt="" loading="lazy">Corporate bi-fold<svg class="tk-arrow" aria-hidden="true"><use href="#i-up"/></svg></a>
+              <span class="tk-chip is-note"><span class="tk-glyph"><svg aria-hidden="true"><use href="#i-layers"/></svg></span>Photography &amp; thumbnails</span>
+            </div>
           </div>
-          <div>
-            <h3>Development</h3>
-            <ul>
-              <li>
-                <button type="button" aria-expanded="false">
-                  <img src="IMG/web/html.webp" width="34" height="34" alt="" loading="lazy">
-                  <span>HTML<small>Page structure</small></span>
-                </button>
-              </li>
-              <li>
-                <button type="button" aria-expanded="false">
-                  <img src="IMG/web/css.webp" width="34" height="34" alt="" loading="lazy">
-                  <span>CSS<small>Responsive layouts</small></span>
-                </button>
-              </li>
-              <li>
-                <button type="button" aria-expanded="false">
-                  <img src="IMG/web/js.webp" width="34" height="34" alt="" loading="lazy">
-                  <span>JavaScript<small>Interactive galleries</small></span>
-                </button>
-              </li>
-            </ul>
+          <div data-tool="figma">
+            <span class="tk-eyebrow">Creative</span>
+            <h3>Figma</h3>
+            <p>Interface prototypes and layout systems.</p>
+            <div class="tk-chips">
+              <a class="tk-chip" href="/projects" data-project="rydeksa"><img src="IMG/web/rydeksa/icon.webp" alt="" loading="lazy">RydeKSA<svg class="tk-arrow" aria-hidden="true"><use href="#i-up"/></svg></a>
+              <a class="tk-chip" href="/projects" data-project="veggievan"><img class="fit" src="IMG/web/veggievan/van.webp" alt="" loading="lazy">VeggieVan<svg class="tk-arrow" aria-hidden="true"><use href="#i-up"/></svg></a>
+            </div>
+          </div>
+          <div data-tool="fcp">
+            <span class="tk-eyebrow">Creative</span>
+            <h3>Final Cut Pro</h3>
+            <p>Video edits, pacing and sound.</p>
+            <div class="tk-chips">
+              <a class="tk-chip" href="/projects" data-project="saint-martin"><img src="IMG/web/youtube/shafaex.jpg" alt="" loading="lazy">SHafaex<svg class="tk-arrow" aria-hidden="true"><use href="#i-up"/></svg></a>
+              <a class="tk-chip" href="/projects" data-project="saint-martin"><img src="IMG/web/youtube/specbuff.jpg" alt="" loading="lazy">SpecBuff<svg class="tk-arrow" aria-hidden="true"><use href="#i-up"/></svg></a>
+            </div>
+          </div>
+          <div data-tool="html">
+            <span class="tk-eyebrow">Development</span>
+            <h3>HTML</h3>
+            <p>Semantic structure, down to the markup on this page.</p>
+            <div class="tk-chips">
+              <a class="tk-chip" href="/projects" data-project="veggievan"><img class="fit" src="IMG/web/veggievan/van.webp" alt="" loading="lazy">VeggieVan<svg class="tk-arrow" aria-hidden="true"><use href="#i-up"/></svg></a>
+              <button type="button" class="tk-chip" data-action="blueprint"><span class="tk-glyph"><svg aria-hidden="true"><use href="#i-code"/></svg></span>Built right here</button>
+            </div>
+          </div>
+          <div data-tool="css">
+            <span class="tk-eyebrow">Development</span>
+            <h3>CSS</h3>
+            <p>Responsive layouts, frosted glass and both themes.</p>
+            <div class="tk-chips">
+              <a class="tk-chip" href="/projects" data-project="veggievan"><img class="fit" src="IMG/web/veggievan/van.webp" alt="" loading="lazy">VeggieVan<svg class="tk-arrow" aria-hidden="true"><use href="#i-up"/></svg></a>
+              <button type="button" class="tk-chip" data-action="theme"><span class="tk-glyph"><svg aria-hidden="true"><use href="#i-sun"/></svg></span>Switch the lights</button>
+            </div>
+          </div>
+          <div data-tool="js">
+            <span class="tk-eyebrow">Development</span>
+            <h3>JavaScript</h3>
+            <p>Interactive galleries, transitions and the dock above.</p>
+            <div class="tk-chips">
+              <a class="tk-chip" href="/projects" data-project="veggievan"><img class="fit" src="IMG/web/veggievan/van.webp" alt="" loading="lazy">VeggieVan<svg class="tk-arrow" aria-hidden="true"><use href="#i-up"/></svg></a>
+              <button type="button" class="tk-chip" data-action="wave"><span class="tk-glyph"><svg aria-hidden="true"><use href="#i-up"/></svg></span>Send a wave</button>
+            </div>
+          </div>
+          <div data-tool="react-native">
+            <span class="tk-eyebrow">Development</span>
+            <h3>React Native</h3>
+            <p>Cross-platform mobile interfaces and app flows.</p>
+            <div class="tk-chips">
+              <a class="tk-chip" href="/projects" data-project="rydeksa"><img src="IMG/web/rydeksa/icon.webp" alt="" loading="lazy">RydeKSA<svg class="tk-arrow" aria-hidden="true"><use href="#i-up"/></svg></a>
+            </div>
+          </div>
+          <div data-tool="excel">
+            <span class="tk-eyebrow">Marketing</span>
+            <h3>Microsoft Excel</h3>
+            <p>Budgets, trackers and reports.</p>
+            <div class="tk-chips"><span class="tk-chip is-note"><span class="tk-glyph"><svg aria-hidden="true"><use href="#i-grad"/></svg></span>Personal &amp; university work</span></div>
+          </div>
+          <div data-tool="analytics">
+            <span class="tk-eyebrow">Marketing</span>
+            <h3>Google Analytics</h3>
+            <p>Website traffic and audience insights.</p>
+            <div class="tk-chips"><span class="tk-chip is-note"><span class="tk-glyph"><svg aria-hidden="true"><use href="#i-chart"/></svg></span>University &amp; web projects</span></div>
+          </div>
+          <div data-tool="ads">
+            <span class="tk-eyebrow">Marketing</span>
+            <h3>Google Ads</h3>
+            <p>Search campaigns and performance tracking.</p>
+            <div class="tk-chips"><span class="tk-chip is-note"><span class="tk-glyph"><svg aria-hidden="true"><use href="#i-work"/></svg></span>Client projects</span></div>
+          </div>
+          <div data-tool="meta">
+            <span class="tk-eyebrow">Marketing</span>
+            <h3>Meta Business Suite</h3>
+            <p>Post scheduling and page insights.</p>
+            <div class="tk-chips"><span class="tk-chip is-note"><span class="tk-glyph"><svg aria-hidden="true"><use href="#i-work"/></svg></span>Client projects</span></div>
           </div>
         </div>
       </section>
     </section>
     <section id="view-projects" class="wrap page inner" hidden>
       <div class="projects-intro">
-        <h1 class="page-title">Selected projects</h1>
-        <p>Personal and client work across software, design and film.</p>
+        <h1 class="page-title">Things I've built and worked on <span>over the years.</span></h1>
+        <p class="lead">Personal projects, freelance work and creative experiments across web development, graphic design and video editing, along with projects I’ve worked on with clients.</p>
       </div>
       <div class="project-grid">
-        <article id="rydeksa" data-feature="Private rides in Riyadh" aria-labelledby="ryde-title" tabindex="-1">
+        <article id="rydeksa" aria-labelledby="ryde-title" tabindex="-1">
           <div class="ryde-stage">
             <button class="ryde-device" type="button" aria-label="Show next RydeKSA screen">
               <span class="ryde-display">
@@ -252,11 +377,14 @@
           </div>
           <div class="project-heading">
             <h2 id="ryde-title"><a href="https://rydeksa.com/" target="_blank" rel="noopener noreferrer" aria-label="Visit RydeKSA website"><img src="IMG/web/rydeksa/icon.webp" width="256" height="256" alt="" loading="lazy">RydeKSA <svg aria-hidden="true"><use href="#i-up"/></svg></a></h2>
-            <a class="app-store" href="https://apps.apple.com/ml/app/rydeksa/id6797852332" target="_blank" rel="noopener noreferrer"><img src="IMG/web/rydeksa/app-store.svg" width="120" height="40" alt="Download on the App Store" loading="lazy"></a>
+            <div class="ryde-links">
+              <a class="app-store" href="https://apps.apple.com/ml/app/rydeksa/id6797852332" target="_blank" rel="noopener noreferrer"><img src="IMG/web/rydeksa/app-store.svg" width="120" height="40" alt="Download on the App Store" loading="lazy"></a>
+              <a class="inline-action" href="https://rydeksa.com/" target="_blank" rel="noopener noreferrer">Visit website <svg aria-hidden="true"><use href="#i-up"/></svg></a>
+            </div>
           </div>
           <p>An iOS app I <span data-collaborator>co-developed</span> for private and corporate transportation in Riyadh, Saudi Arabia.</p>
         </article>
-        <article class="veggie" data-feature="Produce delivery in Dhaka" data-thumbnail="IMG/web/veggievan/van.webp" aria-labelledby="veggie-title">
+        <article class="veggie" id="veggievan" tabindex="-1" aria-labelledby="veggie-title">
           <div class="veggie-tour">
             <button class="veggie-preview" type="button" aria-label="Show next VeggieVan page">
               <span class="veggie-track">
@@ -277,7 +405,14 @@
           </div>
           <p>An online vegetable storefront built for a university project.</p>
         </article>
-        <a class="emote-feature" data-feature="Four custom emote packs" href="/emotes">
+        <article class="print-card">
+          <div class="print-stage">
+            <a class="unfold" href="/brochure">Unfold <svg aria-hidden="true"><use href="#i-up"/></svg></a>
+          </div>
+          <div class="project-heading"><h2><a href="/brochure">Corporate bi-fold <svg aria-hidden="true"><use href="#i-up"/></svg></a></h2></div>
+          <p>Four takes on a corporate brochure, each designed around a single fold.</p>
+        </article>
+        <a class="emote-feature" href="/emotes">
           <div class="cast" aria-hidden="true">
             <img src="IMG/web/emotes/4-1.webp" alt="" loading="lazy">
             <img src="IMG/web/emotes/1-4.webp" alt="" loading="lazy">
@@ -289,21 +424,16 @@
             <svg aria-hidden="true"><use href="#i-arrow"/></svg>
           </div>
           <p>Four packs of custom illustrations for Twitch chat.</p>
+          <span class="inline-action">Explore all emotes <svg aria-hidden="true"><use href="#i-arrow"/></svg></span>
         </a>
-        <article class="print-card" data-home-order="5" data-feature="Print design">
-          <div class="print-stage">
-            <a class="unfold" href="/brochure">Unfold <svg aria-hidden="true"><use href="#i-up"/></svg></a>
-          </div>
-          <div class="project-heading"><h2><a href="/brochure">Corporate bi-fold <svg aria-hidden="true"><use href="#i-up"/></svg></a></h2></div>
-          <p>Four takes on a corporate brochure, each designed around a single fold.</p>
-        </article>
       </div>
-      <section class="cinema" id="saint-martin" aria-labelledby="cinema-heading" data-feature="A short travel film" data-thumbnail="IMG/web/saint-martin/boats.webp" data-home-order="4" data-feature-title="Saint Martin’s Island">
+      <section class="cinema" id="saint-martin" aria-labelledby="cinema-heading">
         <h2 id="cinema-heading">On YouTube</h2>
         <div class="screening">
           <div class="film-still">
             <button class="film-poster" type="button" aria-label="Play Saint Martin’s Island">
-              <img src="IMG/web/saint-martin/shore.webp" width="1280" height="720" loading="lazy" alt="A wooden fishing boat in the shallows">
+              <img src="IMG/web/saint-martin/anchored.webp" width="1280" height="724" loading="lazy" alt="Two fishing boats off Saint Martin’s Island">
+              <img src="IMG/web/saint-martin/horizon.webp" width="1280" height="724" loading="lazy" alt="">
               <span class="film-play">
                 <svg aria-hidden="true" viewBox="0 0 20 20"><path fill="currentColor" stroke="none" d="M5 4.1c0-1 1-1.6 1.9-1.1l10 5.9a1.3 1.3 0 0 1 0 2.2L6.9 17C6 17.5 5 16.9 5 15.9Z"/></svg>
                 4:45
@@ -314,13 +444,13 @@
             <a href="https://www.youtube.com/watch?v=rqDbbcyFsls" target="_blank" rel="noopener noreferrer" aria-live="polite"><span>Saint Martin’s Island</span> <svg aria-hidden="true"><use href="#i-up"/></svg></a>
             <button class="film-close" type="button" aria-label="Close video" hidden><svg aria-hidden="true"><use href="#i-xmark"/></svg></button>
           </div>
-          <p>A short film from our 2020 trip.</p>
+          <p>A few friends and a camera by the sea.</p>
         </div>
         <div class="playlist">
             <div class="channel">
               <h3><a href="https://www.youtube.com/@shafaex/videos" target="_blank" rel="noopener noreferrer"><img src="IMG/web/youtube/shafaex.jpg" width="30" height="30" loading="lazy" alt="">SHafaex <svg aria-hidden="true"><use href="#i-up"/></svg></a></h3>
               <button type="button" class="track" data-video="rqDbbcyFsls" aria-label="Play Saint Martin’s Island">
-                <img src="IMG/web/saint-martin/boats.webp" width="80" height="45" loading="lazy" alt="">
+                <img src="IMG/web/saint-martin/horizon.webp" width="80" height="45" loading="lazy" alt="">
                 <span>Saint Martin’s Island</span><small>4:45</small>
               </button>
             </div>
@@ -395,7 +525,7 @@
       </template>
     </section>
     <section id="view-timeline" class="wrap page inner" hidden>
-      <h1 class="page-title">A little of what I’ve done, learned and explored over the years.</h1>
+      <h1 class="page-title">What I've learned and explored <span>along the way.</span></h1>
       <div class="timeline">
         <section>
           <h2 class="eyebrow"><svg aria-hidden="true"><use href="#i-grad"/></svg>Education</h2>
@@ -563,15 +693,6 @@
           <button class="glass" aria-label="Next image"><svg><use href="#i-right"/></svg></button>
         </div>
       </div>
-    </div>
-  </dialog>
-  <dialog id="mobile-menu" aria-labelledby="menu-title">
-    <div class="menu-panel">
-      <div class="menu-heading">
-        <h2 id="menu-title" tabindex="-1" autofocus>Navigation</h2>
-        <button type="button" aria-label="Close navigation"><svg aria-hidden="true"><use href="#i-xmark"/></svg></button>
-      </div>
-      <nav aria-label="Main navigation"></nav>
     </div>
   </dialog>
 </body>

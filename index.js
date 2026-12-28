@@ -3,18 +3,19 @@
 const find = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 const root = document.documentElement;
-const theme = find('.theme');
+const themeButtons = all('.theme');
 const header = find('.header');
 const dialog = find('.image-viewer');
-const menu = find('#mobile-menu');
-const menuToggle = find('.menu-toggle');
+const mobile = matchMedia('(max-width: 600px)');
 
 function paintTheme() {
   const dark = root.dataset.theme === 'dark';
-  theme.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+  for (const button of themeButtons) {
+    button.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+  }
   find('meta[name="theme-color"]').content = dark ? '#000000' : '#ffffff';
 }
-theme.addEventListener('click', () => {
+function switchTheme() {
   root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
   paintTheme();
   // Commit palette changes before this frame paints. Leave gestures, folds
@@ -23,7 +24,8 @@ theme.addEventListener('click', () => {
     if (/color|shadow|fill|stroke/.test(animation.transitionProperty)) animation.finish();
   }
   try { localStorage.setItem('shafaex-theme', root.dataset.theme); } catch {}
-});
+}
+for (const button of themeButtons) button.addEventListener('click', switchTheme);
 paintTheme();
 
 const titles = {
@@ -44,10 +46,16 @@ function updateHeader() {
   headerFrame = 0;
   // Ignore elastic overscroll at either end of the page.
   const y = Math.max(0, Math.min(scrollY, root.scrollHeight - root.clientHeight));
+  if (mobile.matches) {
+    header.classList.toggle('hide-theme', y > 56);
+    mobileDock.follow(y, y - lastScroll);
+    lastScroll = y;
+    return;
+  }
   const keepVisible = scrollLinkedHeader.matches
     ? (homePage.hidden ? 0 : Math.max(116, portraitTravel))
     : Math.max(64, portraitTravel);
-  const pinned = y <= keepVisible || menu.open || header.querySelector(':focus-visible');
+  const pinned = y <= keepVisible ||  header.querySelector(':focus-visible');
   const remaining = portraitTravel ? Math.max(0, 1 - y / portraitTravel) : 0;
   if (y !== lastScroll && header.classList.contains('routing')) header.classList.remove('routing');
   if (remaining || !portrait.classList.contains('compact')) {
@@ -88,7 +96,8 @@ function resetHeader() {
   headerLift = 0;
   header.style.removeProperty('--header-offset');
   turnPoint = scrollY;
-  header.classList.remove('is-away');
+  header.classList.remove('is-away', 'hide-theme');
+  mobileDock.reset();
   // A queued scroll from the old page must never paint over the new route.
   cancelAnimationFrame(headerFrame);
   updateHeader();
@@ -113,49 +122,52 @@ routes.set('/connect', 'contact');
 const localFile = location.protocol === 'file:';
 const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + name;
 
-// Projects follow document order unless their homepage placement is explicit.
+// Each link owns both its label and artwork. Wide layouts share one preview
+// area, while small screens use the same links as a native swipe gallery.
 const workList = find('.work-list');
-const featuredWork = all('#view-projects [data-feature]');
-featuredWork.sort((a,b) => (a.dataset.homeOrder || 0) - (b.dataset.homeOrder || 0));
-for (const project of featuredWork) {
-  const item = find('#work-entry').content.firstElementChild.cloneNode(true);
-  const entry = item.querySelector('a');
-  const cover = item.querySelector('.work-cover');
-  const heading = project.querySelector('h2');
-  item.querySelector('h3').textContent = project.dataset.featureTitle || heading.textContent.trim();
-  item.querySelector('.entry-copy span').textContent = project.dataset.feature;
-
-  if (project.id) {
-    entry.href = paths.projects;
-    entry.dataset.project = project.id;
-  } else {
-    const link = project.matches('a') ? project : project.querySelector('.project-heading a');
-    entry.href = link.getAttribute('href');
-    if (link.target) {
-      entry.target = link.target;
-      entry.rel = link.rel;
-    }
-  }
-  if (project.dataset.thumbnail) {
-    const image = new Image();
-    image.alt = '';
-    image.loading = 'lazy';
-    image.src = project.dataset.thumbnail;
-    cover.classList.add('web-cover');
-    cover.append(image);
-  } else if (project.id === 'rydeksa') {
-    cover.classList.add('ryde-cover');
-    cover.append(heading.querySelector('img').cloneNode());
-  } else if (project.classList.contains('print-card')) {
-    cover.classList.add('print-stage');
-  } else if (project.classList.contains('emote-feature')) {
-    cover.classList.add('emote-cover');
-    for (const image of project.querySelectorAll('.cast img:nth-child(2), .cast img:nth-child(3)')) {
-      cover.append(image.cloneNode());
-    }
-  }
-  workList.append(item);
+const workEntries = all('.work-list .entry');
+const [previousWork, nextWork] = all('.work-controls button');
+const workStatus = find('.work-controls [role="status"]');
+function previewWork(entry) {
+  for (const item of workEntries) item.classList.toggle('is-preview', item === entry);
 }
+for (const entry of workEntries) {
+  entry.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') previewWork(entry);
+  });
+  entry.addEventListener('focus', () => previewWork(entry));
+}
+
+// Safari can defer the last slide's artwork until the first swipe.
+const loadWork = new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting) return;
+  for (const image of workList.querySelectorAll('.work-art img')) image.loading = 'eager';
+  loadWork.disconnect();
+}, {rootMargin:'160px 0px'});
+loadWork.observe(workList);
+
+function workIndex() {
+  const position = workList.scrollLeft / (workList.clientWidth || 1);
+  return Math.max(0, Math.min(workEntries.length - 1, Math.round(position)));
+}
+let visibleWork = 0;
+function updateWorkControls() {
+  const index = workIndex();
+  if (index === visibleWork) return;
+  visibleWork = index;
+  previousWork.disabled = index <= 0;
+  nextWork.disabled = index >= workEntries.length - 1;
+  workStatus.textContent = workEntries[index].querySelector('h3').textContent + ', ' +
+    (index + 1) + ' of ' + workEntries.length;
+}
+function stepWork(direction) {
+  workList.scrollTo({left:(workIndex() + direction) * workList.clientWidth,
+    behavior:scrollLinkedHeader.matches ? 'smooth' : 'instant'});
+}
+previousWork.onclick = () => stepWork(-1);
+nextWork.onclick = () => stepWork(1);
+workList.addEventListener('scroll', updateWorkControls, {passive:true});
+new ResizeObserver(updateWorkControls).observe(workList);
 
 // A file opened directly in Finder has no server to resolve the public paths.
 if (localFile) {
@@ -165,20 +177,132 @@ if (localFile) {
   }
 }
 
-// Use the same destinations and active state as the desktop links.
-menuToggle.addEventListener('click', () => {
-  menu.querySelector('nav').replaceChildren(...all('header nav a').map(link => link.cloneNode(true)));
-  menu.showModal();
-  menuToggle.setAttribute('aria-expanded', 'true');
-});
-menu.addEventListener('click', event => {
-  if (event.target === menu || event.target.closest('button, a')) menu.close();
-});
-menu.addEventListener('close', () => menuToggle.setAttribute('aria-expanded', 'false'));
-matchMedia('(max-width: 600px)').addEventListener('change', event => {
-  if (!event.matches && menu.open) menu.close();
-  resetHeader();
-});
+// Keep the dock outside the animated page so its glass and selection stay live.
+const mobileDock = (() => {
+  const dock = find('.dock');
+  const row = find('.dock-row');
+  const links = all('.dock a');
+  let travel = 0;
+  let gesture;
+  let hold;
+  let suppressClick = false;
+
+  const compact = () => dock.classList.contains('compact');
+  const spot = link => dock.style.setProperty('--spot', links.indexOf(link));
+  const current = () => dock.querySelector('[aria-current]');
+
+  function fold(value) {
+    travel = 0;
+    if (compact() === value) return;
+    dock.classList.toggle('compact', value);
+    for (const link of links) {
+      const active = link.hasAttribute('aria-current');
+      link.inert = value && !active;
+      link.setAttribute('aria-label', link.textContent.trim() + (value && active ? ', expand navigation' : ''));
+    }
+  }
+
+  function follow(y, delta) {
+    if (!delta || gesture || dock.querySelector(':focus-visible')) return;
+    if (Math.sign(delta) !== Math.sign(travel)) travel = 0;
+    travel += delta;
+    if (y <= 10 || travel <= -12) fold(false);
+    else if (y > 45 && travel >= 32) fold(true);
+  }
+
+  links.forEach((link, i) => {
+    link.style.setProperty('--i', i);
+    link.addEventListener('focus', () => {
+      if (link.matches(':focus-visible')) fold(false);
+    });
+  });
+  document.addEventListener('keydown', event => {
+    if (mobile.matches && event.key === 'Tab') fold(false);
+    if (event.key === 'Escape' && gesture) release();
+  });
+
+  // Ordinary taps and keyboard activation use the same links as the site router.
+  dock.addEventListener('click', event => {
+    if (suppressClick && event.detail) {
+      event.preventDefault();
+      return;
+    }
+    if (compact()) {
+      event.preventDefault();
+      fold(false);
+      return;
+    }
+    const link = event.target.closest('a');
+    if (!link || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    spot(link);
+    if (link.href === location.href && !leaving) {
+      event.preventDefault();
+      window.scrollTo({top: 0, behavior: scrollLinkedHeader.matches ? 'smooth' : 'instant'});
+    }
+  });
+
+  function hit(x) {
+    const {left, width} = gesture.bounds;
+    const index = Math.floor((x - left) / width * links.length);
+    return links[Math.max(0, Math.min(links.length - 1, index))];
+  }
+
+  function peek(x) {
+    const link = hit(x);
+    if (gesture.preview === link) return;
+    gesture.preview = link;
+    dock.classList.add('scrub');
+    for (const item of links) item.classList.toggle('peek', item === link);
+    spot(link);
+  }
+
+  function release() {
+    clearTimeout(hold);
+    gesture = null;
+    dock.classList.remove('scrub');
+    for (const link of links) link.classList.remove('peek');
+    spot(current());
+  }
+
+  dock.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    suppressClick = false;
+    if (compact()) return;
+    gesture = {id: event.pointerId, x: event.clientX, bounds: row.getBoundingClientRect()};
+    event.target.setPointerCapture(event.pointerId);
+    hold = setTimeout(() => peek(gesture.x), 235);
+  });
+  dock.addEventListener('pointermove', event => {
+    if (event.pointerId !== gesture?.id) return;
+    if (gesture.preview || Math.abs(event.clientX - gesture.x) > 5) {
+      clearTimeout(hold);
+      peek(event.clientX);
+    }
+  });
+  dock.addEventListener('pointerup', event => {
+    if (event.pointerId !== gesture?.id) return;
+    const {clientX: x, clientY: y} = event;
+    const r = gesture.bounds;
+    const cancel = x < r.left - 17 || x > r.right + 17 || y < r.top - 43 || y > r.bottom + 37;
+    // A drag ends over a different link. Ignore the browser click on the starting icon.
+    const target = gesture.preview || !event.target.closest('a') ? hit(x) : null;
+    suppressClick = cancel || !!target;
+    release();
+    if (!cancel && target) target.click();
+  });
+  for (const type of ['pointercancel', 'lostpointercapture']) {
+    dock.addEventListener(type, event => {
+      if (event.pointerId === gesture?.id) release();
+    });
+  }
+  dock.addEventListener('contextmenu', event => event.preventDefault());
+
+  return {follow, reset() {
+    fold(false);
+    release();
+  }};
+})();
+mobile.addEventListener('change', resetHeader);
 
 function navigate() {
   const legacy = location.hash.slice(1);
@@ -192,10 +316,8 @@ function navigate() {
   }
   const active = ['brochure', 'emotes'].includes(route) ? 'projects' : route;
   if (dialog.open) dialog.close();
-  if (menu.open) menu.close();
-  menuToggle.querySelector('span').textContent = titles[active] || 'Home';
   all('.page').forEach(page => { page.hidden = page.id !== 'view-' + route; });
-  all('header nav a').forEach(link => {
+  all('header nav a, .dock a').forEach(link => {
     if (link.getAttribute('href') === (localFile ? localPath(active) : paths[active])) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
@@ -354,54 +476,610 @@ dialog.addEventListener('touchend', e => {
 
 navigate();
 
-const toolkit = find('.toolkit');
-let activeTool = null;
+// Essentials: macOS-style dock with damped spring magnification, press bounce & glass sheen.
+(() => {
+  const toolkit = find('.toolkit');
+  if (!toolkit) return;
+  const stage = toolkit.querySelector('.tk-stage');
+  const shelf = stage.querySelector('.tk-shelf');
+  const dot = stage.querySelector('.tk-dot');
+  const tip = stage.querySelector('.tk-tip');
+  const card = toolkit.querySelector('.tk-card');
+  const detailsRoot = toolkit.querySelector('.tk-details');
+  const filters = [...toolkit.querySelectorAll('.tk-filter button')];
+  const nodes = [...stage.children].filter(el => el.classList.contains('tk-app') || el.classList.contains('tk-sep'));
+  const apps = nodes.filter(el => el.classList.contains('tk-app'));
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 
-function revealTool(tool) {
-  activeTool?.setAttribute('aria-expanded', 'false');
-  activeTool = tool;
-  activeTool?.setAttribute('aria-expanded', 'true');
-}
+  let activeIndex = 0;
+  let filter = 'all';
+  let mode = ''; // 'dock' | 'scroll'
+  let stageWidth = 0;
+  let base = 52;
+  let gap = 10;
+  let sepGap = 16;
+  let padX = 14;
+  let padTop = 10;
+  let padBottom = 14;
+  let maxScale = 1.66;
+  let maxLift = 10;
+  let influence = 164;
 
-for (const tool of toolkit.querySelectorAll('li button')) {
-  tool.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'mouse') revealTool(tool);
-  });
-  tool.addEventListener('pointerleave', event => {
-    if (event.pointerType === 'mouse' && activeTool === tool) revealTool(null);
-  });
-  tool.addEventListener('click', event => {
-    // A mouse already previews on hover. Taps and keyboard activation toggle.
-    if (event.pointerType === 'mouse' && event.detail) return;
-    revealTool(activeTool === tool ? null : tool);
-  });
-  tool.addEventListener('blur', () => {
-    if (activeTool === tool) revealTool(null);
-  });
-}
-document.addEventListener('pointerdown', event => {
-  if (activeTool && !activeTool.contains(event.target)) revealTool(null);
-});
-window.addEventListener('portfolio:navigate', () => revealTool(null));
+  // Static rest centers (never read from live DOM rects during motion -> zero jitter).
+  const restCenters = new Float64Array(apps.length);
+  let restLeft = 0;
+  let restRight = 0;
+  const liveCenters = new Float64Array(apps.length);
+  const liveScales = new Float64Array(apps.length).fill(1);
+  const scaleVel = new Float64Array(apps.length);
+  let shelfLeft = 0;
+  let shelfWidth = 0;
 
-// Reveal each column on its own so stacked groups animate as they scroll into view.
-if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-  const revealTools = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.replace('awaiting-reveal', 'entering');
-      revealTools.unobserve(entry.target);
+  // Spring-glided active dot & floating macOS tooltip coordinates.
+  let dotX = 0;
+  let dotVel = 0;
+  let dotReady = false;
+  let tipX = 0;
+  let tipY = 0;
+  let tipScale = .92;
+  let tipVisible = false;
+
+  let pointerInside = false;
+  let pointerX = 0;
+  let activity = 0;
+  let hoverIndex = -1;
+  let focusIndex = -1;
+  let waveStart = 0;
+  const waveDuration = 880;
+
+  let rafId = 0;
+  let lastTime = 0;
+  let blueprintTimer = 0;
+
+  const detailsMap = new Map();
+  for (const item of detailsRoot.children) detailsMap.set(item.dataset.tool, item);
+
+  // Authentic macOS multi-hop gravity launch bounce.
+  function bounce(app) {
+    if (!motion.matches) return;
+    const icon = app.querySelector('.tk-icon');
+    if (!icon?.animate) return;
+    for (const anim of icon.getAnimations()) anim.cancel();
+    if (mode === 'scroll') {
+      icon.animate([
+        {transform: 'translateY(0) scale(1)', easing: 'cubic-bezier(.33,.66,.55,1)'},
+        {transform: 'translateY(-14%) scale(1.03)', offset: .28, easing: 'cubic-bezier(.45,0,.67,.34)'},
+        {transform: 'translateY(0) scale(.99)', offset: .56, easing: 'cubic-bezier(.33,.66,.55,1)'},
+        {transform: 'translateY(-5%) scale(1.01)', offset: .76, easing: 'cubic-bezier(.45,0,.67,.34)'},
+        {transform: 'translateY(0) scale(1)'}
+      ], {duration: 500});
+      return;
+    }
+    icon.animate([
+      {transform: 'translateY(0) scale(1, 1)', easing: 'cubic-bezier(.28,.84,.42,1)'},
+      {transform: 'translateY(-40%) scale(.97, 1.04)', offset: .26, easing: 'cubic-bezier(.55,.06,.68,.19)'},
+      {transform: 'translateY(0) scale(1.04, .95)', offset: .52, easing: 'cubic-bezier(.28,.84,.42,1)'},
+      {transform: 'translateY(-15%) scale(.99, 1.02)', offset: .70, easing: 'cubic-bezier(.55,.06,.68,.19)'},
+      {transform: 'translateY(0) scale(1.02, .98)', offset: .84, easing: 'cubic-bezier(.28,.84,.42,1)'},
+      {transform: 'translateY(-4%) scale(1, 1)', offset: .93, easing: 'ease-in'},
+      {transform: 'translateY(0) scale(1, 1)'}
+    ], {duration: 740});
+  }
+
+  function updateCard(index, animateSwap) {
+    const app = apps[index];
+    const detail = detailsMap.get(app.dataset.tool);
+    if (!detail) return;
+    const bodyClone = detail.cloneNode(true);
+    bodyClone.removeAttribute('data-tool');
+    bodyClone.className = 'tk-card-body';
+    card.replaceChildren(bodyClone);
+    if (animateSwap && motion.matches) {
+      card.classList.remove('is-swapping');
+      void card.offsetWidth;
+      card.classList.add('is-swapping');
+    }
+    syncThemeChip();
+  }
+
+  function syncThemeChip() {
+    const chip = card.querySelector('[data-action="theme"] use');
+    if (!chip) return;
+    chip.setAttribute('href', root.dataset.theme === 'dark' ? '#i-sun' : '#i-moon');
+  }
+
+  function select(index, {bounceIcon = false, focus = false, scroll = false, animateSwap = true} = {}) {
+    activeIndex = index;
+    apps.forEach((app, i) => {
+      app.setAttribute('aria-pressed', i === index ? 'true' : 'false');
+      app.tabIndex = i === index ? 0 : -1;
+    });
+    if (bounceIcon) bounce(apps[index]);
+    if (focus) apps[index].focus();
+    updateCard(index, animateSwap);
+    if (mode === 'dock') {
+      dot.classList.add('is-on');
+      if (!motion.matches || !dotReady) {
+        dotX = liveCenters[index];
+        dotVel = 0;
+        dotReady = true;
+        render();
+      } else {
+        startLoop();
+      }
+    } else if (scroll && mode === 'scroll') {
+      apps[index].scrollIntoView({behavior: motion.matches ? 'smooth' : 'auto', inline: 'center', block: 'nearest'});
+    }
+  }
+
+  function applyFilter(next) {
+    filter = next;
+    for (const btn of filters) btn.setAttribute('aria-pressed', btn.dataset.filter === next ? 'true' : 'false');
+    for (const app of apps) {
+      app.classList.toggle('is-dim', next !== 'all' && app.dataset.cat !== next);
+    }
+    if (next !== 'all' && apps[activeIndex].dataset.cat !== next) {
+      const firstMatch = apps.findIndex(app => app.dataset.cat === next);
+      if (firstMatch >= 0) select(firstMatch, {bounceIcon: true, scroll: true});
+    }
+  }
+
+  function computeMetrics() {
+    const width = stage.clientWidth;
+    if (!width) return false;
+    stageWidth = width;
+    const wantsScroll = width < 600;
+    if (wantsScroll) {
+      if (mode !== 'scroll') {
+        stopLoop();
+        mode = 'scroll';
+        stage.classList.remove('is-ready');
+        stage.classList.add('is-scroll');
+        stage.style.height = '';
+        for (const node of nodes) {
+          node.style.transform = '';
+          node.style.width = '';
+          node.style.height = '';
+        }
+        shelf.style.cssText = '';
+        dot.style.cssText = '';
+        tip.classList.remove('is-on');
+        tipVisible = false;
+        dotReady = false;
+      }
+      return true;
+    }
+
+    mode = 'dock';
+    stage.classList.remove('is-scroll');
+    stage.classList.add('is-ready');
+
+    // Scale base icon size smoothly for 12 icons so the expanded dock fits inside .wrap.
+    base = Math.max(36, Math.min(50, Math.floor((width - 24) / 17.2)));
+    gap = Math.max(7, Math.round(base * .19));
+    sepGap = Math.max(12, Math.round(base * .31));
+    padX = Math.max(10, Math.round(base * .27));
+    padTop = Math.max(8, Math.round(base * .19));
+    padBottom = Math.max(12, Math.round(base * .27));
+    maxScale = motion.matches ? 1.66 : 1;
+    maxLift = motion.matches ? Math.round(base * .19) : 0;
+    influence = base * 3.15;
+
+    const shelfHeight = base + padTop + padBottom;
+    const stageHeight = Math.ceil(base * maxScale + maxLift + padBottom + 44);
+    stage.style.height = stageHeight + 'px';
+    shelf.style.height = shelfHeight + 'px';
+    shelf.style.borderRadius = Math.round(shelfHeight * .29) + 'px';
+
+    const sepHeight = Math.round(base * .72);
+    const sepBottom = padBottom + Math.round((base - sepHeight) / 2);
+    for (const node of nodes) {
+      if (node.classList.contains('tk-app')) {
+        node.style.width = base + 'px';
+        node.style.height = base + 'px';
+      } else {
+        node.style.height = sepHeight + 'px';
+        node.style.bottom = sepBottom + 'px';
+      }
+    }
+    dot.style.bottom = Math.max(3, Math.round((padBottom - 4) / 2)) + 'px';
+    dot.classList.add('is-on');
+
+    // Compute static unmagnified icon centers once for oscillation-free magnification.
+    let totalRest = padX * 2;
+    nodes.forEach((node, idx) => {
+      totalRest += node.classList.contains('tk-app') ? base : sepGap;
+      if (idx < nodes.length - 1) totalRest += gap;
+    });
+    let cursor = (stageWidth - totalRest) / 2 + padX;
+    let appIdx = 0;
+    restLeft = cursor;
+    nodes.forEach((node, idx) => {
+      if (node.classList.contains('tk-app')) {
+        restCenters[appIdx++] = cursor + base / 2;
+        cursor += base;
+      } else {
+        cursor += sepGap;
+      }
+      if (idx < nodes.length - 1) cursor += gap;
+    });
+    restRight = cursor;
+    dotReady = false;
+    render();
+    dotX = liveCenters[activeIndex];
+    dotVel = 0;
+    dotReady = true;
+    dot.style.transform = `translate3d(${(dotX - 2).toFixed(2)}px,0,0)`;
+    return true;
+  }
+
+  function render() {
+    if (mode !== 'dock' || !stageWidth) return;
+    let total = padX * 2;
+    let appIdx = 0;
+    nodes.forEach((node, idx) => {
+      total += node.classList.contains('tk-app') ? base * liveScales[appIdx++] : sepGap;
+      if (idx < nodes.length - 1) total += gap;
+    });
+
+    shelfWidth = total;
+    shelfLeft = (stageWidth - total) / 2;
+    shelf.style.width = shelfWidth.toFixed(2) + 'px';
+    shelf.style.transform = `translate3d(${shelfLeft.toFixed(2)}px,0,0)`;
+    if (pointerInside) {
+      shelf.style.setProperty('--sheen-x', (pointerX - shelfLeft).toFixed(1) + 'px');
+      shelf.style.setProperty('--sheen-a', '1');
+    } else {
+      shelf.style.setProperty('--sheen-a', '0');
+    }
+
+    let cursor = shelfLeft + padX;
+    appIdx = 0;
+    nodes.forEach((node, idx) => {
+      if (node.classList.contains('tk-app')) {
+        const s = liveScales[appIdx];
+        const slotW = base * s;
+        const center = cursor + slotW / 2;
+        const lift = maxScale > 1 ? Math.max(0, (s - 1) / (maxScale - 1)) * maxLift : 0;
+        liveCenters[appIdx] = center;
+        node.style.transform = `translate3d(${(center - base / 2).toFixed(2)}px,${(-padBottom - lift).toFixed(2)}px,0) scale(${s.toFixed(4)})`;
+        cursor += slotW;
+        appIdx++;
+      } else {
+        const sepX = cursor + sepGap / 2;
+        node.style.transform = `translate3d(${sepX.toFixed(2)}px,0,0)`;
+        cursor += sepGap;
+      }
+      if (idx < nodes.length - 1) cursor += gap;
+    });
+
+    const activeDotX = dotReady ? dotX : liveCenters[activeIndex];
+    dot.style.transform = `translate3d(${(activeDotX - 2).toFixed(2)}px,0,0)`;
+
+    const tipIndex = hoverIndex >= 0 ? hoverIndex : focusIndex;
+    if (tipIndex >= 0) {
+      const label = apps[tipIndex].getAttribute('aria-label');
+      if (tip.textContent !== label) tip.textContent = label;
+      tip.style.transform = `translate3d(${tipX.toFixed(2)}px,${tipY.toFixed(2)}px,0) translateX(-50%) scale(${tipScale.toFixed(4)})`;
+      tip.classList.add('is-on');
+    } else {
+      tip.classList.remove('is-on');
+    }
+  }
+
+  function tick(now) {
+    rafId = 0;
+    if (mode !== 'dock') return;
+    const dt = lastTime ? Math.min(.032, (now - lastTime) / 1000) : 1 / 60;
+    lastTime = now;
+
+    // Optional synthetic ripple wave triggered by the JavaScript chip.
+    let waveActive = false;
+    let waveX = 0;
+    let waveAmp = 0;
+    if (waveStart) {
+      const p = (now - waveStart) / waveDuration;
+      if (p < 1) {
+        waveActive = true;
+        waveX = restLeft - influence * .55 + p * (restRight - restLeft + influence * 1.1);
+        waveAmp = Math.sin(Math.PI * p);
+      } else {
+        waveStart = 0;
+      }
+    }
+
+    const targetActivity = pointerInside ? 1 : 0;
+    const actAlpha = 1 - Math.exp(-22 * dt);
+    activity += (targetActivity - activity) * actAlpha;
+    if (Math.abs(targetActivity - activity) < .001) activity = targetActivity;
+
+    // Critically damped macOS spring integrator (2 substeps for 60/120/144Hz stability).
+    const stiffness = 360;
+    const damping = 35;
+    const subDt = dt / 2;
+    let maxEnergy = Math.abs(targetActivity - activity);
+
+    for (let i = 0; i < apps.length; i++) {
+      let target = 1;
+      if (motion.matches) {
+        if (activity > .001) {
+          const d = Math.abs(pointerX - restCenters[i]);
+          if (d < influence) {
+            const c = Math.cos((d / influence) * (Math.PI / 2));
+            target = Math.max(target, 1 + (maxScale - 1) * activity * c * c);
+          }
+        }
+        if (waveActive) {
+          const dw = Math.abs(waveX - restCenters[i]);
+          if (dw < influence * .95) {
+            const cw = Math.cos((dw / (influence * .95)) * (Math.PI / 2));
+            target = Math.max(target, 1 + (maxScale - 1) * .95 * waveAmp * cw * cw);
+          }
+        }
+        if (!pointerInside && focusIndex === i) {
+          target = Math.max(target, 1.2);
+        }
+      }
+
+      let pos = liveScales[i];
+      let vel = scaleVel[i];
+      for (let s = 0; s < 2; s++) {
+        const acc = (target - pos) * stiffness - vel * damping;
+        vel += acc * subDt;
+        pos += vel * subDt;
+      }
+      if (pos < .98) { pos = .98; vel = 0; }
+      const err = Math.abs(target - pos);
+      const speed = Math.abs(vel);
+      if (err < .0005 && speed < .002) {
+        liveScales[i] = target;
+        scaleVel[i] = 0;
+      } else {
+        liveScales[i] = pos;
+        scaleVel[i] = vel;
+        maxEnergy = Math.max(maxEnergy, err + speed * .02);
+      }
+    }
+
+    // Update live layout positions first so dot & tooltip target exact current icon centers.
+    let total = padX * 2;
+    let appIdx = 0;
+    nodes.forEach((node, idx) => {
+      total += node.classList.contains('tk-app') ? base * liveScales[appIdx++] : sepGap;
+      if (idx < nodes.length - 1) total += gap;
+    });
+    let cursor = (stageWidth - total) / 2 + padX;
+    appIdx = 0;
+    nodes.forEach((node, idx) => {
+      if (node.classList.contains('tk-app')) {
+        const slotW = base * liveScales[appIdx];
+        liveCenters[appIdx] = cursor + slotW / 2;
+        cursor += slotW;
+        appIdx++;
+      } else {
+        cursor += sepGap;
+      }
+      if (idx < nodes.length - 1) cursor += gap;
+    });
+
+    // Spring-glide the active running dot beneath the selected icon.
+    const dotTarget = liveCenters[activeIndex];
+    if (!dotReady || !motion.matches) {
+      dotX = dotTarget;
+      dotVel = 0;
+      dotReady = true;
+    } else {
+      for (let s = 0; s < 2; s++) {
+        const acc = (dotTarget - dotX) * 420 - dotVel * 36;
+        dotVel += acc * subDt;
+        dotX += dotVel * subDt;
+      }
+      const dotErr = Math.abs(dotTarget - dotX);
+      if (dotErr < .08 && Math.abs(dotVel) < .5) {
+        dotX = dotTarget;
+        dotVel = 0;
+      } else {
+        maxEnergy = Math.max(maxEnergy, dotErr * .01);
+      }
+    }
+
+    // Identify closest icon for the floating macOS tooltip while hovering.
+    if (pointerInside) {
+      let best = -1;
+      let bestDist = Infinity;
+      for (let i = 0; i < apps.length; i++) {
+        const d = Math.abs(pointerX - liveCenters[i]);
+        const reach = (base * liveScales[i] + gap) * .56;
+        if (d <= reach && d < bestDist) {
+          best = i;
+          bestDist = d;
+        }
+      }
+      hoverIndex = best;
+    } else {
+      hoverIndex = -1;
+    }
+
+    // Smoothly track & pop the floating macOS tooltip.
+    const tipIndex = hoverIndex >= 0 ? hoverIndex : focusIndex;
+    if (tipIndex >= 0) {
+      const s = liveScales[tipIndex];
+      const lift = maxScale > 1 ? Math.max(0, (s - 1) / (maxScale - 1)) * maxLift : 0;
+      const targetTipX = liveCenters[tipIndex];
+      const targetTipY = -(padBottom + base * s + lift + 11);
+      if (!tipVisible || !motion.matches) {
+        tipX = targetTipX;
+        tipY = targetTipY;
+        tipScale = motion.matches ? .92 : 1;
+        tipVisible = true;
+      } else {
+        const tAlpha = 1 - Math.exp(-34 * dt);
+        tipX += (targetTipX - tipX) * tAlpha;
+        tipY += (targetTipY - tipY) * tAlpha;
+      }
+      const sAlpha = 1 - Math.exp(-28 * dt);
+      tipScale += (1 - tipScale) * sAlpha;
+      if (Math.abs(1 - tipScale) < .002) tipScale = 1;
+      else maxEnergy = Math.max(maxEnergy, Math.abs(1 - tipScale));
+      if (Math.abs(targetTipX - tipX) > .2 || Math.abs(targetTipY - tipY) > .2) {
+        maxEnergy = Math.max(maxEnergy, .01);
+      }
+    } else {
+      tipVisible = false;
+      tipScale = .92;
+    }
+
+    render();
+
+    if (waveActive || maxEnergy > .0006) {
+      rafId = requestAnimationFrame(tick);
+    } else {
+      lastTime = 0;
+    }
+  }
+
+  function startLoop() {
+    if (!rafId && mode === 'dock') rafId = requestAnimationFrame(tick);
+  }
+
+  function stopLoop() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    lastTime = 0;
+    pointerInside = false;
+    hoverIndex = -1;
+    activity = 0;
+    waveStart = 0;
+    tipVisible = false;
+    tipScale = .92;
+    liveScales.fill(1);
+    scaleVel.fill(0);
+    dotVel = 0;
+  }
+
+  // Pointer tracking across the dock stage (mouse/fine pointer only).
+  stage.addEventListener('pointermove', event => {
+    if (mode !== 'dock' || event.pointerType !== 'mouse' || !finePointer.matches) return;
+    const rect = stage.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const inHoriz = x >= shelfLeft - 14 && x <= shelfLeft + shelfWidth + 14;
+    const inVert = y >= rect.height - (base * maxScale + maxLift + padBottom + 16) && y <= rect.height + 6;
+    if (inHoriz && inVert) {
+      pointerInside = true;
+      pointerX = x;
+      startLoop();
+    } else if (pointerInside) {
+      pointerInside = false;
+      hoverIndex = -1;
+      startLoop();
     }
   });
-  for (const list of toolkit.querySelectorAll('ul')) {
-    list.classList.add('awaiting-reveal');
-    list.lastElementChild.addEventListener('animationend', () => list.classList.remove('entering'), {once: true});
-    [...list.children].forEach((item, index) => item.style.setProperty('--order', index));
-    revealTools.observe(list);
-  }
-}
 
-// The first design also appears in Featured projects.
+  stage.addEventListener('pointerleave', () => {
+    if (!pointerInside) return;
+    pointerInside = false;
+    hoverIndex = -1;
+    startLoop();
+  });
+
+  apps.forEach((app, index) => {
+    app.addEventListener('click', () => {
+      if (filter !== 'all' && app.dataset.cat !== filter) applyFilter('all');
+      select(index, {bounceIcon: true, scroll: true});
+    });
+    app.addEventListener('focus', () => {
+      focusIndex = app.matches(':focus-visible') ? index : -1;
+      if (index !== activeIndex) select(index, {animateSwap: true, scroll: true});
+      startLoop();
+    });
+    app.addEventListener('blur', () => {
+      if (focusIndex === index) {
+        focusIndex = -1;
+        startLoop();
+      }
+    });
+  });
+
+  stage.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const visible = apps.map((app, i) => ({app, i}))
+      .filter(({app}) => filter === 'all' || app.dataset.cat === filter)
+      .map(({i}) => i);
+    if (!visible.length) return;
+    let pos = visible.indexOf(activeIndex);
+    if (pos < 0) pos = 0;
+    if (event.key === 'Home') pos = 0;
+    else if (event.key === 'End') pos = visible.length - 1;
+    else pos = (pos + (event.key === 'ArrowRight' ? 1 : -1) + visible.length) % visible.length;
+    select(visible[pos], {focus: true, scroll: true});
+  });
+
+  for (const btn of filters) {
+    btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
+  }
+
+  // Creative actions on the HTML, CSS and JavaScript detail chips.
+  card.addEventListener('click', event => {
+    const btn = event.target.closest('button[data-action]');
+    if (!btn) return;
+    const action = btn.dataset.action;
+    if (action === 'theme') {
+      switchTheme();
+      syncThemeChip();
+    } else if (action === 'wave') {
+      if (mode === 'dock' && motion.matches) {
+        waveStart = performance.now();
+        startLoop();
+      } else {
+        apps.forEach((app, i) => setTimeout(() => bounce(app), i * 45));
+      }
+    } else if (action === 'blueprint') {
+      clearTimeout(blueprintTimer);
+      const next = !toolkit.classList.contains('is-blueprint');
+      toolkit.classList.toggle('is-blueprint', next);
+      if (next) blueprintTimer = setTimeout(() => toolkit.classList.remove('is-blueprint'), 1800);
+    }
+  });
+
+  for (const button of themeButtons) button.addEventListener('click', syncThemeChip);
+
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(() => computeMetrics()).observe(stage);
+  }
+  window.addEventListener('resize', computeMetrics);
+  motion.addEventListener('change', () => {
+    stopLoop();
+    computeMetrics();
+  });
+
+  // Gentle rise-in when scrolled into view on desktop/mobile.
+  if ('IntersectionObserver' in window && motion.matches) {
+    stage.classList.add('is-waiting');
+    const reveal = new IntersectionObserver(entries => {
+      if (!entries.some(e => e.isIntersecting)) return;
+      stage.classList.add('is-rising');
+      stage.classList.remove('is-waiting');
+      stage.addEventListener('transitionend', () => stage.classList.remove('is-rising'), {once: true});
+      reveal.disconnect();
+    }, {threshold: .15});
+    reveal.observe(stage);
+  }
+
+  window.addEventListener('portfolio:navigate', () => {
+    stopLoop();
+    toolkit.classList.remove('is-blueprint');
+    if (!find('#view-about').hidden) requestAnimationFrame(computeMetrics);
+  });
+
+  select(0, {animateSwap: false});
+  computeMetrics();
+})();
+
 const prints = [
   {name: 'Green', file: 1, ink: '#65b52e', paper: '#71c42d', note: 'Green · Original mockup'},
   {name: 'Blue', file: 3, ink: '#008aff', paper: '#0977ff'},
@@ -415,18 +1093,13 @@ const prints = [
 }));
 
 const printStages = all('.print-card .print-stage, #view-brochure .print-stage');
-const printEntry = find('.entry .print-stage').closest('a');
-const printThumb = printEntry.querySelector('.print-stage');
 const previewTemplate = find('#print-preview').content;
-printThumb.append(previewTemplate.querySelector('.print-paper').cloneNode(true));
 
 function paintPrint(stage, print) {
   stage.dataset.design = print.name;
   stage.style.setProperty('--art', 'url("' + print.src + '")');
   stage.style.setProperty('--stock', print.paper);
 }
-paintPrint(printThumb, prints[0]);
-printEntry.addEventListener('click', () => selectPrint(prints[0]));
 const printDetail = find('#view-brochure .print-stage');
 const foldSlider = find('.fold-controls input');
 function selectPrint(print) {
