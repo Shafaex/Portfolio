@@ -779,16 +779,16 @@ navigate();
     stage.classList.remove('is-scroll');
     stage.classList.add('is-ready');
 
-    // Scale base icon size smoothly for 15 icons + 3 separators inside the MacBook Air display.
-    base = Math.max(26, Math.min(48, Math.floor((width - 20) / 19.6)));
+    // Scale base icon size smoothly for 15 icons + 3 separators with generous magnification headroom.
+    base = Math.max(26, Math.min(47, Math.floor((width - 20) / 20.4)));
     gap = Math.max(5, Math.round(base * .145));
-    sepGap = Math.max(9, Math.round(base * .23));
+    sepGap = Math.max(9, Math.round(base * .22));
     padX = Math.max(9, Math.round(base * .23));
     padTop = Math.max(8, Math.round(base * .17));
     padBottom = Math.max(12, Math.round(base * .25));
-    maxScale = motion.matches ? 1.54 : 1;
-    maxLift = motion.matches ? Math.round(base * .09) : 0;
-    influence = base * 2.65;
+    maxScale = motion.matches ? 1.72 : 1;
+    maxLift = motion.matches ? Math.round(base * .14) : 0;
+    influence = base * 2.75;
 
     const shelfHeight = base + padTop + padBottom;
     const stageHeight = Math.ceil(base * maxScale + maxLift + padBottom + 38);
@@ -913,7 +913,7 @@ navigate();
     }
 
     const targetActivity = pointerInside ? 1 : 0;
-    const actAlpha = 1 - Math.exp(-(pointerInside ? 32 : 18) * dt);
+    const actAlpha = 1 - Math.exp(-(pointerInside ? 55 : 28) * dt);
     activity += (targetActivity - activity) * actAlpha;
     if (Math.abs(targetActivity - activity) < .001) activity = targetActivity;
 
@@ -923,10 +923,10 @@ navigate();
     const relX = (pointerX - (shelfLeft + padX)) / innerLive;
     const mappedX = restLeft + Math.max(-.15, Math.min(1.15, relX)) * innerRest;
 
-    // Pure critically damped macOS spring integrator (zeta = 1.0, 2 substeps for 60/120/144Hz butter).
-    const stiffness = 540;
-    const damping = 46.5;
-    const subDt = dt / 2;
+    // Feather-light critically damped macOS spring (zeta = 0.995, 3 substeps for 60/120/144Hz zero-lag feel).
+    const stiffness = 1150;
+    const damping = 67.5;
+    const subDt = dt / 3;
     let maxEnergy = Math.abs(targetActivity - activity);
 
     for (let i = 0; i < apps.length; i++) {
@@ -947,13 +947,13 @@ navigate();
           }
         }
         if (!pointerInside && focusIndex === i) {
-          target = Math.max(target, 1.2);
+          target = Math.max(target, 1.24);
         }
       }
 
       let pos = liveScales[i];
       let vel = scaleVel[i];
-      for (let s = 0; s < 2; s++) {
+      for (let s = 0; s < 3; s++) {
         const acc = (target - pos) * stiffness - vel * damping;
         vel += acc * subDt;
         pos += vel * subDt;
@@ -1000,8 +1000,8 @@ navigate();
         dotVel = 0;
         dotReady = true;
       } else {
-        for (let s = 0; s < 2; s++) {
-          const acc = (dotTarget - dotX) * 420 - dotVel * 36;
+        for (let s = 0; s < 3; s++) {
+          const acc = (dotTarget - dotX) * 760 - dotVel * 55;
           dotVel += acc * subDt;
           dotX += dotVel * subDt;
         }
@@ -1048,11 +1048,11 @@ navigate();
         tipScale = !tipVisible && motion.matches ? .94 : 1;
         tipVisible = true;
       } else {
-        const tAlpha = 1 - Math.exp(-42 * dt);
+        const tAlpha = 1 - Math.exp(-65 * dt);
         tipX += (targetTipX - tipX) * tAlpha;
         tipY += (targetTipY - tipY) * tAlpha;
       }
-      const sAlpha = 1 - Math.exp(-32 * dt);
+      const sAlpha = 1 - Math.exp(-44 * dt);
       tipScale += (1 - tipScale) * sAlpha;
       if (Math.abs(1 - tipScale) < .002) tipScale = 1;
       else maxEnergy = Math.max(maxEnergy, Math.abs(1 - tipScale));
