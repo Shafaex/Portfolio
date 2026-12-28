@@ -476,47 +476,125 @@
         </a>
       </div>
       <section class="cinema" id="saint-martin" aria-labelledby="cinema-heading">
-        <h2 id="cinema-heading">On YouTube</h2>
-        <div class="screening">
-          <div class="film-still">
-            <button class="film-poster" type="button" aria-label="Play Saint Martin’s Island">
-              <img src="IMG/web/saint-martin/anchored.webp" width="1280" height="724" loading="lazy" alt="Two fishing boats off Saint Martin’s Island">
-              <img src="IMG/web/saint-martin/horizon.webp" width="1280" height="724" loading="lazy" alt="">
-              <span class="film-play">
-                <svg aria-hidden="true" viewBox="0 0 20 20"><path fill="currentColor" stroke="none" d="M5 4.1c0-1 1-1.6 1.9-1.1l10 5.9a1.3 1.3 0 0 1 0 2.2L6.9 17C6 17.5 5 16.9 5 15.9Z"/></svg>
-                4:45
-              </span>
+        <div class="yt-head">
+          <h2 id="cinema-heading">On YouTube</h2>
+          <div class="yt-channels" role="group" aria-label="YouTube channels">
+            <button type="button" class="yt-ch-btn is-active" data-ch="SHafaex">
+              <img src="IMG/web/youtube/shafaex.jpg" width="20" height="20" loading="lazy" alt="">
+              <span>SHafaex</span>
+              <em>1</em>
+            </button>
+            <button type="button" class="yt-ch-btn" data-ch="SpecBuff">
+              <img src="IMG/web/youtube/specbuff.jpg" width="20" height="20" loading="lazy" alt="">
+              <span>SpecBuff</span>
+              <em>3</em>
             </button>
           </div>
-          <div class="film-credit">
-            <a href="https://www.youtube.com/watch?v=rqDbbcyFsls" target="_blank" rel="noopener noreferrer" aria-live="polite"><span>Saint Martin’s Island</span> <svg aria-hidden="true"><use href="#i-up"/></svg></a>
-            <button class="film-close" type="button" aria-label="Close video" hidden><svg aria-hidden="true"><use href="#i-xmark"/></svg></button>
-          </div>
-          <p>A few friends and a camera by the sea.</p>
         </div>
-        <div class="playlist">
-            <div class="channel">
-              <h3><a href="https://www.youtube.com/@shafaex/videos" target="_blank" rel="noopener noreferrer"><img src="IMG/web/youtube/shafaex.jpg" width="30" height="30" loading="lazy" alt="">SHafaex <svg aria-hidden="true"><use href="#i-up"/></svg></a></h3>
-              <button type="button" class="track" data-video="rqDbbcyFsls" aria-label="Play Saint Martin’s Island">
-                <img src="IMG/web/saint-martin/horizon.webp" width="80" height="45" loading="lazy" alt="">
-                <span>Saint Martin’s Island</span><small>4:45</small>
-              </button>
+
+        <div class="yt-stage" tabindex="0" aria-label="Featured YouTube video">
+          <div class="yt-media">
+            <div class="yt-slide is-active"
+              data-video="rqDbbcyFsls"
+              data-title="Saint Martin’s Island"
+              data-desc="A few friends and a camera by the sea."
+              data-channel="SHafaex"
+              data-ch-url="https://www.youtube.com/@shafaex/videos"
+              data-dur="4:45"
+              data-cta="Play Film">
+              <img class="yt-frame" src="IMG/web/saint-martin/horizon.webp" width="1280" height="724" loading="lazy" alt="Boat gliding across the horizon off Saint Martin’s Island">
+              <video class="yt-hover-video" src="IMG/web/saint-martin/preview.mp4" muted playsinline loop preload="metadata" aria-hidden="true"></video>
             </div>
-            <div class="channel">
-              <h3><a href="https://www.youtube.com/@specbuff/videos" target="_blank" rel="noopener noreferrer"><img src="IMG/web/youtube/specbuff.jpg" width="30" height="30" loading="lazy" alt="">SpecBuff <svg aria-hidden="true"><use href="#i-up"/></svg></a></h3>
-              <button type="button" class="track" data-video="qP_HXfvKE8A" aria-label="Play Evolution of iPhones">
-                <img src="IMG/web/youtube/qP_HXfvKE8A.jpg" width="80" height="45" loading="lazy" alt="">
-                <span>Evolution of iPhones</span><small>4:41</small>
-              </button>
-              <button type="button" class="track" data-video="z6UdZNKzVfM" aria-label="Play Evolution of Apple Watch">
-                <img src="IMG/web/youtube/z6UdZNKzVfM.jpg" width="80" height="45" loading="lazy" alt="">
-                <span>Evolution of Apple Watch</span><small>2:13</small>
-              </button>
-              <button type="button" class="track" data-video="iPz-lw3oodY" aria-label="Play Samsung Galaxy Z Series">
-                <img src="IMG/web/youtube/iPz-lw3oodY.jpg" width="80" height="45" loading="lazy" alt="">
-                <span>Samsung Galaxy Z Series</span><small>1:22</small>
-              </button>
+            <div class="yt-slide"
+              data-video="qP_HXfvKE8A"
+              data-title="Evolution of iPhones"
+              data-desc="Every iPhone generation cut into a crisp visual timeline."
+              data-channel="SpecBuff"
+              data-ch-url="https://www.youtube.com/@specbuff/videos"
+              data-dur="4:41"
+              data-cta="Play Video">
+              <img class="yt-frame" src="IMG/web/youtube/qP_HXfvKE8A.jpg" width="1280" height="720" loading="lazy" alt="Evolution of iPhones">
             </div>
+            <div class="yt-slide"
+              data-video="z6UdZNKzVfM"
+              data-title="Evolution of Apple Watch"
+              data-desc="Tracing Apple Watch hardware from the original to Ultra."
+              data-channel="SpecBuff"
+              data-ch-url="https://www.youtube.com/@specbuff/videos"
+              data-dur="2:13"
+              data-cta="Play Video">
+              <img class="yt-frame" src="IMG/web/youtube/z6UdZNKzVfM.jpg" width="1280" height="720" loading="lazy" alt="Evolution of Apple Watch">
+            </div>
+            <div class="yt-slide"
+              data-video="iPz-lw3oodY"
+              data-title="Samsung Galaxy Z Series"
+              data-desc="Foldables from the first Galaxy Fold to the latest Z series."
+              data-channel="SpecBuff"
+              data-ch-url="https://www.youtube.com/@specbuff/videos"
+              data-dur="1:22"
+              data-cta="Play Video">
+              <img class="yt-frame" src="IMG/web/youtube/iPz-lw3oodY.jpg" width="1280" height="720" loading="lazy" alt="Samsung Galaxy Z Series">
+            </div>
+
+            <div class="yt-scrim" aria-hidden="true"></div>
+
+            <div class="yt-top">
+              <div class="yt-counter">
+                <span class="yt-idx">1 / 4</span>
+                <span class="yt-sep-dot" aria-hidden="true">·</span>
+                <span class="yt-dur">4:45</span>
+              </div>
+            </div>
+
+            <button type="button" class="yt-arrow prev" aria-label="Previous video">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button type="button" class="yt-arrow next" aria-label="Next video">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+
+            <div class="yt-player-host"></div>
+            <button type="button" class="yt-close-player" aria-label="Close video" hidden>
+              <svg aria-hidden="true"><use href="#i-xmark"/></svg>
+              Close
+            </button>
+          </div>
+
+          <div class="yt-overlay">
+            <div class="yt-copy" aria-live="polite">
+              <a class="yt-badge-link" href="https://www.youtube.com/@shafaex/videos" target="_blank" rel="noopener noreferrer">
+                <img class="yt-badge-av" src="IMG/web/youtube/shafaex.jpg" width="20" height="20" loading="lazy" alt="">
+                <span class="yt-badge-name">SHafaex</span>
+                <svg aria-hidden="true"><use href="#i-up"/></svg>
+              </a>
+              <h3 class="yt-title">Saint Martin’s Island</h3>
+              <p class="yt-desc">A few friends and a camera by the sea.</p>
+            </div>
+            <div class="yt-actions">
+              <button type="button" class="yt-play-btn">
+                <svg aria-hidden="true" viewBox="0 0 20 20"><path fill="currentColor" stroke="none" d="M5 4.1c0-1 1-1.6 1.9-1.1l10 5.9a1.3 1.3 0 0 1 0 2.2L6.9 17C6 17.5 5 16.9 5 15.9Z"/></svg>
+                <span class="yt-play-label">Play Film</span>
+              </button>
+              <a class="yt-ext-btn" href="https://www.youtube.com/watch?v=rqDbbcyFsls" target="_blank" rel="noopener noreferrer">
+                YouTube
+                <svg aria-hidden="true"><use href="#i-up"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="yt-bar">
+          <div class="yt-dots-wrap">
+            <div class="yt-dots" role="tablist" aria-label="Choose a video"></div>
+          </div>
+          <button type="button" class="yt-next-pill" aria-label="Next video">
+            <img class="yt-next-thumb" src="IMG/web/youtube/qP_HXfvKE8A.jpg" width="44" height="28" loading="lazy" alt="">
+            <span class="yt-next-meta">
+              <small>Up next</small>
+              <b class="yt-next-title">Evolution of iPhones</b>
+            </span>
+            <svg aria-hidden="true"><use href="#i-arrow"/></svg>
+          </button>
         </div>
       </section>
     </section>

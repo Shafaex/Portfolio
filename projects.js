@@ -269,80 +269,281 @@ function initTour({project, device, picker, track, screens, update}) {
   reset();
 }
 
-// Keep one inline player for the two channels. No YouTube requests until play.
+// On YouTube: Apple TV+ Solo Cinema Stage with seamless silent hover preview & lazy inline playback.
 (() => {
-  const stage = find('.film-still');
-  const poster = find('.film-poster');
-  const close = find('.film-close');
-  const link = find('.film-credit a');
-  const title = link.querySelector('span');
-  const caption = find('.screening p');
-  const description = caption.textContent;
-  const tracks = all('.playlist .track');
-  let player;
-  let current;
+  const cinema = find('.cinema');
+  if (!cinema) return;
+  const stage = cinema.querySelector('.yt-stage');
+  const media = cinema.querySelector('.yt-media');
+  const slides = [...cinema.querySelectorAll('.yt-slide')];
+  const chBtns = [...cinema.querySelectorAll('.yt-ch-btn')];
+  const dotsWrap = cinema.querySelector('.yt-dots');
+  const copyEl = cinema.querySelector('.yt-copy');
+  const badgeLink = cinema.querySelector('.yt-badge-link');
+  const badgeAv = cinema.querySelector('.yt-badge-av');
+  const badgeName = cinema.querySelector('.yt-badge-name');
+  const idxEl = cinema.querySelector('.yt-idx');
+  const durEl = cinema.querySelector('.yt-dur');
+  const titleEl = cinema.querySelector('.yt-title');
+  const descEl = cinema.querySelector('.yt-desc');
+  const playBtn = cinema.querySelector('.yt-play-btn');
+  const playLabel = cinema.querySelector('.yt-play-label');
+  const extLink = cinema.querySelector('.yt-ext-btn');
+  const prevBtn = cinema.querySelector('.yt-arrow.prev');
+  const nextBtn = cinema.querySelector('.yt-arrow.next');
+  const upNextBtn = cinema.querySelector('.yt-next-pill');
+  const upNextThumb = cinema.querySelector('.yt-next-thumb');
+  const upNextTitle = cinema.querySelector('.yt-next-title');
+  const playerHost = cinema.querySelector('.yt-player-host');
+  const closeBtn = cinema.querySelector('.yt-close-player');
 
-  function identify(track) {
-    current?.removeAttribute('aria-current');
-    current = track;
-    track.setAttribute('aria-current', 'true');
-    title.textContent = track.querySelector('span').textContent;
-    link.href = 'https://www.youtube.com/watch?v=' + track.dataset.video;
-    caption.textContent = track === tracks[0] ? description : track.closest('.channel').querySelector('h3').textContent.trim();
+  const motionOk = matchMedia('(prefers-reduced-motion: no-preference)');
+  const avatars = new Map(chBtns.map(b => [b.dataset.ch, b.querySelector('img')?.getAttribute('src') || '']));
+  const items = slides.map(slide => ({
+    slide,
+    video: slide.querySelector('.yt-hover-video'),
+    thumb: slide.querySelector('.yt-frame')?.getAttribute('src') || '',
+    id: slide.dataset.video,
+    title: slide.dataset.title,
+    desc: slide.dataset.desc,
+    channel: slide.dataset.channel,
+    chUrl: slide.dataset.chUrl,
+    dur: slide.dataset.dur,
+    cta: slide.dataset.cta || 'Play Video'
+  }));
+
+  // Ensure every hover preview video is strictly silent and mobile-safe.
+  items.forEach(({video}) => {
+    if (!video) return;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.loop = true;
+  });
+
+  // Build chapter dots with hover thumbnail previews.
+  const dots = items.map((item, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'yt-dot' + (i === 0 ? ' is-active' : '');
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+    btn.setAttribute('aria-label', `${item.title} (${item.channel}, ${item.dur})`);
+    const pop = document.createElement('span');
+    pop.className = 'yt-dot-pop';
+    pop.setAttribute('aria-hidden', 'true');
+    const img = document.createElement('img');
+    img.src = item.thumb;
+    img.alt = '';
+    img.loading = 'lazy';
+    const strong = document.createElement('strong');
+    strong.textContent = item.title;
+    const meta = document.createElement('span');
+    const ch = document.createElement('em');
+    ch.textContent = item.channel;
+    const dur = document.createElement('em');
+    dur.textContent = item.dur;
+    meta.append(ch, dur);
+    pop.append(img, strong, meta);
+    btn.append(pop);
+    btn.addEventListener('click', () => select(i));
+    dotsWrap.append(btn);
+    return btn;
+  });
+
+  let current = 0;
+  let player = null;
+  let hoverWanted = false;
+  let pauseTimer = 0;
+
+  function stopHoverPreview(immediate = false) {
+    hoverWanted = false;
+    clearTimeout(pauseTimer);
+    items.forEach(({slide, video}) => {
+      if (!video) return;
+      slide.classList.remove('is-video-live');
+      if (immediate) {
+        video.pause();
+        try { video.currentTime = 0; } catch {}
+      }
+    });
+    if (!immediate) {
+      pauseTimer = setTimeout(() => {
+        if (hoverWanted) return;
+        items.forEach(({video}) => {
+          if (!video) return;
+          video.pause();
+          try { video.currentTime = 0; } catch {}
+        });
+      }, 440);
+    }
   }
-  function stop() {
+
+  function startHoverPreview() {
+    if (!motionOk.matches || stage.classList.contains('is-playing')) return;
+    const item = items[current];
+    if (!item?.video) return;
+    hoverWanted = true;
+    clearTimeout(pauseTimer);
+    const {slide, video} = item;
+    video.muted = true;
+    const reveal = () => {
+      if (hoverWanted && items[current]?.video === video && !stage.classList.contains('is-playing')) {
+        slide.classList.add('is-video-live');
+      }
+    };
+    if (video.readyState >= 2 && !video.paused) {
+      reveal();
+      return;
+    }
+    video.addEventListener('playing', reveal, {once: true});
+    const promise = video.play();
+    if (promise?.catch) promise.catch(() => { video.removeEventListener('playing', reveal); });
+  }
+
+  function stopPlayer() {
     player?.remove();
     player = null;
-    close.hidden = true;
-    poster.removeAttribute('aria-busy');
-    poster.removeAttribute('aria-hidden');
-    poster.classList.remove('switching');
-    poster.tabIndex = 0;
-    identify(tracks[0]);
+    closeBtn.hidden = true;
+    stage.classList.remove('is-playing');
   }
-  function play(track) {
+
+  function playCurrent() {
+    const item = items[current];
+    if (!item) return;
     if (localFile) {
-      window.open('https://www.youtube.com/watch?v=' + track.dataset.video, '_blank', 'noopener,noreferrer');
+      window.open('https://www.youtube.com/watch?v=' + item.id, '_blank', 'noopener,noreferrer');
       return;
     }
+    stopHoverPreview(true);
     const bounds = stage.getBoundingClientRect();
     if (bounds.top < 84 || bounds.bottom > innerHeight) {
-      stage.scrollIntoView({block:'start', behavior:scrollLinkedHeader.matches ? 'smooth' : 'instant'});
+      stage.scrollIntoView({block: 'nearest', behavior: scrollLinkedHeader.matches ? 'smooth' : 'instant'});
     }
-    if (player && current === track) {
-      player.focus({preventScroll:true});
-      return;
-    }
-    player?.remove();
-    poster.classList.toggle('switching', track !== tracks[0]);
-    identify(track);
+    stopPlayer();
     const frame = document.createElement('iframe');
-    frame.title = title.textContent + ' on YouTube';
+    frame.title = item.title + ' on YouTube';
     frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     frame.allowFullscreen = true;
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    frame.src = 'https://www.youtube-nocookie.com/embed/' + track.dataset.video + '?playsinline=1&rel=0&autoplay=1';
+    frame.src = `https://www.youtube-nocookie.com/embed/${item.id}?playsinline=1&rel=0&autoplay=1`;
     frame.onload = () => {
       if (frame !== player) return;
       frame.classList.add('ready');
-      poster.removeAttribute('aria-busy');
-      if (document.activeElement === poster || document.activeElement === track) frame.focus({preventScroll:true});
-      poster.setAttribute('aria-hidden', 'true');
-      poster.tabIndex = -1;
     };
     player = frame;
-    poster.setAttribute('aria-busy', 'true');
-    poster.tabIndex = -1;
-    close.hidden = false;
-    stage.append(frame);
+    playerHost.replaceChildren(frame);
+    closeBtn.hidden = false;
+    stage.classList.add('is-playing');
   }
-  poster.onclick = () => play(tracks[0]);
-  tracks.forEach(track => track.onclick = () => play(track));
-  close.onclick = () => {
-    stop();
-    poster.focus({preventScroll:true});
+
+  function select(index, animate = true) {
+    stopPlayer();
+    stopHoverPreview(true);
+    current = (index + items.length) % items.length;
+    const item = items[current];
+    const nextItem = items[(current + 1) % items.length];
+
+    items.forEach(({slide}, i) => slide.classList.toggle('is-active', i === current));
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('is-active', i === current);
+      dot.setAttribute('aria-selected', i === current ? 'true' : 'false');
+    });
+    chBtns.forEach(btn => btn.classList.toggle('is-active', btn.dataset.ch === item.channel));
+
+    badgeLink.href = item.chUrl;
+    badgeAv.src = avatars.get(item.channel) || '';
+    badgeName.textContent = item.channel;
+    idxEl.textContent = `${current + 1} / ${items.length}`;
+    durEl.textContent = item.dur;
+    titleEl.textContent = item.title;
+    descEl.textContent = item.desc;
+    playLabel.textContent = item.cta;
+    extLink.href = 'https://www.youtube.com/watch?v=' + item.id;
+    upNextThumb.src = nextItem.thumb;
+    upNextTitle.textContent = nextItem.title;
+
+    if (animate && motionOk.matches) {
+      copyEl.classList.remove('is-swapping');
+      void copyEl.offsetWidth;
+      copyEl.classList.add('is-swapping');
+    }
+  }
+
+  // Hover video trigger across the stage (smooth, pointer-type guarded, no touch misfires).
+  stage.addEventListener('pointerenter', e => {
+    if (e.pointerType !== 'touch') startHoverPreview();
+  });
+  stage.addEventListener('pointerleave', e => {
+    if (e.pointerType !== 'touch') stopHoverPreview(false);
+  });
+
+  // Channel switcher jumps to that channel or cycles through its videos.
+  chBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const ch = btn.dataset.ch;
+      const matches = items.map((it, i) => it.channel === ch ? i : -1).filter(i => i >= 0);
+      const pos = matches.indexOf(current);
+      select(pos >= 0 ? matches[(pos + 1) % matches.length] : matches[0]);
+    });
+  });
+
+  prevBtn.addEventListener('click', () => select(current - 1));
+  nextBtn.addEventListener('click', () => select(current + 1));
+  upNextBtn.addEventListener('click', () => select(current + 1));
+  playBtn.addEventListener('click', playCurrent);
+  closeBtn.addEventListener('click', () => {
+    stopPlayer();
+    playBtn.focus({preventScroll: true});
+  });
+
+  // Keyboard & horizontal touch swipe support (clicking video backdrop also plays).
+  stage.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); select(current + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); select(current - 1); }
+    else if (e.key === 'Escape' && stage.classList.contains('is-playing')) {
+      e.preventDefault();
+      stopPlayer();
+      playBtn.focus({preventScroll: true});
+    }
+  });
+
+  let swipeStart = null;
+  let swiped = false;
+  stage.addEventListener('pointerdown', e => {
+    if (stage.classList.contains('is-playing') || e.target.closest('button, a')) return;
+    swipeStart = {x: e.clientX, y: e.clientY};
+    swiped = false;
+  });
+  stage.addEventListener('pointerup', e => {
+    if (!swipeStart) return;
+    const dx = e.clientX - swipeStart.x;
+    const dy = e.clientY - swipeStart.y;
+    swipeStart = null;
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      swiped = true;
+      select(dx < 0 ? current + 1 : current - 1);
+    }
+  });
+  stage.addEventListener('pointercancel', () => { swipeStart = null; });
+  media.addEventListener('click', e => {
+    if (swiped || e.target.closest('button, a') || stage.classList.contains('is-playing')) {
+      swiped = false;
+      return;
+    }
+    playCurrent();
+  });
+
+  const cleanup = () => {
+    stopPlayer();
+    stopHoverPreview(true);
   };
-  window.addEventListener('portfolio:navigate', stop);
-  window.addEventListener('pagehide', stop);
-  stop();
+  window.addEventListener('portfolio:navigate', cleanup);
+  window.addEventListener('pagehide', cleanup);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopHoverPreview(true);
+  });
+
+  select(0, false);
 })();

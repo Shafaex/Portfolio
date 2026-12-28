@@ -329,7 +329,7 @@ function navigate() {
   } else window.scrollTo(0, 0);
   resetHeader();
   window.dispatchEvent(new Event('portfolio:navigate'));
-  return featured?.querySelector('.film-poster') || featured || find('main');
+  return featured?.querySelector('.yt-play-btn') || featured || find('main');
 }
 
 // Keep the sticky controls live. Capturing the header also captured the
