@@ -1991,46 +1991,52 @@ setFold(Number(foldSlider.value));
   scheduleDraw();
 })();
 
-// Mobile About -> Essentials: Realistic Compact iPhone + Live Dynamic Island
+// Mobile About -> Essentials: Full Titanium iPhone + Widget + Calendar + Slide-Up Sheet
 (() => {
   const aboutView = find('#view-about');
   const screen = find('#ios-screen');
-  const diPill = find('#ios-di');
-  const diContent = find('#ios-di-content');
-  const backdrop = find('#ios-di-backdrop');
+  const sheet = find('#ios-sheet');
+  const backdrop = find('#ios-sheet-backdrop');
   const clockEl = find('#ios-clock');
-  if (!aboutView || !screen || !diPill || !diContent) return;
+  const calDay = find('#ios-cal-day');
+  const calNum = find('#ios-cal-num');
+  const calMY = find('#ios-cal-my');
+  if (!aboutView || !screen || !sheet) return;
 
   const apps = all('#ios-ess .ios-app');
   const dockApps = all('#ios-ess .ios-dock .ios-app');
   const details = new Map(all('.tk-details [data-tool]').map(el => [el.dataset.tool, el]));
   let openTool = null;
 
-  function paintClock() {
-    if (!clockEl) return;
-    clockEl.textContent = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit', hour12: false
-    }).format(new Date());
+  function paintClockAndCalendar() {
+    const now = new Date();
+    if (clockEl) {
+      clockEl.textContent = new Intl.DateTimeFormat('en-US', {
+        hour: 'numeric', minute: '2-digit', hour12: true
+      }).format(now).replace(/\s*[AP]M$/i, '');
+    }
+    if (calDay) {
+      calDay.textContent = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(now);
+    }
+    if (calNum) {
+      calNum.textContent = String(now.getDate());
+    }
+    if (calMY) {
+      calMY.textContent = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(now);
+    }
   }
-  paintClock();
-  setInterval(() => { if (!aboutView.hidden && mobile.matches) paintClock(); }, 15000);
+  paintClockAndCalendar();
+  setInterval(() => { if (!aboutView.hidden && mobile.matches) paintClockAndCalendar(); }, 15000);
 
-  function syncHeight() {
-    if (!screen.classList.contains('has-di')) return;
-    diContent.style.width = Math.max(0, screen.clientWidth - 20) + 'px';
-    diPill.style.height = (diContent.scrollHeight + 2) + 'px';
-  }
-
-  function closeIsland() {
+  function closeSheet() {
     openTool = null;
-    screen.classList.remove('has-di');
-    diPill.style.height = '';
+    screen.classList.remove('has-sheet');
     apps.forEach(a => a.removeAttribute('aria-pressed'));
   }
 
-  function openIsland(btn) {
+  function openSheet(btn) {
     const tool = btn.dataset.tool;
-    if (openTool === tool) { closeIsland(); return; }
+    if (openTool === tool) { closeSheet(); return; }
     const src = details.get(tool);
     if (!src) return;
     openTool = tool;
@@ -2041,29 +2047,31 @@ setFold(Number(foldSlider.value));
     const desc = src.querySelector('p')?.textContent || '';
     const chipsClone = src.querySelector('.tk-chips')?.cloneNode(true);
 
-    diContent.innerHTML = `
-      <div class="ios-di-head">
-        <span class="${iconEl ? iconEl.className : 'ios-icon'} ios-di-ico">${iconEl ? iconEl.innerHTML : ''}</span>
-        <div class="ios-di-meta">
-          <span class="ios-di-eyebrow">${eyebrow}</span>
-          <div class="ios-di-title">${title}</div>
+    sheet.innerHTML = `
+      <div class="ios-grabber" aria-hidden="true"></div>
+      <div class="ios-sheet-head">
+        <span class="${iconEl ? iconEl.className : 'ios-icon'} ios-sheet-ico">${iconEl ? iconEl.innerHTML : ''}</span>
+        <div class="ios-sheet-meta">
+          <span class="ios-sheet-eyebrow">${eyebrow}</span>
+          <div class="ios-sheet-title">${title}</div>
         </div>
-        <button type="button" class="ios-di-close" aria-label="Close"><svg aria-hidden="true"><use href="#i-xmark"/></svg></button>
+        <button type="button" class="ios-sheet-close" aria-label="Close"><svg aria-hidden="true"><use href="#i-xmark"/></svg></button>
       </div>
-      <p class="ios-di-desc">${desc}</p>
+      <p class="ios-sheet-desc">${desc}</p>
     `;
-    if (chipsClone) diContent.append(chipsClone);
+    if (chipsClone) sheet.append(chipsClone);
 
-    diContent.querySelector('.ios-di-close')?.addEventListener('click', closeIsland);
-    diContent.querySelectorAll('[data-action]').forEach(act => {
+    sheet.querySelector('.ios-sheet-close')?.addEventListener('click', closeSheet);
+    sheet.querySelectorAll('[data-action]').forEach(act => {
       act.addEventListener('click', () => {
         const kind = act.dataset.action;
         if (kind === 'theme') switchTheme();
         else if (kind === 'blueprint') {
-          screen.classList.toggle('is-blueprint');
+          closeSheet();
+          screen.classList.add('is-blueprint');
           setTimeout(() => screen.classList.remove('is-blueprint'), 1800);
         } else if (kind === 'wave') {
-          closeIsland();
+          closeSheet();
           dockApps.forEach((d, idx) => {
             setTimeout(() => {
               d.classList.remove('is-wave');
@@ -2076,21 +2084,19 @@ setFold(Number(foldSlider.value));
     });
 
     apps.forEach(a => a.setAttribute('aria-pressed', String(a === btn)));
-    screen.classList.add('has-di');
-    requestAnimationFrame(syncHeight);
+    screen.classList.add('has-sheet');
   }
 
-  apps.forEach(btn => btn.addEventListener('click', () => openIsland(btn)));
-  backdrop?.addEventListener('click', closeIsland);
+  apps.forEach(btn => btn.addEventListener('click', () => openSheet(btn)));
+  backdrop?.addEventListener('click', closeSheet);
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && openTool) closeIsland();
+    if (e.key === 'Escape' && openTool) closeSheet();
   });
   window.addEventListener('resize', () => {
-    if (!mobile.matches) closeIsland();
-    else syncHeight();
+    if (!mobile.matches) closeSheet();
   });
   window.addEventListener('portfolio:navigate', () => {
-    closeIsland();
-    if (!aboutView.hidden) paintClock();
+    closeSheet();
+    if (!aboutView.hidden) paintClockAndCalendar();
   });
 })();
