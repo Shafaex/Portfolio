@@ -503,18 +503,27 @@ navigate();
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 
-  // Live Dhaka date & time for the macOS menu bar.
+  // Live Dhaka date & time with ticking seconds for the macOS menu bar.
+  const clockFmt = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Dhaka',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true
+  });
   function updateMacClock() {
     if (!clockEl) return;
     try {
-      const now = new Date();
-      const d = new Intl.DateTimeFormat('en-US', {timeZone: 'Asia/Dhaka', weekday: 'short', month: 'short', day: 'numeric'}).format(now).replace(',', '');
-      const t = new Intl.DateTimeFormat('en-US', {timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit'}).format(now);
-      clockEl.textContent = `${d}  ${t}`;
+      const parts = clockFmt.formatToParts(new Date());
+      const get = type => parts.find(p => p.type === type)?.value || '';
+      clockEl.textContent = `${get('weekday')} ${get('day')} ${get('month')}\u00A0\u00A0${get('hour')}:${get('minute')}:${get('second')} ${get('dayPeriod')}`;
     } catch {}
   }
   updateMacClock();
-  setInterval(updateMacClock, 30000);
+  setInterval(updateMacClock, 1000);
 
   let pinnedIndex = -1;
   let shownIndex = -1;
@@ -615,16 +624,11 @@ navigate();
     const app = index >= 0 ? apps[index] : null;
     const cat = app?.dataset.cat || '';
     menuItems.forEach(m => m.classList.toggle('is-lit', m.dataset.cat === cat));
-    if (appNameEl) appNameEl.textContent = app ? app.getAttribute('aria-label') : 'Essentials';
+    if (appNameEl) appNameEl.textContent = app ? (app.dataset.mb || app.getAttribute('aria-label')) : 'Essentials';
 
     if (app && mode === 'dock') {
       const pct = stageWidth ? ((liveCenters[index] || restCenters[index]) / stageWidth) * 100 : 50;
-      screen.style.setProperty('--orb-color', app.dataset.color || '#66baff');
-      screen.style.setProperty('--orb-x', pct.toFixed(1) + '%');
-      screen.style.setProperty('--orb-o', '.24');
       winEl.style.setProperty('--win-ox', Math.max(15, Math.min(85, pct)).toFixed(1) + '%');
-    } else {
-      screen.style.setProperty('--orb-o', '0');
     }
 
     if (index < 0) {
@@ -840,12 +844,6 @@ navigate();
     shelfLeft = (stageWidth - total) / 2;
     shelf.style.width = shelfWidth.toFixed(2) + 'px';
     shelf.style.transform = `translate3d(${shelfLeft.toFixed(2)}px,0,0)`;
-    if (pointerInside) {
-      shelf.style.setProperty('--sheen-x', (pointerX - shelfLeft).toFixed(1) + 'px');
-      shelf.style.setProperty('--sheen-a', '1');
-    } else {
-      shelf.style.setProperty('--sheen-a', '0');
-    }
 
     let cursor = shelfLeft + padX;
     appIdx = 0;

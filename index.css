@@ -1211,9 +1211,6 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 7%);
 }
 .mba-screen {
-  --orb-color: #66baff;
-  --orb-x: 50%;
-  --orb-o: 0;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -1225,7 +1222,7 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   isolation: isolate;
 }
 
-/* Architectural B&W wallpaper + subtle readability veil & brand glow orb. */
+/* Architectural B&W wallpaper + subtle readability veil. */
 .mba-wp {
   position: absolute;
   inset: 0;
@@ -1243,21 +1240,6 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   z-index: -2;
   pointer-events: none;
   background: linear-gradient(180deg, rgb(0 0 0 / 26%) 0%, transparent 18%, transparent 72%, rgb(0 0 0 / 34%) 100%);
-}
-.mba-orb {
-  position: absolute;
-  left: var(--orb-x);
-  top: 80%;
-  width: 500px;
-  height: 210px;
-  z-index: -1;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--orb-color), transparent 72%);
-  filter: blur(56px);
-  opacity: var(--orb-o);
-  pointer-events: none;
-  transition: left .45s cubic-bezier(.22,1,.36,1), opacity .35s ease, background .4s ease;
 }
 
 /* Seamless flush SVG MacBook Air notch. */
@@ -1310,62 +1292,95 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   grid-template-columns: 1fr 148px 1fr;
   align-items: center;
   height: 30px;
-  padding: 0 14px;
+  padding: 0 10px;
   background: transparent;
-  color: rgb(255 255 255 / 95%);
-  text-shadow: 0 1px 3px rgb(0 0 0 / 32%);
-  font-size: 12px;
+  color: #f7f7f8;
+  font-size: 12.5px;
   letter-spacing: -.012em;
   user-select: none;
 }
-.mba-mb-left { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.mba-mb-left {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
+}
 .mba-mb-right {
   grid-column: 3;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 12px;
+  gap: 2px;
   min-width: 0;
+  overflow: hidden;
 }
 .mba-apple-btn {
   display: inline-grid;
   place-items: center;
-  width: 24px;
   height: 22px;
-  border-radius: 6px;
+  padding: 0 9px;
+  border-radius: 999px;
+  transition: background-color .14s ease;
 }
 .mba-apple-svg { width: 12px; height: 14px; display: block; }
 .mba-active-app {
-  font-weight: 680;
-  padding: 2px 7px 2px 4px;
-  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  color: #fff;
   white-space: nowrap;
   letter-spacing: -.018em;
+  transition: background-color .14s ease;
 }
 .mba-mb-item {
-  padding: 2px 7px;
-  border-radius: 6px;
-  font-weight: 490;
-  opacity: .78;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-weight: 480;
+  color: rgb(255 255 255 / 95%);
   white-space: nowrap;
-  transition: opacity .16s ease, background-color .16s ease, box-shadow .16s ease;
+  transition: background-color .14s ease;
 }
 .mba-mb-item.is-lit {
-  opacity: 1;
-  font-weight: 590;
-  background: rgb(255 255 255 / 18%);
-  box-shadow: inset 0 0 0 .5px rgb(255 255 255 / 22%);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background: rgb(255 255 255 / 15%);
+  color: #fff;
 }
-.mba-mb-ico { width: 14px; height: 14px; stroke-width: 1.9; opacity: .92; flex: none; }
-.mba-bat { width: 22px; height: 12px; opacity: .92; flex: none; }
+.mba-mb-btn {
+  display: inline-grid;
+  place-items: center;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  color: rgb(255 255 255 / 94%);
+  flex: none;
+  transition: background-color .14s ease;
+}
+.mba-mb-ico { width: 15px; height: 14px; stroke-width: 1.75; flex: none; }
+.mba-bt { width: 10px; height: 13px; }
+.mba-bat { width: 24px; height: 12px; flex: none; }
 .mba-clock {
-  font-size: 11.5px;
-  font-weight: 560;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px 0 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 530;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  opacity: .94;
+  color: rgb(255 255 255 / 95%);
+  transition: background-color .14s ease;
+}
+@media (hover: hover) {
+  :is(.mba-apple-btn, .mba-active-app, .mba-mb-item, .mba-mb-btn, .mba-clock):hover {
+    background: rgb(255 255 255 / 15%);
+  }
 }
 
 /* Desktop workspace: clean wallpaper canvas <-> compact Liquid Glass 2.0 macOS window. */
@@ -1573,8 +1588,6 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   pointer-events: none;
 }
 .tk-shelf {
-  --sheen-x: 50%;
-  --sheen-a: 0;
   overflow: hidden;
   background: rgb(28 29 34 / 52%);
   box-shadow:
@@ -1586,14 +1599,6 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   -webkit-backdrop-filter: saturate(2) blur(32px);
   backdrop-filter: saturate(2) blur(32px);
   will-change: transform, width;
-}
-.tk-shelf::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(150px 76px at var(--sheen-x) 0%, rgb(255 255 255 / 13%), transparent 72%);
-  opacity: var(--sheen-a);
-  transition: opacity .25s ease;
 }
 .tk-sep { width: 1px; background: rgb(255 255 255 / 20%); will-change: transform; }
 .tk-dot {
@@ -1801,11 +1806,12 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   outline-offset: 3px;
 }
 
+@media (max-width: 1040px) {
+  .mba-mb-item { display: none; }
+}
 @media (max-width: 1020px) {
   .mba-screen { min-height: 470px; }
-}
-@media (max-width: 960px) {
-  .mba-mb-item { display: none; }
+  .mba-mb-extra { display: none; }
 }
 
 /* Mobile (<= 600px): keep existing clean mobile Essentials unchanged until redesigned separately. */
@@ -1820,7 +1826,7 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   .mba-lid, .mba-bezel, .mba-screen, .mba-workspace, .mba-dock-floor {
     display: contents;
   }
-  .mba-wp, .mba-scrim, .mba-orb, .mba-notch, .mba-menubar, .mba-window {
+  .mba-wp, .mba-scrim, .mba-notch, .mba-menubar, .mba-window {
     display: none !important;
   }
   .toolkit-heading {
