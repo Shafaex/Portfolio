@@ -1181,15 +1181,23 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
 .toolkit { margin-top: clamp(72px, 9vw, 112px); }
 .toolkit-heading {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px 20px;
-  min-height: 61px;
-  padding-bottom: 16px;
+  gap: 16px 28px;
+  padding-bottom: 20px;
   border-bottom: 1px solid var(--line);
 }
-.tk-filter { display: inline-flex; gap: 2px; padding: 4px; max-width: 100%; }
+.tk-intro { max-width: 540px; min-width: 0; }
+.tk-lead {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.65;
+  text-align: left;
+  text-wrap: pretty;
+}
+.tk-filter { display: inline-flex; flex: none; gap: 2px; padding: 4px; max-width: 100%; }
 .tk-filter button {
   padding: 0 14px;
   line-height: 32px;
@@ -1447,27 +1455,6 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   text-align: center;
 }
 .tk-card:empty { display: none; }
-.tk-outro {
-  position: relative;
-  max-width: 50ch;
-  margin: 34px auto 0;
-  padding-top: 24px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.7;
-  text-align: center;
-  text-wrap: balance;
-}
-.tk-outro::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 32px;
-  height: 1px;
-  transform: translateX(-50%);
-  background: var(--line);
-}
 .tk-card-body {
   display: flex;
   flex-direction: column;

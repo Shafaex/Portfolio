@@ -227,7 +227,10 @@
       </div>
       <section class="toolkit" aria-labelledby="essentials-title">
         <div class="toolkit-heading">
-          <h2 id="essentials-title">Essentials</h2>
+          <div class="tk-intro">
+            <h2 id="essentials-title">Essentials</h2>
+            <p class="tk-lead">Tools change fast, so I care less about the list and more about what they help bring to life. Still, these are the ones that stay open on my screen.</p>
+          </div>
           <div class="tk-filter glass" role="group" aria-label="Filter essentials">
             <button type="button" aria-pressed="true" data-filter="all">All</button>
             <button type="button" aria-pressed="false" data-filter="creative">Creative</button>
@@ -238,14 +241,14 @@
         <div class="tk-stage" role="toolbar" aria-label="Essentials" aria-controls="tk-card">
           <span class="tk-shelf" aria-hidden="true"></span>
           <button type="button" class="tk-app" data-tool="fcp" data-cat="creative" aria-label="Final Cut Pro"><span class="tk-icon tile-bare"><img src="IMG/web/final-cut-pro.png" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
-          <button type="button" class="tk-app" data-tool="figma" data-cat="creative" aria-label="Figma"><span class="tk-icon tile-dark"><img src="IMG/web/toolkit/figma.svg" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
-          <button type="button" class="tk-app" data-tool="photoshop" data-cat="creative" aria-label="Adobe Photoshop"><span class="tk-icon tile-full"><img src="IMG/web/ps.webp" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
           <button type="button" class="tk-app" data-tool="illustrator" data-cat="creative" aria-label="Adobe Illustrator"><span class="tk-icon tile-full"><img src="IMG/web/ils.webp" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
+          <button type="button" class="tk-app" data-tool="photoshop" data-cat="creative" aria-label="Adobe Photoshop"><span class="tk-icon tile-full"><img src="IMG/web/ps.webp" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
+          <button type="button" class="tk-app" data-tool="figma" data-cat="creative" aria-label="Figma"><span class="tk-icon tile-dark"><img src="IMG/web/toolkit/figma.svg" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
           <span class="tk-sep" aria-hidden="true"></span>
-          <button type="button" class="tk-app" data-tool="js" data-cat="dev" aria-label="JavaScript"><span class="tk-icon tile-full"><img src="IMG/web/js.webp" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
+          <button type="button" class="tk-app" data-tool="react-native" data-cat="dev" aria-label="React Native"><span class="tk-icon tile-dark"><img src="IMG/web/toolkit/react-native.svg" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
           <button type="button" class="tk-app" data-tool="html" data-cat="dev" aria-label="HTML"><span class="tk-icon tile-light"><img src="IMG/web/html.webp" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
           <button type="button" class="tk-app" data-tool="css" data-cat="dev" aria-label="CSS"><span class="tk-icon tile-light"><img src="IMG/web/css.webp" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
-          <button type="button" class="tk-app" data-tool="react-native" data-cat="dev" aria-label="React Native"><span class="tk-icon tile-dark"><img src="IMG/web/toolkit/react-native.svg" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
+          <button type="button" class="tk-app" data-tool="js" data-cat="dev" aria-label="JavaScript"><span class="tk-icon tile-full"><img src="IMG/web/js.webp" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
           <span class="tk-sep" aria-hidden="true"></span>
           <button type="button" class="tk-app" data-tool="excel" data-cat="biz" aria-label="Microsoft Excel"><span class="tk-icon tile-light"><img src="IMG/web/toolkit/excel.svg" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
           <button type="button" class="tk-app" data-tool="analytics" data-cat="biz" aria-label="Google Analytics"><span class="tk-icon tile-light"><img src="IMG/web/toolkit/google-analytics.svg" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
@@ -255,7 +258,6 @@
           <span class="tk-tip" aria-hidden="true"></span>
         </div>
         <div class="tk-card" id="tk-card" aria-live="polite"></div>
-        <p class="tk-outro">Tools change fast, so I care less about the list and more about what they help bring to life. Still, these are the ones that stay open on my screen.</p>
         <div class="tk-details" hidden>
           <div data-tool="illustrator">
             <span class="tk-eyebrow">Creative</span>
