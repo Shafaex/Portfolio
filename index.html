@@ -143,66 +143,91 @@
       <div class="gallery" aria-label="Photo gallery" role="group">
         <div class="filmstrip"></div>
       </div>
-      <section class="wrap selected" aria-labelledby="selected-title">
-        <div class="home-heading">
-          <h2 id="selected-title">Featured Projects</h2>
-          <a class="inline-action" href="/projects">All projects <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <section class="wrap home-stack" aria-labelledby="stack-title">
+        <div class="stack-copy">
+          <div class="stack-meta">Dhaka <span aria-hidden="true">·</span> <span id="home-clock"></span></div>
+          <h2 id="stack-title">Design, code, and videos in one place.</h2>
+          <p class="stack-lead">A quick look at the rest of the site. Flip through the cards, or jump straight to any page.</p>
+          <div class="stack-tabs" role="tablist" aria-label="Site highlights">
+            <button type="button" class="stack-tab is-on" role="tab" aria-selected="true" data-deck="0">Projects</button>
+            <button type="button" class="stack-tab" role="tab" aria-selected="false" data-deck="1">About</button>
+            <button type="button" class="stack-tab" role="tab" aria-selected="false" data-deck="2">Timeline</button>
+          </div>
+          <div class="stack-links">
+            <a class="stack-spotify" href="https://open.spotify.com/user/536nhli17odqcqwq11uozycpn?si=aJAhfWibQwasFByA4k3_5A&amp;utm_source=copy-link" target="_blank" rel="noopener noreferrer">
+              <span class="ios-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>Spotify</span>
+              <svg aria-hidden="true"><use href="#i-up"/></svg>
+            </a>
+            <span class="stack-sep" aria-hidden="true">·</span>
+            <button type="button" class="stack-copy-btn" id="home-copy-email" data-email="shafayat.slash@gmail.com">Copy email</button>
+          </div>
         </div>
-        <ul class="work-list" id="work-list">
-          <li>
-            <a class="entry is-preview" href="/projects" data-project="rydeksa">
-              <div class="work-art ride-art" aria-hidden="true">
-                <img loading="lazy" src="IMG/web/rydeksa/map.webp" width="600" height="1298" alt="">
-                <img loading="lazy" src="IMG/web/rydeksa/pickup.webp" width="600" height="1298" alt="">
+
+        <div class="deck-stage">
+          <div class="deck-wrap" id="home-deck" tabindex="0" role="region" aria-label="Site highlight cards. Click or press arrow keys to cycle.">
+            <article class="deck-card deck-projects" data-card="0" data-pos="0">
+              <img class="deck-bg" src="IMG/web/saint-martin/horizon.jpg" width="2132" height="1206" alt="" decoding="async" draggable="false">
+              <video class="deck-video" src="IMG/web/saint-martin/preview.mp4" muted playsinline loop preload="metadata" aria-hidden="true"></video>
+              <div class="deck-scrim" aria-hidden="true"></div>
+              <div class="deck-top">
+                <span class="deck-badge">Projects</span>
+                <span class="deck-tag">4:45</span>
               </div>
-              <div class="work-label">
-                <img src="IMG/web/rydeksa/icon.webp" loading="lazy" alt="">
-                <div>
-                  <h3>RydeKSA</h3>
-                  <p>Ride booking app in Riyadh, Saudi</p>
+              <div class="deck-foot">
+                <div class="deck-info">
+                  <h3>Projects &amp; Videos</h3>
+                  <p>Apps, web builds, emotes, and YouTube channels.</p>
                 </div>
-                <svg aria-hidden="true"><use href="#i-up"/></svg>
+                <a class="deck-go" href="/projects">Open <svg aria-hidden="true"><use href="#i-up"/></svg></a>
               </div>
-            </a>
-          </li>
-          <li>
-            <a class="entry" href="/projects" data-project="veggievan">
-              <div class="work-art market-art" aria-hidden="true">
-                <img loading="lazy" src="IMG/web/veggievan/home.webp" width="1350" height="840" alt="">
+            </article>
+
+            <article class="deck-card deck-about" data-card="1" data-pos="1">
+              <img class="deck-bg deck-wp-dark" src="IMG/web/toolkit/desktop-wallpaper-dark.jpg" width="1344" height="756" alt="" decoding="async" draggable="false">
+              <img class="deck-bg deck-wp-light" src="IMG/web/toolkit/desktop-wallpaper-light.jpg" width="1344" height="756" alt="" decoding="async" draggable="false">
+              <div class="deck-top">
+                <span class="deck-badge">About</span>
               </div>
-              <div class="work-label">
-                <img src="IMG/web/veggievan/van.webp" loading="lazy" alt="">
-                <div>
-                  <h3>VeggieVan</h3>
-                  <p>Online grocery store</p>
+              <div class="deck-mini-dock" aria-hidden="true">
+                <span class="deck-mini-ico tile-full"><img src="IMG/web/ils.webp" width="32" height="32" alt="" decoding="async" draggable="false"></span>
+                <span class="deck-mini-ico tile-full"><img src="IMG/web/ps.webp" width="32" height="32" alt="" decoding="async" draggable="false"></span>
+                <span class="deck-mini-ico deck-rn"><img src="IMG/web/toolkit/react-native.svg" width="32" height="32" alt="" decoding="async" draggable="false"></span>
+                <span class="deck-mini-ico deck-dual"><img class="d-dark" src="IMG/web/toolkit/notion-dark.svg" width="32" height="32" alt="" decoding="async" draggable="false"><img class="d-light" src="IMG/web/toolkit/notion.svg" width="32" height="32" alt="" decoding="async" draggable="false"></span>
+                <span class="deck-mini-ico deck-dual"><img class="d-dark" src="IMG/web/toolkit/spotify.svg" width="32" height="32" alt="" decoding="async" draggable="false"><img class="d-light" src="IMG/web/toolkit/spotify-light.svg" width="32" height="32" alt="" decoding="async" draggable="false"></span>
+              </div>
+              <div class="deck-foot">
+                <div class="deck-info">
+                  <h3>About &amp; Essentials</h3>
+                  <p>A bit about me and the tools I keep open every day.</p>
                 </div>
-                <svg aria-hidden="true"><use href="#i-up"/></svg>
+                <a class="deck-go" href="/about">Open <svg aria-hidden="true"><use href="#i-up"/></svg></a>
               </div>
-            </a>
-          </li>
-          <li>
-            <a class="entry" href="/emotes">
-              <div class="work-art chat-art" aria-hidden="true">
-                <img src="IMG/web/emotes/4-1.webp" loading="lazy" alt="">
-                <img src="IMG/web/emotes/1-4.webp" loading="lazy" alt="">
-                <img src="IMG/web/emotes/3-4.webp" loading="lazy" alt="">
-                <img src="IMG/web/emotes/2-1.webp" loading="lazy" alt="">
+            </article>
+
+            <article class="deck-card deck-timeline" data-card="2" data-pos="2">
+              <svg class="deck-branch" viewBox="0 0 640 360" fill="none" aria-hidden="true">
+                <path class="deck-branch-main" d="M84 246 C192 246 236 138 356 138 L544 138" stroke-width="2.4" stroke-linecap="round"/>
+                <path class="deck-branch-sub" d="M214 192 C270 192 302 232 424 232 L544 232" stroke-width="2" stroke-linecap="round"/>
+                <circle class="deck-branch-halo" cx="544" cy="138" r="13"/>
+                <circle class="deck-branch-dot is-live" cx="544" cy="138" r="5"/>
+                <circle class="deck-branch-dot" cx="356" cy="138" r="3.8"/>
+                <circle class="deck-branch-dot is-dim" cx="424" cy="232" r="3.8"/>
+                <circle class="deck-branch-dot is-dim" cx="84" cy="246" r="3.8"/>
+              </svg>
+              <div class="deck-top">
+                <span class="deck-badge">Timeline</span>
+                <span class="deck-tag">2020 to Present</span>
               </div>
-              <div class="work-label">
-                <img src="IMG/web/emotes/1-4.webp" loading="lazy" alt="">
-                <div>
-                  <h3>Emotes for Twitch</h3>
-                  <p>Custom character artwork</p>
+              <div class="deck-foot">
+                <div class="deck-info">
+                  <h3>Education &amp; Learning</h3>
+                  <p>North South University, CS50, and what I am exploring now.</p>
                 </div>
-                <svg aria-hidden="true"><use href="#i-up"/></svg>
+                <a class="deck-go" href="/timeline">Open <svg aria-hidden="true"><use href="#i-up"/></svg></a>
               </div>
-            </a>
-          </li>
-        </ul>
-        <div class="work-controls">
-          <span class="sr" role="status"></span>
-          <button aria-label="Previous project" aria-controls="work-list" disabled><svg aria-hidden="true"><use href="#i-left"/></svg></button>
-          <button aria-label="Next project" aria-controls="work-list"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
+            </article>
+          </div>
         </div>
       </section>
       <section class="wrap journey" aria-labelledby="journey-title">

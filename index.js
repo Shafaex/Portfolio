@@ -18,10 +18,10 @@ function paintTheme() {
 function switchTheme() {
   root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
   paintTheme();
-  // Commit palette changes before this frame paints, while letting the MacBook
-  // and iPhone Dynamic Desktops smoothly crossfade their wallpapers and icons.
+  // Commit palette changes before this frame paints, while letting the MacBook,
+  // iPhone, and Homepage 3-World Stack smoothly crossfade their wallpapers and icons.
   for (const animation of document.getAnimations()) {
-    if (animation.effect?.target?.closest?.('.mba-screen, .ios-screen')) continue;
+    if (animation.effect?.target?.closest?.('.mba-screen, .ios-screen, .deck-card')) continue;
     if (/color|shadow|fill|stroke/.test(animation.transitionProperty)) animation.finish();
   }
   try { localStorage.setItem('shafaex-theme', root.dataset.theme); } catch {}
@@ -123,52 +123,111 @@ routes.set('/connect', 'contact');
 const localFile = location.protocol === 'file:';
 const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + name;
 
-// Each link owns both its label and artwork. Wide layouts share one preview
-// area, while small screens use the same links as a native swipe gallery.
-const workList = find('.work-list');
-const workEntries = all('.work-list .entry');
-const [previousWork, nextWork] = all('.work-controls button');
-const workStatus = find('.work-controls [role="status"]');
-function previewWork(entry) {
-  for (const item of workEntries) item.classList.toggle('is-preview', item === entry);
-}
-for (const entry of workEntries) {
-  entry.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'mouse') previewWork(entry);
+// Homepage 3-World Stack: clickable/swipeable spring card deck + live Dhaka time + email copy.
+(() => {
+  const homeView = find('#view-home');
+  const deck = find('#home-deck');
+  if (!homeView || !deck) return;
+
+  const cards = [...deck.querySelectorAll('.deck-card')];
+  const tabs = all('.stack-tab');
+  const clockEl = find('#home-clock');
+  const copyBtn = find('#home-copy-email');
+  const videoCard = cards[0];
+  const video = videoCard?.querySelector('.deck-video');
+  const motionOk = matchMedia('(prefers-reduced-motion: no-preference)');
+  let topIdx = 0;
+  let inView = false;
+
+  const clockFmt = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit', hour12: true
   });
-  entry.addEventListener('focus', () => previewWork(entry));
-}
+  function paintHomeClock(force = false) {
+    if (!clockEl) return;
+    if (!force && (document.hidden || homeView.hidden)) return;
+    try { clockEl.textContent = clockFmt.format(new Date()); } catch {}
+  }
+  paintHomeClock(true);
+  setInterval(() => paintHomeClock(false), 15000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) { paintHomeClock(true); syncDeckVideo(); }
+    else if (video) video.pause();
+  });
 
-// Safari can defer the last slide's artwork until the first swipe.
-const loadWork = new IntersectionObserver(([entry]) => {
-  if (!entry.isIntersecting) return;
-  for (const image of workList.querySelectorAll('.work-art img')) image.loading = 'eager';
-  loadWork.disconnect();
-}, {rootMargin:'160px 0px'});
-loadWork.observe(workList);
+  function syncDeckVideo() {
+    if (!video || !videoCard) return;
+    const shouldPlay = motionOk.matches && !document.hidden && !homeView.hidden && inView && topIdx === 0;
+    if (shouldPlay) {
+      video.muted = true;
+      video.defaultMuted = true;
+      const p = video.play();
+      if (p?.then) p.then(() => videoCard.classList.add('is-video-live')).catch(() => {});
+      else videoCard.classList.add('is-video-live');
+    } else {
+      video.pause();
+    }
+  }
 
-function workIndex() {
-  const position = workList.scrollLeft / (workList.clientWidth || 1);
-  return Math.max(0, Math.min(workEntries.length - 1, Math.round(position)));
-}
-let visibleWork = 0;
-function updateWorkControls() {
-  const index = workIndex();
-  if (index === visibleWork) return;
-  visibleWork = index;
-  previousWork.disabled = index <= 0;
-  nextWork.disabled = index >= workEntries.length - 1;
-  workStatus.textContent = workEntries[index].querySelector('h3').textContent + ', ' +
-    (index + 1) + ' of ' + workEntries.length;
-}
-function stepWork(direction) {
-  workList.scrollTo({left:(workIndex() + direction) * workList.clientWidth,
-    behavior:scrollLinkedHeader.matches ? 'smooth' : 'instant'});
-}
-previousWork.onclick = () => stepWork(-1);
-nextWork.onclick = () => stepWork(1);
-workList.addEventListener('scroll', updateWorkControls, {passive:true});
-new ResizeObserver(updateWorkControls).observe(workList);
+  function setDeck(next) {
+    topIdx = ((next % cards.length) + cards.length) % cards.length;
+    cards.forEach((c, i) => {
+      c.dataset.pos = String((i - topIdx + cards.length) % cards.length);
+    });
+    tabs.forEach((t, i) => {
+      const on = i === topIdx;
+      t.classList.toggle('is-on', on);
+      t.setAttribute('aria-selected', String(on));
+    });
+    syncDeckVideo();
+  }
+
+  deck.addEventListener('click', e => {
+    if (e.target.closest('a.deck-go')) return;
+    setDeck(topIdx + 1);
+  });
+  deck.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); setDeck(topIdx + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); setDeck(topIdx - 1); }
+  });
+  tabs.forEach(t => t.addEventListener('click', () => setDeck(Number(t.dataset.deck))));
+
+  let swipe = null;
+  deck.addEventListener('touchstart', e => {
+    if (e.touches.length === 1) swipe = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }, { passive: true });
+  deck.addEventListener('touchend', e => {
+    if (!swipe) return;
+    const dx = e.changedTouches[0].clientX - swipe.x;
+    const dy = e.changedTouches[0].clientY - swipe.y;
+    swipe = null;
+    if (Math.abs(dx) > Math.max(42, Math.abs(dy))) setDeck(topIdx + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      syncDeckVideo();
+    }, { threshold: 0.15 }).observe(deck);
+  } else {
+    inView = true;
+    syncDeckVideo();
+  }
+  window.addEventListener('portfolio:navigate', () => {
+    paintHomeClock(true);
+    syncDeckVideo();
+  });
+
+  if (copyBtn) {
+    let copyTimer = 0;
+    copyBtn.addEventListener('click', () => {
+      const email = copyBtn.dataset.email || 'shafayat.slash@gmail.com';
+      navigator.clipboard?.writeText(email).catch(() => {});
+      copyBtn.textContent = 'Copied';
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => { copyBtn.textContent = 'Copy email'; }, 1600);
+    });
+  }
+})();
 
 // A file opened directly in Finder has no server to resolve the public paths.
 if (localFile) {
