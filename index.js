@@ -18,9 +18,10 @@ function paintTheme() {
 function switchTheme() {
   root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
   paintTheme();
-  // Commit palette changes before this frame paints. Leave gestures, folds
-  // and page motion alone, and keep the usual easing on subsequent hovers.
+  // Commit palette changes before this frame paints, while letting the MacBook
+  // and iPhone Dynamic Desktops smoothly crossfade their wallpapers and icons.
   for (const animation of document.getAnimations()) {
+    if (animation.effect?.target?.closest?.('.mba-screen, .ios-screen')) continue;
     if (/color|shadow|fill|stroke/.test(animation.transitionProperty)) animation.finish();
   }
   try { localStorage.setItem('shafaex-theme', root.dataset.theme); } catch {}
@@ -524,16 +525,20 @@ navigate();
     second: '2-digit',
     hour12: true
   });
-  function updateMacClock() {
+  const aboutSection = find('#view-about');
+  function updateMacClock(force = false) {
     if (!clockEl) return;
+    if (!force && (document.hidden || aboutSection?.hidden || mobile.matches)) return;
     try {
       const parts = clockFmt.formatToParts(new Date());
       const get = type => parts.find(p => p.type === type)?.value || '';
       clockEl.textContent = `${get('weekday')} ${get('day')} ${get('month')}\u00A0\u00A0${get('hour')}:${get('minute')}:${get('second')} ${get('dayPeriod')}`;
     } catch {}
   }
-  updateMacClock();
-  setInterval(updateMacClock, 1000);
+  updateMacClock(true);
+  setInterval(() => updateMacClock(false), 1000);
+  window.addEventListener('portfolio:navigate', () => updateMacClock(true));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) updateMacClock(true); });
 
   let pinnedIndex = -1;
   let shownIndex = -1;
@@ -1561,7 +1566,7 @@ setFold(Number(foldSlider.value));
       paintStep(0);
       if (scrollLinkedHeader.matches) {
         sceneTimer = setInterval(() => {
-          if (view.hidden) return;
+          if (view.hidden || document.hidden) return;
           paintStep((step + 1) % (nodes.length + 1));
         }, 2150);
       }
@@ -1870,7 +1875,7 @@ setFold(Number(foldSlider.value));
       showTab(0);
       if (scrollLinkedHeader.matches) {
         sceneTimer = setInterval(() => {
-          if (view.hidden || userTouched) return;
+          if (view.hidden || document.hidden || userTouched) return;
           showTab((tabIdx + 1) % screens.length);
         }, 2300);
       }
@@ -1948,7 +1953,7 @@ setFold(Number(foldSlider.value));
     setPt(0);
     if (scrollLinkedHeader.matches) {
       sceneTimer = setInterval(() => {
-        if (view.hidden || scrubbed) return;
+        if (view.hidden || document.hidden || scrubbed) return;
         setPt((curPt + 1) % pts.length);
       }, 1700);
     }
@@ -2033,7 +2038,10 @@ setFold(Number(foldSlider.value));
     }
   }
   paintClockAndCalendar();
-  setInterval(() => { if (!aboutView.hidden && mobile.matches) paintClockAndCalendar(); }, 15000);
+  setInterval(() => { if (!document.hidden && !aboutView.hidden && mobile.matches) paintClockAndCalendar(); }, 15000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !aboutView.hidden && mobile.matches) paintClockAndCalendar();
+  });
 
   function closeSheet() {
     openTool = null;

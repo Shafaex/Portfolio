@@ -2756,8 +2756,8 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
     inset 0 1px 0 rgb(255 255 255 / 26%),
     0 0 0 .5px rgb(0 0 0 / 60%),
     0 32px 68px -14px rgb(0 0 0 / 86%);
-  -webkit-backdrop-filter: saturate(2) blur(36px);
-  backdrop-filter: saturate(2) blur(36px);
+  -webkit-backdrop-filter: saturate(1.9) blur(26px);
+  backdrop-filter: saturate(1.9) blur(26px);
   transform-origin: var(--win-ox) 120%;
   opacity: 0;
   visibility: hidden;
@@ -2943,8 +2943,8 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
     inset 0 -1px 0 rgb(255 255 255 / 8%),
     0 0 0 .5px rgb(0 0 0 / 48%),
     0 22px 48px -12px rgb(0 0 0 / 82%);
-  -webkit-backdrop-filter: saturate(2) blur(32px);
-  backdrop-filter: saturate(2) blur(32px);
+  -webkit-backdrop-filter: saturate(1.9) blur(24px);
+  backdrop-filter: saturate(1.9) blur(24px);
   transition: background-color .38s ease, box-shadow .38s ease;
   will-change: transform, width;
 }
