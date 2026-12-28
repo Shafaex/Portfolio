@@ -2412,7 +2412,7 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   .dock.compact a[aria-current]:active svg { transform: scale(.86); }
   .introduction .lead { font-size: 16px; line-height: 1.75; }
   /* Consistent, clean top breathing room on all non-home mobile pages (Home untouched). */
-  .inner, #view-about { padding-top: calc(76px + env(safe-area-inset-top)); }
+  .inner, #view-about { padding-top: calc(66px + env(safe-area-inset-top)); }
   .bio { gap: clamp(36px, 11vw, 48px); }
   .portrait { width: min(80%, 288px); justify-self: start; border-radius: 18px; }
   h1:not(.page-title) { font-size: clamp(32px,9.5vw,44px); }
