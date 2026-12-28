@@ -779,11 +779,11 @@ navigate();
     stage.classList.remove('is-scroll');
     stage.classList.add('is-ready');
 
-    // Scale base icon size smoothly for 12 icons inside the MacBook Air display.
-    base = Math.max(36, Math.min(52, Math.floor((width - 24) / 17.2)));
-    gap = Math.max(7, Math.round(base * .19));
-    sepGap = Math.max(12, Math.round(base * .31));
-    padX = Math.max(10, Math.round(base * .27));
+    // Scale base icon size smoothly for 15 icons + 3 separators inside the MacBook Air display.
+    base = Math.max(30, Math.min(46, Math.floor((width - 24) / 21.4)));
+    gap = Math.max(5, Math.round(base * .17));
+    sepGap = Math.max(10, Math.round(base * .28));
+    padX = Math.max(9, Math.round(base * .25));
     padTop = Math.max(8, Math.round(base * .19));
     padBottom = Math.max(12, Math.round(base * .27));
     maxScale = motion.matches ? 1.66 : 1;

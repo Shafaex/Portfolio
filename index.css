@@ -2506,7 +2506,7 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 556px;
+  min-height: 626px;
   border-radius: 16px;
   overflow: hidden;
   background: #000;
@@ -2586,7 +2586,8 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   height: 30px;
   padding: 0 10px;
   background: transparent;
-  color: #f7f7f8;
+  color: #f5f5f7;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif;
   font-size: 12.5px;
   letter-spacing: -.012em;
   user-select: none;
@@ -2647,26 +2648,59 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   display: inline-grid;
   place-items: center;
   height: 22px;
-  padding: 0 7px;
+  padding: 0 6.5px;
   border-radius: 999px;
-  color: rgb(255 255 255 / 94%);
+  color: #f5f5f7;
   flex: none;
   transition: background-color .14s ease;
 }
-.mba-mb-ico { width: 15px; height: 14px; stroke-width: 1.75; flex: none; }
-.mba-bt { width: 10px; height: 13px; }
-.mba-bat { width: 24px; height: 12px; flex: none; }
+.mba-mb-ico { display: block; flex: none; }
+.mba-airpods, .mba-wifi, .mba-cc { stroke: none; }
+.mba-airpods { width: 17px; height: 14px; }
+.mba-bt { width: 10px; height: 14px; }
+.mba-mirror { width: 16px; height: 13px; }
+.mba-wifi { width: 15px; height: 11px; }
+.mba-cc { width: 14.5px; height: 13px; }
+.mba-bat-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 12.5px;
+  margin-right: 2.5px;
+  border-radius: 4.4px;
+  background: #f5f5f7;
+  color: #141518;
+  font-size: 9.2px;
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.mba-bat-pill::after {
+  content: "";
+  position: absolute;
+  right: -2.8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1.8px;
+  height: 4.4px;
+  border-radius: 0 2px 2px 0;
+  background: rgb(255 255 255 / 44%);
+}
 .mba-clock {
   display: inline-flex;
   align-items: center;
   height: 22px;
-  padding: 0 8px 0 7px;
+  padding: 0 8px 0 6px;
   border-radius: 999px;
-  font-size: 12px;
-  font-weight: 530;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -.01em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  color: rgb(255 255 255 / 95%);
+  color: #f5f5f7;
   transition: background-color .14s ease;
 }
 @media (hover: hover) {
@@ -3084,6 +3118,31 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
 }
 :is(a, button).tk-chip:active { transform: scale(.96); }
 
+/* Live mini equalizer glyph for Spotify chip (desktop Mac window + mobile iPhone sheet). */
+.ios-eq {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgb(30 215 96 / 18%);
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  padding-bottom: 5.5px;
+  flex: none;
+}
+.ios-eq i {
+  display: block;
+  width: 2px;
+  border-radius: 1px;
+  background: #1ED760;
+  animation: eqBar .9s ease-in-out infinite alternate;
+}
+.ios-eq i:nth-child(1) { height: 5px; animation-delay: 0s; }
+.ios-eq i:nth-child(2) { height: 9px; animation-delay: .22s; }
+.ios-eq i:nth-child(3) { height: 6px; animation-delay: .44s; }
+@keyframes eqBar { from { transform: scaleY(.45); } to { transform: scaleY(1.1); } }
+
 /* Mobile-only iPhone Essentials & legacy reveal (hidden on desktop). */
 .tk-reveal, .ios-ess { display: none; }
 
@@ -3101,8 +3160,8 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
 @media (max-width: 1040px) {
   .mba-mb-item { display: none; }
 }
-@media (max-width: 1020px) {
-  .mba-screen { min-height: 470px; }
+@media (max-width: 960px) {
+  .mba-screen { min-height: 526px; }
   .mba-mb-extra { display: none; }
 }
 
