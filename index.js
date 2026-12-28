@@ -1332,3 +1332,185 @@ for (const button of all('[data-fold]')) {
   };
 }
 setFold(Number(foldSlider.value));
+
+// Timeline: Branching Path SVG transit curve + smooth Currently Exploring disclosures
+(() => {
+  const view = find('#view-timeline');
+  const stage = find('#br-stage');
+  const svg = find('#br-svg');
+  if (!view || !stage || !svg) return;
+
+  const slots = new Map(all('#br-stage .br-slot').map(el => [el.dataset.id, el]));
+  const desktopBranch = matchMedia('(min-width: 801px)');
+  let trunkActive, branchActive, trunkLen = 0, branchLen = 0;
+  let nodeEls = new Map();
+  let whiskerEls = new Map();
+  let traceFrac = {};
+  let activeId = null;
+
+  function drawGraph() {
+    if (view.hidden || !desktopBranch.matches) return;
+    const sr = stage.getBoundingClientRect();
+    if (sr.width < 10) return;
+
+    const cx = sr.width / 2;
+    const spread = sr.width < 880 ? 18 : 22;
+    const xEdu = cx - spread;
+    const xLearn = cx + spread;
+
+    const yOf = id => {
+      const el = slots.get(id);
+      const r = el.getBoundingClientRect();
+      return (r.top - sr.top) + r.height / 2;
+    };
+
+    const yBBA    = yOf('bba');
+    const yCS50   = yOf('cs50');
+    const yHSC    = yOf('hsc');
+    const yWeb    = yOf('webdev');
+    const yDesign = yOf('design');
+    const ySSC    = yOf('ssc');
+
+    const yForkStart = Math.min(ySSC - 22, yDesign + 46);
+    const trunkD = `M ${xEdu} ${ySSC} L ${xEdu} ${yBBA}`;
+    const branchD = [
+      `M ${xEdu} ${yForkStart}`,
+      `C ${xEdu} ${yForkStart - 28}, ${xLearn} ${yDesign + 28}, ${xLearn} ${yDesign}`,
+      `L ${xLearn} ${yCS50}`,
+      `C ${xLearn} ${yCS50 - 30}, ${xEdu} ${yBBA + 30}, ${xEdu} ${yBBA}`
+    ].join(' ');
+
+    const nodes = [
+      { id: 'bba',    x: xEdu,   y: yBBA,    side: 'left',  now: true },
+      { id: 'cs50',   x: xLearn, y: yCS50,   side: 'right', now: false },
+      { id: 'hsc',    x: xEdu,   y: yHSC,    side: 'left',  now: false },
+      { id: 'webdev', x: xLearn, y: yWeb,    side: 'right', now: false },
+      { id: 'design', x: xLearn, y: yDesign, side: 'right', now: false },
+      { id: 'ssc',    x: xEdu,   y: ySSC,    side: 'left',  now: false }
+    ];
+
+    svg.setAttribute('viewBox', `0 0 ${sr.width} ${sr.height}`);
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="br-ambient-grad" x1="0" y1="${yBBA}" x2="0" y2="${yBBA + 110}" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="var(--accent)"/>
+          <stop offset="100%" stop-color="var(--line)" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path class="br-path-base" d="${trunkD}"/>
+      <path class="br-path-base" d="${branchD}"/>
+      <path class="br-path-ambient" d="${trunkD}"/>
+      <path class="br-path-ambient" d="${branchD}"/>
+      <path class="br-path-active" id="br-trunk-lit" d="${trunkD}"/>
+      <path class="br-path-active" id="br-branch-lit" d="${branchD}"/>
+      ${nodes.map(n => {
+        const wx2 = n.side === 'left' ? n.x - 18 : n.x + 18;
+        return `
+          <line class="br-whisker" data-whisker="${n.id}" x1="${n.x}" y1="${n.y}" x2="${wx2}" y2="${n.y}"/>
+          <g data-node="${n.id}">
+            <circle class="br-node-halo ${n.now ? 'is-now' : ''}" cx="${n.x}" cy="${n.y}" r="11"/>
+            <circle class="br-node-circle ${n.now ? 'is-now' : ''}" cx="${n.x}" cy="${n.y}" r="${n.now ? 5 : 4.2}"/>
+            <circle class="br-node-hit" cx="${n.x}" cy="${n.y}" r="15"/>
+          </g>
+        `;
+      }).join('')}
+    `;
+
+    trunkActive = svg.querySelector('#br-trunk-lit');
+    branchActive = svg.querySelector('#br-branch-lit');
+    trunkLen = trunkActive.getTotalLength();
+    branchLen = branchActive.getTotalLength();
+    trunkActive.style.strokeDasharray = trunkLen;
+    trunkActive.style.strokeDashoffset = trunkLen;
+    branchActive.style.strokeDasharray = branchLen;
+    branchActive.style.strokeDashoffset = branchLen;
+
+    const fracAtY = (pathEl, totalLen, targetY) => {
+      let lo = 0, hi = totalLen;
+      for (let i = 0; i < 16; i++) {
+        const mid = (lo + hi) / 2;
+        if (pathEl.getPointAtLength(mid).y > targetY) lo = mid;
+        else hi = mid;
+      }
+      return (lo + hi) / (2 * totalLen);
+    };
+    const forkTrunkFrac = fracAtY(trunkActive, trunkLen, yForkStart);
+    traceFrac = {
+      ssc:    { trunk: 0.001, branch: 0 },
+      hsc:    { trunk: fracAtY(trunkActive, trunkLen, yHSC), branch: 0 },
+      bba:    { trunk: 1, branch: 1 },
+      design: { trunk: forkTrunkFrac, branch: fracAtY(branchActive, branchLen, yDesign) },
+      webdev: { trunk: forkTrunkFrac, branch: fracAtY(branchActive, branchLen, yWeb) },
+      cs50:   { trunk: forkTrunkFrac, branch: fracAtY(branchActive, branchLen, yCS50) }
+    };
+
+    nodeEls = new Map();
+    whiskerEls = new Map();
+    svg.querySelectorAll('[data-node]').forEach(g => {
+      const id = g.dataset.node;
+      nodeEls.set(id, g);
+      g.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') highlight(id); });
+      g.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') highlight(null); });
+      g.addEventListener('click', () => slots.get(id)?.querySelector('a')?.focus());
+    });
+    svg.querySelectorAll('[data-whisker]').forEach(w => whiskerEls.set(w.dataset.whisker, w));
+    if (activeId) highlight(activeId);
+  }
+
+  function highlight(id) {
+    activeId = id;
+    if (!desktopBranch.matches) return;
+    stage.classList.toggle('is-hovering', Boolean(id));
+    slots.forEach((el, k) => el.classList.toggle('is-active', k === id));
+    nodeEls.forEach((g, k) => {
+      g.querySelector('.br-node-circle').classList.toggle('is-lit', k === id);
+      g.querySelector('.br-node-halo').classList.toggle('is-lit', k === id);
+    });
+    whiskerEls.forEach((w, k) => w.classList.toggle('is-lit', k === id));
+    if (!trunkActive || !branchActive) return;
+    if (!id || !traceFrac[id]) {
+      trunkActive.classList.remove('is-lit');
+      branchActive.classList.remove('is-lit');
+      trunkActive.style.strokeDashoffset = trunkLen;
+      branchActive.style.strokeDashoffset = branchLen;
+      return;
+    }
+    const f = traceFrac[id];
+    trunkActive.classList.toggle('is-lit', f.trunk > 0);
+    trunkActive.style.strokeDashoffset = trunkLen * (1 - f.trunk);
+    branchActive.classList.toggle('is-lit', f.branch > 0);
+    branchActive.style.strokeDashoffset = branchLen * (1 - f.branch);
+  }
+
+  slots.forEach((el, id) => {
+    el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') highlight(id); });
+    el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') highlight(null); });
+    el.addEventListener('focusin', () => highlight(id));
+    el.addEventListener('focusout', e => {
+      if (!el.contains(e.relatedTarget)) highlight(null);
+    });
+  });
+
+  // Smooth spring disclosures for Currently Exploring
+  all('#view-timeline .topic-item').forEach(item => {
+    const btn = item.querySelector('.topic-btn');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const open = item.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', String(open));
+    });
+  });
+
+  const scheduleDraw = () => requestAnimationFrame(drawGraph);
+  new ResizeObserver(scheduleDraw).observe(stage);
+  desktopBranch.addEventListener('change', () => {
+    highlight(null);
+    scheduleDraw();
+  });
+  window.addEventListener('portfolio:navigate', () => {
+    highlight(null);
+    if (!view.hidden) scheduleDraw();
+  });
+  document.fonts?.ready.then(scheduleDraw);
+  scheduleDraw();
+})();
