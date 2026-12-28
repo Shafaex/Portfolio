@@ -2510,14 +2510,14 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   color: #141518;
 }
 
-/* Architectural B&W dark wallpaper <-> luminous Light Mode wave wallpaper with GPU crossfade. */
+/* Pixel-aligned Dynamic Desktop macOS wallpaper pair (Midnight Dark <-> Daylight Light). */
 .mba-wp {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center bottom;
+  object-position: center;
   z-index: -3;
   pointer-events: none;
   user-select: none;
@@ -2525,7 +2525,6 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   will-change: opacity;
 }
 .mba-wp-light {
-  object-position: center;
   opacity: 0;
   z-index: -2;
 }
@@ -2535,7 +2534,7 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(180deg, rgb(0 0 0 / 26%) 0%, transparent 18%, transparent 72%, rgb(0 0 0 / 34%) 100%);
+  background: linear-gradient(180deg, rgb(0 0 0 / 16%) 0%, transparent 16%, transparent 78%, rgb(0 0 0 / 18%) 100%);
   transition: opacity .42s ease;
 }
 :root[data-theme="light"] .mba-scrim { opacity: 0; }
