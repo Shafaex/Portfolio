@@ -431,7 +431,13 @@ footer { margin-top: clamp(128px, 15vw, 208px); }
 .projects-intro .lead { contain: inline-size; max-width: none; text-wrap: pretty; }
 @container (min-width: 595px) {
   .projects-intro .page-title { min-inline-size: 16.29em; }
-  .projects-intro .page-title span, #view-timeline .page-title span { display: block; }
+  .projects-intro .page-title span { display: block; }
+}
+@media (min-width: 801px) {
+  #view-timeline .page-title {
+    font-size: min(44px, 4.35cqi);
+    white-space: nowrap;
+  }
 }
 #view-projects {
   container-name: projects;
