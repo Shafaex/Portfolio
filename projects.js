@@ -288,6 +288,8 @@ function initTour({project, device, picker, track, screens, update}) {
   const extLink = cinema.querySelector('.yt-ext-btn');
   const prevBtn = cinema.querySelector('.yt-arrow.prev');
   const nextBtn = cinema.querySelector('.yt-arrow.next');
+  const mobPrevBtn = cinema.querySelector('.yt-mob-btn.prev');
+  const mobNextBtn = cinema.querySelector('.yt-mob-btn.next');
   const upNextBtn = cinema.querySelector('.yt-next-pill');
   const upNextThumb = cinema.querySelector('.yt-next-thumb');
   const upNextTitle = cinema.querySelector('.yt-next-title');
@@ -432,14 +434,23 @@ function initTour({project, device, picker, track, screens, update}) {
     stage.classList.add('is-playing');
   }
 
-  function select(index, animate = true) {
+  function select(index, animate = true, dir = '') {
     stopPlayer();
     stopHoverPreview(true);
+    const prevIndex = current;
     current = (index + items.length) % items.length;
     const item = items[current];
     const nextItem = items[(current + 1) % items.length];
 
-    items.forEach(({slide}, i) => slide.classList.toggle('is-active', i === current));
+    items.forEach(({slide}, i) => {
+      slide.classList.remove('is-enter-next', 'is-enter-prev');
+      const active = i === current;
+      slide.classList.toggle('is-active', active);
+      if (active && animate && dir && i !== prevIndex && motionOk.matches) {
+        void slide.offsetWidth;
+        slide.classList.add(dir === 'prev' ? 'is-enter-prev' : 'is-enter-next');
+      }
+    });
     dots.forEach((dot, i) => {
       dot.classList.toggle('is-active', i === current);
       dot.setAttribute('aria-selected', i === current ? 'true' : 'false');
@@ -480,9 +491,11 @@ function initTour({project, device, picker, track, screens, update}) {
     });
   });
 
-  prevBtn.addEventListener('click', () => select(current - 1));
-  nextBtn.addEventListener('click', () => select(current + 1));
-  upNextBtn.addEventListener('click', () => select(current + 1));
+  prevBtn.addEventListener('click', () => select(current - 1, true, 'prev'));
+  nextBtn.addEventListener('click', () => select(current + 1, true, 'next'));
+  mobPrevBtn?.addEventListener('click', () => select(current - 1, true, 'prev'));
+  mobNextBtn?.addEventListener('click', () => select(current + 1, true, 'next'));
+  upNextBtn.addEventListener('click', () => select(current + 1, true, 'next'));
   playBtn.addEventListener('click', playCurrent);
   closeBtn.addEventListener('click', () => {
     stopPlayer();
@@ -492,8 +505,8 @@ function initTour({project, device, picker, track, screens, update}) {
   // Keyboard & horizontal touch swipe support (clicking video backdrop also plays).
   stage.addEventListener('keydown', e => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.key === 'ArrowRight') { e.preventDefault(); select(current + 1); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); select(current - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); select(current + 1, true, 'next'); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); select(current - 1, true, 'prev'); }
     else if (e.key === 'Escape' && stage.classList.contains('is-playing')) {
       e.preventDefault();
       stopPlayer();
@@ -513,9 +526,9 @@ function initTour({project, device, picker, track, screens, update}) {
     const dx = e.clientX - swipeStart.x;
     const dy = e.clientY - swipeStart.y;
     swipeStart = null;
-    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+    if (Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(dy) * 1.15) {
       swiped = true;
-      select(dx < 0 ? current + 1 : current - 1);
+      select(dx < 0 ? current + 1 : current - 1, true, dx < 0 ? 'next' : 'prev');
     }
   });
   stage.addEventListener('pointercancel', () => { swipeStart = null; });
