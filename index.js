@@ -47,7 +47,7 @@ function updateHeader() {
   // Ignore elastic overscroll at either end of the page.
   const y = Math.max(0, Math.min(scrollY, root.scrollHeight - root.clientHeight));
   if (mobile.matches) {
-    header.classList.toggle('hide-theme', y > 42);
+    header.classList.toggle('hide-theme', y > 56);
     mobileDock.follow(y, y - lastScroll);
     lastScroll = y;
     return;
@@ -210,8 +210,8 @@ const mobileDock = (() => {
     if (!delta || gesture || dock.querySelector(':focus-visible')) return;
     if (Math.sign(delta) !== Math.sign(travel)) travel = 0;
     travel += delta;
-    if (y <= 10 || travel <= -14) fold(false);
-    else if (y > 42 && travel >= 26) fold(true);
+    if (y <= 10 || travel <= -12) fold(false);
+    else if (y > 45 && travel >= 32) fold(true);
   }
 
   find('.footer-top')?.addEventListener('click', () => {

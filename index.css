@@ -1414,224 +1414,172 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
 }
 @media(max-width:600px) {
   :root { --wrap: calc(100% - 44px); }
-  /* Zero dead top header void on mobile; keep only the home portrait and floating theme orb. */
+  /* The portrait travels with the page. Only the theme switch stays fixed. */
   .header {
     position: relative;
     transform: none;
-    height: 0;
-    padding-top: 0;
-    margin-bottom: 0;
+    height: 65px;
+    margin-bottom: -7px;
   }
   .header nav, .header::before, body:has(#view-home[hidden]) .home-link { display: none; }
-  .header .home-link {
-    top: max(18px, env(safe-area-inset-top));
-    left: 0;
-    transform: none;
-    box-shadow: none;
-  }
+  .header .home-link { top: 139px; transform: none; box-shadow: none; }
   .header, .dock {
-    --ease-ios: cubic-bezier(.32, .72, 0, 1);
-    --ease-liquid: cubic-bezier(.26, 1.16, .34, 1);
+    --ease: cubic-bezier(.21,.78,.22,1);
+    --rim: #ffffff21;
+    --raised: #19191b;
   }
+  [data-theme="light"] :is(.header,.dock) { --rim: #0001; --raised: #f6f6f8; }
   .header .theme {
     position: fixed;
-    top: max(18px, env(safe-area-inset-top));
+    top: max(20px, env(safe-area-inset-top));
     right: 22px;
-    width: 38px;
-    height: 38px;
-    background:
-      linear-gradient(155deg, rgb(255 255 255 / 16%), rgb(255 255 255 / 4%) 55%, rgb(255 255 255 / 10%)),
-      rgb(22 23 28 / 66%);
-    -webkit-backdrop-filter: blur(22px) saturate(190%);
-    backdrop-filter: blur(22px) saturate(190%);
-    box-shadow:
-      inset 0 1px .6px rgb(255 255 255 / 32%),
-      inset 0 0 0 .6px rgb(255 255 255 / 14%),
-      0 8px 20px -6px rgb(0 0 0 / 58%);
-    transition: opacity .24s ease, transform .34s var(--ease-ios);
+    width: 44px;
+    height: 44px;
+    background: var(--raised);
+    box-shadow: 0 0 0 1px var(--rim), 0 5px 15px -7px #0002;
+    transition: opacity .22s, transform .35s var(--ease);
   }
-  [data-theme="light"] .header .theme {
-    background: linear-gradient(155deg, rgb(255 255 255 / 92%), rgb(242 244 250 / 80%));
-    box-shadow:
-      inset 0 1.2px .8px #fff,
-      inset 0 0 0 .7px rgb(15 23 42 / 10%),
-      0 8px 20px -8px rgb(15 23 42 / 22%);
-  }
-  .theme svg { width: 18px; height: 18px; stroke-width: 1.85; }
+  .theme svg { width: 22px; height: 22px; stroke-width: 1.7; }
   .header.hide-theme .theme:not(:focus-visible) {
     opacity: 0;
-    transform: translateY(-10px) scale(.86);
+    transform: translateY(-12px);
     pointer-events: none;
   }
 
-  /* Leave the minimal mobile footer and keyboard focus clear of the floating Liquid Glass dock. */
+  /* Leave the minimal mobile footer and keyboard focus clear of the floating controls. */
   html { scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
   footer { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
-
-  /* Compact iOS 26 Liquid Glass mobile dock (Option 3 capsule + Option 1 concentric inner lens). */
   .dock {
-    --h: 50px;
-    --orb: 46px;
-    --pad: 4px;
-    --ink: #f7f7f8;
+    --height: 58px;
+    --circle: 50px;
+    --pad: 5px;
+    --speed: .47s;
+    --ink: white;
+    --glass: rgb(10 14 20 / 82%);
+    --selector: #ffffff35;
+    --top: #ffffff42;
+    --bottom: #ffffff18;
     position: fixed;
-    display: flex;
-    justify-content: flex-start;
-    z-index: 20;
-    left: 22px;
-    right: 22px;
-    bottom: max(18px, calc(env(safe-area-inset-bottom) + 8px));
-    pointer-events: none;
+    display: block;
+    z-index: 6;
+    left: 5%;
+    right: 5%;
+    bottom: max(23px, calc(env(safe-area-inset-bottom) + 8px));
+    max-width: 440px;
+    margin: auto;
+    height: var(--height);
+    border-radius: var(--circle);
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
   }
-  [data-theme="light"] .dock { --ink: #151519; }
-  .dock-row {
-    position: relative;
-    pointer-events: auto;
-    width: 100%;
-    max-width: 286px;
-    height: var(--h);
-    margin-left: calc((100% - min(100%, 286px)) / 2);
-    padding: var(--pad);
-    border-radius: 999px;
-    display: flex;
-    align-items: center;
-    overflow: hidden;
-    background:
-      linear-gradient(180deg, rgb(255 255 255 / 12%) 0%, rgb(255 255 255 / 3%) 100%),
-      rgb(22 23 27 / 64%);
-    -webkit-backdrop-filter: blur(26px) saturate(210%);
-    backdrop-filter: blur(26px) saturate(210%);
-    box-shadow:
-      0 14px 32px -8px rgb(0 0 0 / 74%),
-      0 1px 4px rgb(0 0 0 / 34%);
-    transition:
-      width .46s var(--ease-ios),
-      max-width .46s var(--ease-ios),
-      height .46s var(--ease-ios),
-      padding .46s var(--ease-ios),
-      margin-left .46s var(--ease-ios),
-      transform .28s var(--ease-liquid);
+  [data-theme="light"] .dock {
+    --ink: #151519;
+    --glass: rgb(255 255 255 / 85%);
+    --selector: #12182620;
+    --top: white;
+    --bottom: #0002;
   }
-  [data-theme="light"] .dock-row {
-    background: linear-gradient(180deg, rgb(255 255 255 / 84%), rgb(245 246 250 / 72%));
-    box-shadow:
-      0 14px 32px -10px rgb(15 23 42 / 20%),
-      0 1px 4px rgb(15 23 42 / 8%);
-  }
-  /* Angled specular Liquid Glass edge refraction rim. */
-  .dock-row::before {
-    content: "";
+  .dock-glass {
     position: absolute;
-    inset: 0;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
     border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(148deg,
-      rgb(255 255 255 / 46%) 0%,
-      rgb(255 255 255 / 10%) 28%,
-      rgb(255 255 255 / 4%) 62%,
-      rgb(255 255 255 / 26%) 100%);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-    z-index: 3;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(19px) saturate(145%);
+    backdrop-filter: blur(19px) saturate(145%);
+    box-shadow: inset 0 1.2px 1px var(--top), inset 0 0 0 .8px var(--rim),
+      inset 0 -1px 1px var(--bottom), 0 6px 22px #0002, 0 2px 5px #0002;
+    transition: width var(--speed) var(--ease), height var(--speed) var(--ease), top var(--speed) var(--ease);
   }
-  [data-theme="light"] .dock-row::before {
-    background: linear-gradient(148deg,
-      rgb(255 255 255 / 100%) 0%,
-      rgb(15 23 42 / 9%) 36%,
-      rgb(15 23 42 / 6%) 68%,
-      rgb(255 255 255 / 92%) 100%);
-  }
-  /* Option 1 concentric Apple Liquid Glass inner lens pill. */
+  .dock-row { position: absolute; inset: var(--pad); display: flex; }
   .dock-selection {
     pointer-events: none;
     position: absolute;
-    top: var(--pad);
-    bottom: var(--pad);
-    left: var(--pad);
-    width: calc((100% - var(--pad) * 2) / 5);
-    border-radius: 999px;
-    background: linear-gradient(180deg, rgb(255 255 255 / 26%), rgb(255 255 255 / 12%));
-    box-shadow:
-      inset 0 1px .6px rgb(255 255 255 / 45%),
-      0 4px 12px -4px rgb(0 0 0 / 40%);
+    inset: 0 auto 0 0;
+    width: 20%;
+    border-radius: var(--circle);
+    background: var(--selector);
+    box-shadow: inset 0 .5px 1px #ffffff17;
     transform: translateX(calc(var(--spot,0) * 100%));
-    transition: transform .44s var(--ease-liquid), opacity .22s ease, scale .28s var(--ease-liquid);
-    z-index: 1;
-  }
-  [data-theme="light"] .dock-selection {
-    background: linear-gradient(180deg, rgb(255 255 255 / 94%), rgb(255 255 255 / 72%));
-    box-shadow:
-      0 3px 10px -3px rgb(15 23 42 / 14%),
-      inset 0 1px 0 #fff;
+    transition: transform .38s cubic-bezier(.22,.77,.22,1.05), opacity .22s, scale .32s var(--ease);
   }
   .dock a {
     position: relative;
-    z-index: 2;
     display: grid;
     place-items: center;
     width: 20%;
     height: 100%;
     color: var(--ink);
-    border-radius: 999px;
+    border-radius: 26px;
     outline-offset: -3px;
-    transition:
-      width .46s var(--ease-ios),
-      opacity .22s ease,
-      filter .24s ease,
-      transform .42s var(--ease-ios);
+    transition: transform var(--speed) var(--ease), opacity .22s ease .12s, scale .37s var(--ease) .06s;
   }
   .dock a > * { pointer-events: none; }
-  .dock svg { width: 20px; height: 20px; stroke-width: 1.85; transition: transform .26s var(--ease-liquid); }
+  .dock svg { width: 25.5px; height: 25.5px; stroke-width: 2; transition: transform .28s var(--ease); }
   .dock .solid, .dock [aria-current] .line { display: none; }
   .dock [aria-current] .solid { display: block; fill: currentColor; stroke: none; }
   .dock-portrait {
-    width: 21px;
-    height: 21px;
+    width: 25px;
+    height: 25px;
     position: relative;
     overflow: hidden;
     border-radius: 50%;
-    box-shadow: 0 0 0 1.1px rgb(255 255 255 / 44%);
-    transition: box-shadow .22s;
+    box-shadow: 0 0 0 .7px #ffffff6b;
   }
-  [data-theme="light"] .dock-portrait { box-shadow: 0 0 0 1.1px rgb(15 23 42 / 24%); }
-  .dock [aria-current] .dock-portrait { box-shadow: 0 0 0 1.8px var(--ink); }
-  .dock.scrub .dock-selection { transition: transform .13s var(--ease-ios), scale .22s var(--ease-liquid); scale: 1.07 1.1; }
-  .dock.scrub .peek svg { transform: scale(1.12); }
-
-  /* Left-anchored Liquid Glass orb collapse on scroll down. */
-  .dock.compact .dock-row {
-    width: var(--orb);
-    max-width: var(--orb);
-    height: var(--orb);
-    padding: 0;
-    margin-left: 0;
-  }
-  .dock.compact .dock-row:active { transform: scale(.88); }
-  .dock.compact .dock-selection { opacity: 0; scale: .55; }
-  .dock.compact a:not([aria-current]) {
-    width: 0;
+  .dock [aria-current] .dock-portrait { box-shadow: 0 0 0 1.6px var(--paper), 0 0 0 3px currentColor; }
+  .dock-label {
+    position: absolute;
+    bottom: calc(100% + 16px);
+    font-size: 13px;
+    font-weight: 510;
+    line-height: 1;
+    padding: 9px 13px;
+    letter-spacing: -.01em;
     opacity: 0;
-    filter: blur(4px);
-    transform: scale(.55);
-    overflow: hidden;
+    background: var(--raised);
+    box-shadow: 0 0 0 1px var(--rim), 0 5px 18px #0002;
+    transform: translateY(5px) scale(.94);
+    border-radius: 20px;
+    transition: opacity .12s, transform .26s var(--ease);
+  }
+  .dock:not(.compact) a:is(:focus-visible,.peek) .dock-label { opacity: 1; transform: none; }
+  @media (hover:hover) {
+    .dock:not(.compact,.scrub) a:hover .dock-label { opacity: 1; transform: none; transition-delay: .32s; }
+  }
+  .dock.scrub .dock-selection { transition: transform .13s var(--ease), scale .22s; scale: 1.03 1.08; }
+  .dock.scrub .peek svg { transform: scale(1.08); }
+
+  /* Contract the glass separately so the artwork never stretches. */
+  .dock.compact { pointer-events: none; --speed: .44s; }
+  .dock.compact .dock-glass {
+    width: var(--circle);
+    height: var(--circle);
+    top: calc((var(--height) - var(--circle)) / 2);
+  }
+  .dock.compact a {
+    transform: translateX(calc(-100% * var(--i) - 50% + var(--circle) / 2 - var(--pad)));
     pointer-events: none;
   }
-  .dock.compact a[aria-current] {
-    width: 100%;
-    transform: scale(1.04);
+  .dock.compact a:not([aria-current]) {
+    opacity: 0;
+    scale: .89;
+    transition: opacity .12s, scale .2s var(--ease), transform var(--speed) var(--ease);
   }
-
-  /* Tight mobile page tops (zero dead blank void) with clear right margin beside theme orb. */
-  .introduction { padding-top: calc(max(18px, env(safe-area-inset-top)) + 84px); }
+  .dock.compact a[aria-current] {
+    pointer-events: auto;
+    z-index: 2;
+    clip-path: circle(24px);
+    transition: transform var(--speed) var(--ease);
+  }
+  .dock.compact .dock-selection { opacity: 0; scale: .55; transition: opacity .16s, scale .2s; }
+  .dock.compact a[aria-current]:active svg { transform: scale(.86); }
   .introduction .lead { font-size: 16px; line-height: 1.75; }
-  #view-about { padding-top: calc(max(18px, env(safe-area-inset-top)) + 12px); }
-  .bio { gap: clamp(32px, 10vw, 44px); }
+  #view-about { padding-top: clamp(44px, 14vw, 60px); }
+  .bio { gap: clamp(36px, 11vw, 48px); }
   .portrait { width: min(80%, 288px); justify-self: start; border-radius: 18px; }
   h1:not(.page-title) { font-size: clamp(32px,9.5vw,44px); }
   .lead { font-size: 15px; line-height: 1.75; margin-top: 18px; }
@@ -1645,8 +1593,7 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   .socials { gap: 2px; margin-top: 15px; }
   .filmstrip { gap: clamp(12px, 4vw, 18px); }
   .snapshot { width: min(42vw, 204px); min-width: 0; }
-  .inner { padding-top: calc(max(18px, env(safe-area-inset-top)) + 10px); }
-  .inner .page-title, .inner > h1 { padding-right: 48px; }
+  .inner { padding-top: 60px; }
   .milestones { margin-top: 22px; }
   .milestones li:not(:last-child) { padding-bottom: 26px; }
   .footer-nav { display: none; }
@@ -1668,7 +1615,7 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
     font-size: 11.5px;
     font-weight: 560;
     color: var(--muted);
-    transition: color .18s, transform .16s var(--ease-ios);
+    transition: color .18s, transform .16s var(--ease);
   }
   .footer-top svg { width: 12px; height: 12px; }
   .footer-top:active { transform: scale(.92); color: var(--ink); }
