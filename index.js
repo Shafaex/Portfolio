@@ -476,10 +476,24 @@ dialog.addEventListener('touchend', e => {
 
 navigate();
 
-// Essentials: macOS-style dock with damped spring magnification, hover preview & click pin.
+// Essentials: MacBook Air display (macOS 27 Golden Gate) + damped spring macOS dock.
 (() => {
   const toolkit = find('.toolkit');
   if (!toolkit) return;
+  const screen = toolkit.querySelector('.mba-screen');
+  const appNameEl = toolkit.querySelector('#mba-app-name');
+  const winEl = toolkit.querySelector('#mba-window');
+  const winTitle = toolkit.querySelector('#mba-win-title');
+  const winBody = toolkit.querySelector('#mba-win-body');
+  const closeBtn = toolkit.querySelector('#mba-close');
+  const minBtn = toolkit.querySelector('#mba-min');
+  const expandBtn = toolkit.querySelector('#mba-expand');
+  const menuItems = [...toolkit.querySelectorAll('.mba-mb-item')];
+  const stackRows = [...toolkit.querySelectorAll('.mba-stack-row')];
+  const clockEl = toolkit.querySelector('#mba-clock');
+  const calDayEl = toolkit.querySelector('#mba-cal-day');
+  const calNumEl = toolkit.querySelector('#mba-cal-num');
+
   const stage = toolkit.querySelector('.tk-stage');
   const shelf = stage.querySelector('.tk-shelf');
   const dot = stage.querySelector('.tk-dot');
@@ -492,6 +506,21 @@ navigate();
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 
+  // Live Dhaka date & time for the macOS menu bar and Calendar widget.
+  function updateMacClock() {
+    if (!clockEl) return;
+    try {
+      const now = new Date();
+      const d = new Intl.DateTimeFormat('en-US', {timeZone: 'Asia/Dhaka', weekday: 'short', month: 'short', day: 'numeric'}).format(now).replace(',', '');
+      const t = new Intl.DateTimeFormat('en-US', {timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit'}).format(now);
+      clockEl.textContent = `${d}  ${t}`;
+      if (calDayEl) calDayEl.textContent = new Intl.DateTimeFormat('en-US', {timeZone: 'Asia/Dhaka', weekday: 'long'}).format(now);
+      if (calNumEl) calNumEl.textContent = new Intl.DateTimeFormat('en-US', {timeZone: 'Asia/Dhaka', day: 'numeric'}).format(now);
+    } catch {}
+  }
+  updateMacClock();
+  setInterval(updateMacClock, 30000);
+
   let pinnedIndex = -1;
   let shownIndex = -1;
   let rovingIndex = 0;
@@ -500,15 +529,15 @@ navigate();
 
   let mode = ''; // 'dock' | 'scroll'
   let stageWidth = 0;
-  let base = 50;
+  let base = 52;
   let gap = 10;
-  let sepGap = 15;
+  let sepGap = 16;
   let padX = 14;
   let padTop = 10;
   let padBottom = 14;
   let maxScale = 1.66;
   let maxLift = 10;
-  let influence = 158;
+  let influence = 164;
 
   // Static rest centers (never read from live DOM rects during motion -> zero jitter).
   const restCenters = new Float64Array(apps.length);
@@ -538,6 +567,7 @@ navigate();
   const waveDuration = 880;
 
   let rafId = 0;
+  let resizeFrame = 0;
   let lastTime = 0;
   let blueprintTimer = 0;
   let introBounceTimer = 0;
@@ -573,9 +603,9 @@ navigate();
   }
 
   function syncThemeChip() {
-    const chip = card.querySelector('[data-action="theme"] use');
-    if (!chip) return;
-    chip.setAttribute('href', root.dataset.theme === 'dark' ? '#i-sun' : '#i-moon');
+    for (const chip of toolkit.querySelectorAll('[data-action="theme"] use')) {
+      chip.setAttribute('href', root.dataset.theme === 'dark' ? '#i-sun' : '#i-moon');
+    }
   }
 
   function syncRoving() {
@@ -587,33 +617,77 @@ navigate();
 
   function showTool(index, {animateSwap = true} = {}) {
     clearTimeout(hideTimer);
+    const app = index >= 0 ? apps[index] : null;
+    const cat = app?.dataset.cat || '';
+    menuItems.forEach(m => m.classList.toggle('is-lit', m.dataset.cat === cat));
+    stackRows.forEach(r => r.classList.toggle('is-lit', r.dataset.cat === cat));
+    if (appNameEl) appNameEl.textContent = app ? app.getAttribute('aria-label') : 'Essentials';
+
+    if (app && mode === 'dock') {
+      const pct = stageWidth ? ((liveCenters[index] || restCenters[index]) / stageWidth) * 100 : 50;
+      screen.style.setProperty('--orb-color', app.dataset.color || '#66baff');
+      screen.style.setProperty('--orb-x', pct.toFixed(1) + '%');
+      screen.style.setProperty('--orb-o', '.24');
+      winEl.style.setProperty('--win-ox', Math.max(15, Math.min(85, pct)).toFixed(1) + '%');
+    } else {
+      screen.style.setProperty('--orb-o', '0');
+    }
+
     if (index < 0) {
       shownIndex = -1;
+      screen.classList.remove('has-window');
+      winEl.classList.remove('is-pinned', 'is-expanded');
       revealWrap.classList.remove('is-open');
       revealWrap.setAttribute('aria-hidden', 'true');
       return;
     }
-    const wasOpen = revealWrap.classList.contains('is-open');
+
     const changed = index !== shownIndex;
     shownIndex = index;
-    if (changed || !card.children.length) {
-      const app = apps[index];
+    winEl.classList.toggle('is-pinned', pinnedIndex === index);
+
+    if (changed || !winBody.children.length || !card.children.length) {
       const detail = detailsMap.get(app.dataset.tool);
       if (!detail) return;
-      const bodyClone = detail.cloneNode(true);
-      bodyClone.removeAttribute('data-tool');
-      bodyClone.className = 'tk-card-body';
-      card.replaceChildren(bodyClone);
-      if (animateSwap && motion.matches) {
+
+      // Desktop MacBook Air floating window content.
+      const eyebrow = detail.querySelector('.tk-eyebrow');
+      winTitle.textContent = eyebrow ? eyebrow.textContent : '';
+      const iconBox = document.createElement('div');
+      iconBox.className = 'mba-win-icon';
+      iconBox.append(app.querySelector('.tk-icon').cloneNode(true));
+      const winContent = detail.cloneNode(true);
+      winContent.removeAttribute('data-tool');
+      winContent.className = 'mba-win-content';
+      winContent.querySelector('.tk-eyebrow')?.remove();
+      winBody.replaceChildren(iconBox, winContent);
+      if (animateSwap && motion.matches && mode === 'dock') {
+        winBody.classList.remove('is-swapping');
+        void winBody.offsetWidth;
+        winBody.classList.add('is-swapping');
+      }
+
+      // Mobile frameless reveal content.
+      const mobileBody = detail.cloneNode(true);
+      mobileBody.removeAttribute('data-tool');
+      mobileBody.className = 'tk-card-body';
+      card.replaceChildren(mobileBody);
+      if (animateSwap && motion.matches && mode === 'scroll') {
         card.classList.remove('is-swapping');
         void card.offsetWidth;
         card.classList.add('is-swapping');
       }
       syncThemeChip();
     }
-    if (!wasOpen) {
+
+    if (mode === 'scroll') {
+      screen.classList.remove('has-window');
       revealWrap.classList.add('is-open');
       revealWrap.setAttribute('aria-hidden', 'false');
+    } else {
+      revealWrap.classList.remove('is-open');
+      revealWrap.setAttribute('aria-hidden', 'true');
+      screen.classList.add('has-window');
     }
   }
 
@@ -625,16 +699,17 @@ navigate();
       return;
     }
     if (cardHovered) return;
-    // Brief grace delay lets a mouse glide from an icon down to its action chips.
+    // Brief grace delay lets a mouse glide from an icon up to the macOS window chips.
     hideTimer = setTimeout(() => {
       if (hoverIndex < 0 && focusIndex < 0 && pinnedIndex < 0 && !cardHovered) {
         showTool(-1);
       }
-    }, 170);
+    }, 180);
   }
 
   function pin(index, {bounceIcon = false, focus = false, scroll = false} = {}) {
     clearTimeout(hideTimer);
+    clearTimeout(introBounceTimer);
     pinnedIndex = index;
     if (index >= 0) rovingIndex = index;
     syncRoving();
@@ -658,6 +733,7 @@ navigate();
     } else {
       dot.classList.remove('is-on');
       dotReady = false;
+      winEl.classList.remove('is-pinned', 'is-expanded');
       if (hoverIndex < 0 && focusIndex < 0) showTool(-1);
       else syncDisplay();
     }
@@ -667,7 +743,7 @@ navigate();
     const width = stage.clientWidth;
     if (!width) return false;
     stageWidth = width;
-    const wantsScroll = width < 600;
+    const wantsScroll = mobile.matches || width < 540;
     if (wantsScroll) {
       if (mode !== 'scroll') {
         stopLoop();
@@ -685,16 +761,18 @@ navigate();
         tip.classList.remove('is-on');
         tipVisible = false;
         dotReady = false;
+        if (shownIndex >= 0) showTool(shownIndex, {animateSwap: false});
       }
       return true;
     }
 
+    const prevMode = mode;
     mode = 'dock';
     stage.classList.remove('is-scroll');
     stage.classList.add('is-ready');
 
-    // Scale base icon size smoothly for 12 icons so the expanded dock fits inside .wrap.
-    base = Math.max(36, Math.min(50, Math.floor((width - 24) / 17.2)));
+    // Scale base icon size smoothly for 12 icons inside the MacBook Air display.
+    base = Math.max(36, Math.min(52, Math.floor((width - 24) / 17.2)));
     gap = Math.max(7, Math.round(base * .19));
     sepGap = Math.max(12, Math.round(base * .31));
     padX = Math.max(10, Math.round(base * .27));
@@ -751,6 +829,7 @@ navigate();
       dotReady = true;
       dot.style.transform = `translate3d(${(dotX - 2).toFixed(2)}px,0,0)`;
     }
+    if (prevMode === 'scroll' && shownIndex >= 0) showTool(shownIndex, {animateSwap: false});
     return true;
   }
 
@@ -1034,17 +1113,24 @@ navigate();
     startLoop();
   });
 
-  // Keep hovered description open while moving onto its interactive chips.
-  revealWrap.addEventListener('pointerenter', event => {
-    if (event.pointerType !== 'mouse') return;
-    clearTimeout(hideTimer);
-    cardHovered = true;
-  });
-  revealWrap.addEventListener('pointerleave', event => {
-    if (event.pointerType !== 'mouse') return;
-    cardHovered = false;
-    syncDisplay();
-  });
+  // Keep hovered tool open while moving onto the floating macOS window or mobile chips.
+  for (const area of [winEl, revealWrap]) {
+    area.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse') return;
+      clearTimeout(hideTimer);
+      cardHovered = true;
+    });
+    area.addEventListener('pointerleave', event => {
+      if (event.pointerType !== 'mouse') return;
+      cardHovered = false;
+      syncDisplay();
+    });
+  }
+
+  // Traffic light buttons on the floating macOS window.
+  closeBtn?.addEventListener('click', () => { cardHovered = false; pin(-1); });
+  minBtn?.addEventListener('click', () => { cardHovered = false; pin(-1); });
+  expandBtn?.addEventListener('click', () => { winEl.classList.toggle('is-expanded'); });
 
   apps.forEach((app, index) => {
     app.addEventListener('click', () => {
@@ -1085,44 +1171,55 @@ navigate();
     apps[next].focus();
   });
 
-  // Clicking outside the dock and readout unpins the active tool.
+  // Clicking outside the dock and tool readout unpins the active tool.
   document.addEventListener('pointerdown', event => {
     if (pinnedIndex < 0) return;
-    if (stage.contains(event.target) || card.contains(event.target)) return;
+    if (stage.contains(event.target) || winEl.contains(event.target) || card.contains(event.target)) return;
     pin(-1);
   });
 
   // Creative actions on the HTML, CSS and JavaScript detail chips.
-  card.addEventListener('click', event => {
-    const btn = event.target.closest('button[data-action]');
-    if (!btn) return;
-    const action = btn.dataset.action;
-    if (action === 'theme') {
-      switchTheme();
-      syncThemeChip();
-    } else if (action === 'wave') {
-      if (mode === 'dock' && motion.matches) {
-        waveStart = performance.now();
-        startLoop();
-      } else {
-        apps.forEach((app, i) => setTimeout(() => bounce(app), i * 45));
+  for (const container of [winBody, card]) {
+    container.addEventListener('click', event => {
+      const btn = event.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      if (action === 'theme') {
+        switchTheme();
+        syncThemeChip();
+      } else if (action === 'wave') {
+        if (mode === 'dock' && motion.matches) {
+          waveStart = performance.now();
+          startLoop();
+        } else {
+          apps.forEach((app, i) => setTimeout(() => bounce(app), i * 45));
+        }
+      } else if (action === 'blueprint') {
+        clearTimeout(blueprintTimer);
+        const next = !toolkit.classList.contains('is-blueprint');
+        toolkit.classList.toggle('is-blueprint', next);
+        if (next) blueprintTimer = setTimeout(() => toolkit.classList.remove('is-blueprint'), 1800);
       }
-    } else if (action === 'blueprint') {
-      clearTimeout(blueprintTimer);
-      const next = !toolkit.classList.contains('is-blueprint');
-      toolkit.classList.toggle('is-blueprint', next);
-      if (next) blueprintTimer = setTimeout(() => toolkit.classList.remove('is-blueprint'), 1800);
-    }
-  });
+    });
+  }
 
   for (const button of themeButtons) button.addEventListener('click', syncThemeChip);
 
+  // Schedule metrics on next rAF so ResizeObserver never triggers Chromium loop notices.
+  function scheduleMetrics() {
+    if (resizeFrame) return;
+    resizeFrame = requestAnimationFrame(() => {
+      resizeFrame = 0;
+      computeMetrics();
+    });
+  }
   if ('ResizeObserver' in window) {
     new ResizeObserver(() => {
-      if (stage.clientWidth && stage.clientWidth !== stageWidth) computeMetrics();
+      if (stage.clientWidth && stage.clientWidth !== stageWidth) scheduleMetrics();
     }).observe(stage);
   }
-  window.addEventListener('resize', computeMetrics);
+  window.addEventListener('resize', scheduleMetrics);
+  mobile.addEventListener('change', scheduleMetrics);
   motion.addEventListener('change', () => {
     clearTimeout(introBounceTimer);
     stopLoop();
@@ -1153,7 +1250,7 @@ navigate();
     cardHovered = false;
     pin(-1);
     toolkit.classList.remove('is-blueprint');
-    if (!find('#view-about').hidden) requestAnimationFrame(computeMetrics);
+    if (!find('#view-about').hidden) scheduleMetrics();
   });
 
   syncRoving();
