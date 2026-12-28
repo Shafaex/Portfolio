@@ -490,14 +490,6 @@
               <em>3</em>
             </button>
           </div>
-          <div class="yt-mob-nav" aria-label="Switch video">
-            <button type="button" class="yt-mob-btn prev" aria-label="Previous video">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
-            </button>
-            <button type="button" class="yt-mob-btn next" aria-label="Next video">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
-            </button>
-          </div>
         </div>
 
         <div class="yt-stage" tabindex="0" aria-label="Featured YouTube video">
@@ -511,7 +503,7 @@
               data-dur="4:45"
               data-cta="Play Film">
               <img class="yt-frame" src="IMG/web/saint-martin/horizon.jpg" width="2132" height="1206" loading="lazy" alt="Boat gliding across the horizon off Saint Martin’s Island">
-              <video class="yt-hover-video" src="IMG/web/saint-martin/preview.mp4" muted playsinline loop preload="metadata" aria-hidden="true"></video>
+              <video class="yt-hover-video" src="IMG/web/saint-martin/preview.mp4" autoplay muted playsinline loop preload="metadata" aria-hidden="true"></video>
             </div>
             <div class="yt-slide"
               data-video="qP_HXfvKE8A"
@@ -589,6 +581,15 @@
         <div class="yt-bar">
           <div class="yt-dots-wrap">
             <div class="yt-dots" role="tablist" aria-label="Choose a video"></div>
+          </div>
+          <div class="yt-mob-nav" role="group" aria-label="Switch video">
+            <button type="button" class="yt-mob-btn prev" aria-label="Previous video">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <span class="yt-mob-sep" aria-hidden="true"></span>
+            <button type="button" class="yt-mob-btn next" aria-label="Next video">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
           </div>
           <button type="button" class="yt-next-pill" aria-label="Next video">
             <img class="yt-next-thumb" src="IMG/web/youtube/qP_HXfvKE8A.jpg" width="44" height="28" loading="lazy" alt="">

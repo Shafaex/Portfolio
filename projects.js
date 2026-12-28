@@ -350,42 +350,49 @@ function initTour({project, device, picker, track, screens, update}) {
 
   let current = 0;
   let player = null;
-  let hoverWanted = false;
-  let pauseTimer = 0;
+  let inView = false;
 
-  function stopHoverPreview(immediate = false) {
-    hoverWanted = false;
-    clearTimeout(pauseTimer);
-    items.forEach(({slide, video}) => {
-      if (!video) return;
-      slide.classList.remove('is-video-live');
-      if (immediate) {
-        video.pause();
-        try { video.currentTime = 0; } catch {}
-      }
-    });
-    if (!immediate) {
-      pauseTimer = setTimeout(() => {
-        if (hoverWanted) return;
-        items.forEach(({video}) => {
-          if (!video) return;
-          video.pause();
-          try { video.currentTime = 0; } catch {}
-        });
-      }, 440);
-    }
+  function isStageNearView() {
+    if (cinema.closest('[hidden]')) return false;
+    const rect = stage.getBoundingClientRect();
+    return rect.width > 0 && rect.bottom > -260 && rect.top < innerHeight + 260;
   }
 
-  function startHoverPreview() {
-    if (!motionOk.matches || stage.classList.contains('is-playing')) return;
-    const item = items[current];
-    if (!item?.video) return;
-    hoverWanted = true;
-    clearTimeout(pauseTimer);
-    const {slide, video} = item;
+  function pauseAllAmbient(hide = false) {
+    items.forEach(({slide, video}) => {
+      if (!video) return;
+      video.pause();
+      if (hide) slide.classList.remove('is-video-live');
+    });
+  }
+
+  function syncAmbientVideo() {
+    const active = items[current];
+    const shouldPlay =
+      motionOk.matches &&
+      !document.hidden &&
+      !cinema.closest('[hidden]') &&
+      (inView || isStageNearView()) &&
+      !stage.classList.contains('is-playing') &&
+      !!active?.video;
+
+    items.forEach(({slide, video}, i) => {
+      if (!video) return;
+      if (i !== current || !shouldPlay) {
+        video.pause();
+        if (!motionOk.matches) slide.classList.remove('is-video-live');
+      }
+    });
+
+    if (!shouldPlay) return;
+    const {slide, video} = active;
     video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.loop = true;
+
     const reveal = () => {
-      if (hoverWanted && items[current]?.video === video && !stage.classList.contains('is-playing')) {
+      if (items[current]?.video === video && !stage.classList.contains('is-playing') && motionOk.matches) {
         slide.classList.add('is-video-live');
       }
     };
@@ -403,6 +410,7 @@ function initTour({project, device, picker, track, screens, update}) {
     player = null;
     closeBtn.hidden = true;
     stage.classList.remove('is-playing');
+    syncAmbientVideo();
   }
 
   function playCurrent() {
@@ -412,12 +420,13 @@ function initTour({project, device, picker, track, screens, update}) {
       window.open('https://www.youtube.com/watch?v=' + item.id, '_blank', 'noopener,noreferrer');
       return;
     }
-    stopHoverPreview(true);
+    pauseAllAmbient(false);
     const bounds = stage.getBoundingClientRect();
     if (bounds.top < 84 || bounds.bottom > innerHeight) {
       stage.scrollIntoView({block: 'nearest', behavior: scrollLinkedHeader.matches ? 'smooth' : 'instant'});
     }
-    stopPlayer();
+    player?.remove();
+    player = null;
     const frame = document.createElement('iframe');
     frame.title = item.title + ' on YouTube';
     frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
@@ -435,8 +444,10 @@ function initTour({project, device, picker, track, screens, update}) {
   }
 
   function select(index, animate = true, dir = '') {
-    stopPlayer();
-    stopHoverPreview(true);
+    player?.remove();
+    player = null;
+    closeBtn.hidden = true;
+    stage.classList.remove('is-playing');
     const prevIndex = current;
     current = (index + items.length) % items.length;
     const item = items[current];
@@ -471,15 +482,18 @@ function initTour({project, device, picker, track, screens, update}) {
       void copyEl.offsetWidth;
       copyEl.classList.add('is-swapping');
     }
+    syncAmbientVideo();
   }
 
-  // Hover video trigger across the stage (smooth, pointer-type guarded, no touch misfires).
-  stage.addEventListener('pointerenter', e => {
-    if (e.pointerType !== 'touch') startHoverPreview();
-  });
-  stage.addEventListener('pointerleave', e => {
-    if (e.pointerType !== 'touch') stopHoverPreview(false);
-  });
+  // Auto-play/pause the ambient loop smoothly when entering or leaving the viewport.
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      inView = !!entries[0]?.isIntersecting;
+      syncAmbientVideo();
+    }, {rootMargin: '260px 0px'}).observe(stage);
+  } else {
+    inView = true;
+  }
 
   // Channel switcher jumps to that channel or cycles through its videos.
   chBtns.forEach(btn => {
@@ -540,15 +554,28 @@ function initTour({project, device, picker, track, screens, update}) {
     playCurrent();
   });
 
-  const cleanup = () => {
-    stopPlayer();
-    stopHoverPreview(true);
-  };
-  window.addEventListener('portfolio:navigate', cleanup);
-  window.addEventListener('pagehide', cleanup);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopHoverPreview(true);
+  window.addEventListener('portfolio:navigate', () => {
+    player?.remove();
+    player = null;
+    closeBtn.hidden = true;
+    stage.classList.remove('is-playing');
+    if (cinema.closest('[hidden]')) {
+      inView = false;
+      pauseAllAmbient(false);
+    } else {
+      requestAnimationFrame(syncAmbientVideo);
+    }
   });
+  window.addEventListener('pagehide', () => {
+    player?.remove();
+    player = null;
+    closeBtn.hidden = true;
+    stage.classList.remove('is-playing');
+    pauseAllAmbient(false);
+  });
+  document.addEventListener('visibilitychange', syncAmbientVideo);
+  motionOk.addEventListener('change', syncAmbientVideo);
+  window.addEventListener('touchstart', syncAmbientVideo, {once: true, passive: true});
 
   select(0, false);
 })();
