@@ -1188,7 +1188,7 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   padding-bottom: 20px;
   border-bottom: 1px solid var(--line);
 }
-.tk-intro { max-width: 540px; min-width: 0; }
+.tk-intro { max-width: 640px; min-width: 0; }
 .tk-lead {
   margin-top: 8px;
   color: var(--muted);
