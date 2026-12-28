@@ -1491,15 +1491,308 @@ setFold(Number(foldSlider.value));
     });
   });
 
-  // Smooth spring disclosures for Currently Exploring
-  all('#view-timeline .topic-item').forEach(item => {
-    const btn = item.querySelector('.topic-btn');
-    if (!btn) return;
-    btn.addEventListener('click', () => {
-      const open = item.classList.toggle('is-open');
-      btn.setAttribute('aria-expanded', String(open));
+  // Currently Exploring: Lively Feature Spotlight (hover + click + interactive scenes)
+  const expStage = find('#exp-stage');
+  const expRows = all('#exp-spotlight .exp-row');
+  let expActive = '';
+  let sceneTimer = 0;
+
+  function stopSceneLoop() {
+    clearInterval(sceneTimer);
+    sceneTimer = 0;
+  }
+
+  function renderExpScene(id) {
+    if (!expStage) return;
+    stopSceneLoop();
+
+    if (id === 'ai') {
+      const steps = [
+        { num: '1', title: 'Draft layout & copy', tag: 'Design' },
+        { num: '2', title: 'Build & refine code', tag: 'Iterate' },
+        { num: '3', title: 'Human review & ship', tag: 'Final call' }
+      ];
+      expStage.innerHTML = `
+        <div class="exp-scene">
+          <div class="ai-runner">
+            <div class="ai-bar">
+              <span class="ai-bar-left"><span class="ai-kbd">⌘</span>Daily workflow</span>
+              <span class="ai-status"><span class="ai-pulse-dot" aria-hidden="true"></span><span class="ai-status-text">Running</span></span>
+            </div>
+            <div class="ai-list">
+              ${steps.map((s, i) => `
+                <button type="button" class="ai-node" data-step="${i}">
+                  <span class="ai-badge"><span>${s.num}</span><svg aria-hidden="true"><use href="#i-check"/></svg></span>
+                  <span class="ai-node-title">${s.title}</span>
+                  <span class="ai-node-tag">${s.tag}</span>
+                  <span class="ai-node-prog" aria-hidden="true"></span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>`;
+
+      const nodes = all('#exp-stage .ai-node');
+      const statusText = find('#exp-stage .ai-status-text');
+      let step = 0;
+      const paintStep = idx => {
+        step = idx;
+        nodes.forEach((n, i) => {
+          n.classList.remove('is-running', 'is-done');
+          void n.offsetWidth;
+          if (i < idx) n.classList.add('is-done');
+          else if (i === idx) n.classList.add('is-running');
+        });
+        if (statusText) statusText.textContent = idx >= nodes.length ? 'Ready to ship' : `Step ${idx + 1} of 3`;
+      };
+      nodes.forEach((n, i) => n.addEventListener('click', () => paintStep(i)));
+      paintStep(0);
+      if (scrollLinkedHeader.matches) {
+        sceneTimer = setInterval(() => {
+          if (view.hidden) return;
+          paintStep((step + 1) % (nodes.length + 1));
+        }, 2150);
+      }
+      return;
+    }
+
+    if (id === 'ix') {
+      const modes = {
+        linear: { ease: 'linear', ms: 520, label: 'linear · 520ms', d: 'M 10 66 L 310 10' },
+        smooth: { ease: 'cubic-bezier(.22, .76, .26, 1)', ms: 460, label: 'ease-out · 460ms', d: 'M 10 66 C 78 66, 98 10, 310 10' },
+        spring: { ease: 'cubic-bezier(.22, 1.34, .36, 1)', ms: 580, label: 'spring · 580ms', d: 'M 10 66 C 64 66, 70 -10, 178 14 C 228 24, 260 10, 310 10' }
+      };
+      expStage.innerHTML = `
+        <div class="exp-scene">
+          <div class="ix-lab">
+            <div class="ix-track-box">
+              <div class="ix-rail"><span class="ix-puck" id="ix-puck"></span></div>
+            </div>
+            <div class="ix-graph">
+              <svg viewBox="0 0 320 76" aria-hidden="true">
+                <line x1="0" y1="66" x2="320" y2="66" stroke="var(--line)" stroke-width="1"/>
+                <line x1="0" y1="10" x2="320" y2="10" stroke="var(--line)" stroke-width="1"/>
+                <path d="M 10 66 L 310 10" stroke="var(--line)" stroke-width="1.25" stroke-dasharray="4 4" fill="none"/>
+                <path id="ix-curve" d="${modes.spring.d}" stroke="var(--accent)" stroke-width="2.2" fill="none"/>
+                <circle cx="10" cy="66" r="3.5" fill="var(--accent)" stroke="none"/>
+                <circle cx="310" cy="10" r="3.5" fill="var(--accent)" stroke="none"/>
+              </svg>
+            </div>
+            <div class="ix-foot">
+              <div class="ix-pills" role="group" aria-label="Motion curve">
+                <button type="button" data-mode="linear">Linear</button>
+                <button type="button" data-mode="smooth">Smooth</button>
+                <button type="button" data-mode="spring" class="is-on">Spring</button>
+              </div>
+              <span class="ix-meta" id="ix-meta">${modes.spring.label}</span>
+            </div>
+          </div>
+        </div>`;
+
+      const puck = find('#ix-puck');
+      const rail = puck?.parentElement;
+      const curve = find('#ix-curve');
+      const meta = find('#ix-meta');
+      const btns = all('#exp-stage .ix-pills button');
+      let modeKey = 'spring';
+      let dir = 1;
+
+      const kick = () => {
+        if (!puck || !rail) return;
+        const m = modes[modeKey];
+        const maxX = Math.max(0, rail.clientWidth - 24);
+        puck.style.transition = `transform ${m.ms}ms ${m.ease}`;
+        puck.style.transform = `translate(${dir > 0 ? maxX : 0}px, -50%)`;
+        dir *= -1;
+      };
+
+      btns.forEach(b => {
+        b.addEventListener('click', () => {
+          modeKey = b.dataset.mode;
+          btns.forEach(x => x.classList.toggle('is-on', x === b));
+          if (curve) curve.setAttribute('d', modes[modeKey].d);
+          if (meta) meta.textContent = modes[modeKey].label;
+          kick();
+        });
+      });
+
+      requestAnimationFrame(() => setTimeout(kick, 60));
+      if (scrollLinkedHeader.matches) {
+        sceneTimer = setInterval(() => {
+          if (!view.hidden) kick();
+        }, 1250);
+      }
+      return;
+    }
+
+    if (id === 'mob') {
+      const screens = [
+        { kicker: 'Layout', title: 'Thumb-zone spacing', toggle: 'Safe-area padding', on: true },
+        { kicker: 'React Native', title: 'Touch-first flows', toggle: 'Gesture navigation', on: true },
+        { kicker: 'iOS Polish', title: 'Fluid transitions', toggle: 'Haptic feedback', on: false }
+      ];
+      expStage.innerHTML = `
+        <div class="exp-scene">
+          <div class="mob-frame">
+            <div class="mob-status">
+              <span>9:41</span>
+              <span class="mob-island" aria-hidden="true"></span>
+              <span class="mob-sig" aria-hidden="true"><i></i><i></i><i></i></span>
+            </div>
+            <div class="mob-view" id="mob-view"></div>
+            <div class="mob-tabs" id="mob-tabs">
+              <span class="mob-tab-ind" id="mob-tab-ind" aria-hidden="true"></span>
+              <button type="button" class="is-on">Layout</button>
+              <button type="button">Native</button>
+              <button type="button">Touch</button>
+            </div>
+            <span class="mob-home-bar" aria-hidden="true"></span>
+          </div>
+        </div>`;
+
+      const screenBox = find('#mob-view');
+      const ind = find('#mob-tab-ind');
+      const tabBtns = all('#mob-tabs button');
+      let tabIdx = 0;
+      let userTouched = false;
+
+      const showTab = idx => {
+        tabIdx = idx;
+        const s = screens[idx];
+        tabBtns.forEach((b, i) => b.classList.toggle('is-on', i === idx));
+        if (ind) ind.style.transform = `translateX(${idx * 100}%)`;
+        if (!screenBox) return;
+        screenBox.innerHTML = `
+          <div class="mob-kicker">${s.kicker}</div>
+          <div class="mob-head">${s.title}</div>
+          <div class="mob-toggle-row">
+            <span>${s.toggle}</span>
+            <button type="button" class="mob-switch ${s.on ? 'is-on' : ''}" aria-pressed="${s.on}" aria-label="${s.toggle}"><span></span></button>
+          </div>`;
+        const sw = screenBox.querySelector('.mob-switch');
+        sw?.addEventListener('click', () => {
+          userTouched = true;
+          s.on = !s.on;
+          sw.classList.toggle('is-on', s.on);
+          sw.setAttribute('aria-pressed', String(s.on));
+        });
+      };
+
+      tabBtns.forEach((b, i) => b.addEventListener('click', () => {
+        userTouched = true;
+        showTab(i);
+      }));
+      showTab(0);
+      if (scrollLinkedHeader.matches) {
+        sceneTimer = setInterval(() => {
+          if (view.hidden || userTouched) return;
+          showTab((tabIdx + 1) % screens.length);
+        }, 2300);
+      }
+      return;
+    }
+
+    // Scene 4: Performance Marketing — animated funnel bars + hover-scrubbable curve
+    const pts = [
+      { x: 46,  y: 88, h: 28, stage: 'Creative', note: 'Hook & visual' },
+      { x: 132, y: 66, h: 50, stage: 'Clicks',   note: 'Ad intent' },
+      { x: 218, y: 44, h: 72, stage: 'Landing',  note: 'Page clarity' },
+      { x: 304, y: 20, h: 96, stage: 'Outcome',  note: 'Measured result' }
+    ];
+    expStage.innerHTML = `
+      <div class="exp-scene">
+        <div class="mk-card">
+          <div class="mk-top">
+            <span class="mk-title"><span class="ai-pulse-dot" aria-hidden="true"></span><span id="mk-stage">${pts[3].stage}</span></span>
+            <span class="mk-note" id="mk-note">${pts[3].note}</span>
+          </div>
+          <div class="mk-chart" id="mk-chart">
+            <svg viewBox="0 0 350 124" aria-hidden="true">
+              <defs>
+                <linearGradient id="mk-area" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--accent)" stop-opacity=".22"/>
+                  <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <line x1="0" y1="116" x2="350" y2="116" stroke="var(--line)" stroke-width="1"/>
+              <line x1="0" y1="68" x2="350" y2="68" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/>
+              ${pts.map((p, i) => `<rect class="mk-bar ${i === 3 ? 'is-on' : ''}" x="${p.x - 24}" y="${116 - p.h}" width="48" height="${p.h}" rx="7"/>`).join('')}
+              <path d="M 46 88 C 84 82, 98 72, 132 66 C 170 59, 184 50, 218 44 C 254 37, 274 26, 304 20 L 304 116 L 46 116 Z" fill="url(#mk-area)" stroke="none"/>
+              <path class="mk-curve-draw" d="M 46 88 C 84 82, 98 72, 132 66 C 170 59, 184 50, 218 44 C 254 37, 274 26, 304 20"/>
+              <line id="mk-guide" x1="304" y1="20" x2="304" y2="116" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="3 3" opacity=".6"/>
+              <circle id="mk-halo" cx="304" cy="20" r="10" fill="var(--accent)" opacity=".22" stroke="none"/>
+              <circle id="mk-dot" cx="304" cy="20" r="4.5" fill="var(--accent)" stroke="none"/>
+            </svg>
+          </div>
+          <div class="mk-axis" id="mk-axis">
+            ${pts.map((p, i) => `<button type="button" class="${i === 3 ? 'is-on' : ''}">${p.stage}</button>`).join('')}
+          </div>
+        </div>
+      </div>`;
+
+    const chart = find('#mk-chart');
+    const guide = find('#mk-guide');
+    const halo = find('#mk-halo');
+    const dot = find('#mk-dot');
+    const stg = find('#mk-stage');
+    const note = find('#mk-note');
+    const bars = all('#exp-stage .mk-bar');
+    const axisBtns = all('#mk-axis button');
+    let curPt = 0;
+    let scrubbed = false;
+
+    const setPt = idx => {
+      curPt = idx;
+      const p = pts[idx];
+      guide?.setAttribute('x1', p.x); guide?.setAttribute('x2', p.x); guide?.setAttribute('y1', p.y);
+      halo?.setAttribute('cx', p.x);  halo?.setAttribute('cy', p.y);
+      dot?.setAttribute('cx', p.x);   dot?.setAttribute('cy', p.y);
+      if (stg) stg.textContent = p.stage;
+      if (note) note.textContent = p.note;
+      bars.forEach((b, i) => b.classList.toggle('is-on', i === idx));
+      axisBtns.forEach((b, i) => b.classList.toggle('is-on', i === idx));
+    };
+
+    chart?.addEventListener('pointermove', e => {
+      scrubbed = true;
+      const r = chart.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      setPt(Math.min(3, Math.round(frac * 3)));
+    });
+    axisBtns.forEach((b, i) => b.addEventListener('click', () => { scrubbed = true; setPt(i); }));
+    setPt(0);
+    if (scrollLinkedHeader.matches) {
+      sceneTimer = setInterval(() => {
+        if (view.hidden || scrubbed) return;
+        setPt((curPt + 1) % pts.length);
+      }, 1700);
+    }
+  }
+
+  function selectExp(id) {
+    if (!id || id === expActive) return;
+    expActive = id;
+    expRows.forEach(r => {
+      const on = r.dataset.exp === id;
+      r.classList.toggle('is-active', on);
+      r.querySelector('.exp-btn')?.setAttribute('aria-selected', String(on));
+    });
+    renderExpScene(id);
+  }
+
+  expRows.forEach(row => {
+    const id = row.dataset.exp;
+    const btn = row.querySelector('.exp-btn');
+    row.addEventListener('pointerenter', e => {
+      if (e.pointerType === 'mouse' && desktopBranch.matches) selectExp(id);
+    });
+    btn?.addEventListener('click', () => selectExp(id));
+    btn?.addEventListener('focus', () => {
+      if (btn.matches(':focus-visible')) selectExp(id);
     });
   });
+
+  if (expRows.length) selectExp(expRows[0].dataset.exp);
 
   const scheduleDraw = () => requestAnimationFrame(drawGraph);
   new ResizeObserver(scheduleDraw).observe(stage);
@@ -1509,7 +1802,12 @@ setFold(Number(foldSlider.value));
   });
   window.addEventListener('portfolio:navigate', () => {
     highlight(null);
-    if (!view.hidden) scheduleDraw();
+    if (view.hidden) {
+      stopSceneLoop();
+    } else {
+      scheduleDraw();
+      if (expActive) renderExpScene(expActive);
+    }
   });
   document.fonts?.ready.then(scheduleDraw);
   scheduleDraw();
