@@ -279,9 +279,6 @@ function initTour({project, device, picker, track, screens, update}) {
   const chBtns = [...cinema.querySelectorAll('.yt-ch-btn')];
   const dotsWrap = cinema.querySelector('.yt-dots');
   const copyEl = cinema.querySelector('.yt-copy');
-  const badgeLink = cinema.querySelector('.yt-badge-link');
-  const badgeAv = cinema.querySelector('.yt-badge-av');
-  const badgeName = cinema.querySelector('.yt-badge-name');
   const idxEl = cinema.querySelector('.yt-idx');
   const durEl = cinema.querySelector('.yt-dur');
   const titleEl = cinema.querySelector('.yt-title');
@@ -298,7 +295,6 @@ function initTour({project, device, picker, track, screens, update}) {
   const closeBtn = cinema.querySelector('.yt-close-player');
 
   const motionOk = matchMedia('(prefers-reduced-motion: no-preference)');
-  const avatars = new Map(chBtns.map(b => [b.dataset.ch, b.querySelector('img')?.getAttribute('src') || '']));
   const items = slides.map(slide => ({
     slide,
     video: slide.querySelector('.yt-hover-video'),
@@ -307,7 +303,6 @@ function initTour({project, device, picker, track, screens, update}) {
     title: slide.dataset.title,
     desc: slide.dataset.desc,
     channel: slide.dataset.channel,
-    chUrl: slide.dataset.chUrl,
     dur: slide.dataset.dur,
     cta: slide.dataset.cta || 'Play Video'
   }));
@@ -451,9 +446,6 @@ function initTour({project, device, picker, track, screens, update}) {
     });
     chBtns.forEach(btn => btn.classList.toggle('is-active', btn.dataset.ch === item.channel));
 
-    badgeLink.href = item.chUrl;
-    badgeAv.src = avatars.get(item.channel) || '';
-    badgeName.textContent = item.channel;
     idxEl.textContent = `${current + 1} / ${items.length}`;
     durEl.textContent = item.dur;
     titleEl.textContent = item.title;
