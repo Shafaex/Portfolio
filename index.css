@@ -3158,11 +3158,15 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
 }
 
 @media (max-width: 1040px) {
-  .mba-mb-item { display: none; }
+  .mba-mb-item, .mba-mb-extra { display: none; }
 }
 @media (max-width: 960px) {
   .mba-screen { min-height: 526px; }
-  .mba-mb-extra { display: none; }
+}
+@media (max-width: 780px) {
+  .mba-menubar { grid-template-columns: 1fr 120px 1fr; }
+  .mba-notch, .mba-notch-shape { width: 116px; }
+  .mba-mb-btn:not(:has(.mba-bat-pill)) { display: none; }
 }
 
 /* Mobile (<= 600px): Realistic Full Titanium iPhone with Widget, Calendar & Slide-Up Sheet */
@@ -3628,30 +3632,7 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   .ios-sheet .tk-glyph { background: rgb(255 255 255 / 12%); color: #fff; }
   .ios-sheet .tk-arrow { color: rgb(255 255 255 / 72%); opacity: .82; }
 
-  /* Live mini equalizer glyph for Spotify note */
-  .ios-eq {
-    width: 19px;
-    height: 19px;
-    border-radius: 999px;
-    background: rgb(29 185 84 / 18%);
-    display: inline-flex;
-    align-items: flex-end;
-    justify-content: center;
-    gap: 2px;
-    padding-bottom: 5px;
-    flex: none;
-  }
-  .ios-eq i {
-    display: block;
-    width: 2px;
-    border-radius: 1px;
-    background: #1DB954;
-    animation: eqBar .9s ease-in-out infinite alternate;
-  }
-  .ios-eq i:nth-child(1) { height: 5px; animation-delay: 0s; }
-  .ios-eq i:nth-child(2) { height: 9px; animation-delay: .22s; }
-  .ios-eq i:nth-child(3) { height: 6px; animation-delay: .44s; }
-  @keyframes eqBar { from { transform: scaleY(.45); } to { transform: scaleY(1.1); } }
+  .ios-sheet .ios-eq { width: 19px; height: 19px; padding-bottom: 5px; }
 
   .ios-screen.is-blueprint .ios-w,
   .ios-screen.is-blueprint .ios-grid,
