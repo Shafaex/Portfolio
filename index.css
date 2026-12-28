@@ -3169,7 +3169,7 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
     isolation: isolate;
     transform: translateZ(0);
     width: 100%;
-    min-height: clamp(582px, 154vw, 622px);
+    min-height: clamp(636px, 168vw, 678px);
     border-radius: clamp(35px, 10.6vw, 43px);
     overflow: hidden;
     background: #060608;
@@ -3246,7 +3246,7 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-    margin-bottom: 18px;
+    margin-bottom: 22px;
   }
   .ios-w {
     aspect-ratio: 1 / 1;
@@ -3325,7 +3325,7 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   .ios-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 15px 8px;
+    gap: 18px 8px;
   }
   .ios-app {
     display: flex;
@@ -3374,7 +3374,7 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
     text-overflow: ellipsis;
   }
   .ios-dots {
-    margin: auto auto 10px;
+    margin: auto auto 12px;
     padding: 4px 9px;
     border-radius: 99px;
     background: rgb(255 255 255 / 12%);
@@ -3391,11 +3391,11 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   .ios-dock-area {
     position: relative;
     z-index: 6;
-    padding: 0 12px 10px;
+    padding: 0 12px 11px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
+    gap: 11px;
     transition: filter .36s ease, transform .4s cubic-bezier(.22, 1, .36, 1);
   }
   .ios-dock {
