@@ -1177,18 +1177,10 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   .introduction { padding-top: 146px; }
 }
 
-/* Essentials: MacBook Air display (macOS 27 Golden Gate) on desktop, clean compact dock on mobile. */
+/* Essentials: MacBook Air display (macOS 27 Golden Gate) aligned with .wrap on desktop, clean compact dock on mobile. */
 .toolkit {
   position: relative;
   margin-top: clamp(96px, 11vw, 140px);
-}
-@media (min-width: 1220px) {
-  /* Break subtly wider than .wrap (1024 -> 1140px) for true MacBook Air 16:10 proportions. */
-  .toolkit {
-    width: 1140px;
-    left: 50%;
-    transform: translateX(-50%);
-  }
 }
 
 /* Outer anodized aluminum MacBook Air display frame (screen-only, symmetric corners). */
@@ -1225,7 +1217,7 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 584px;
+  min-height: 556px;
   border-radius: 16px;
   overflow: hidden;
   background: #000;
@@ -1345,13 +1337,13 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
 .mba-apple-svg { width: 12px; height: 14px; display: block; }
 .mba-active-app {
   font-weight: 680;
-  padding: 2px 9px 2px 5px;
+  padding: 2px 7px 2px 4px;
   border-radius: 6px;
   white-space: nowrap;
   letter-spacing: -.018em;
 }
 .mba-mb-item {
-  padding: 2px 9px;
+  padding: 2px 7px;
   border-radius: 6px;
   font-weight: 490;
   opacity: .78;
@@ -1376,125 +1368,17 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   opacity: .94;
 }
 
-/* Liquid Glass 2.0 top-left desktop widgets. */
-.mba-widgets {
-  position: absolute;
-  top: 46px;
-  left: 22px;
-  z-index: 2;
-  display: flex;
-  gap: 12px;
-  pointer-events: none;
-  transition: opacity .34s ease, transform .38s cubic-bezier(.22,1,.36,1), filter .34s ease;
-}
-.mba-screen.has-window .mba-widgets {
-  opacity: .42;
-  filter: blur(.5px);
-  transform: scale(.985);
-}
-.mba-widget {
-  border-radius: 18px;
-  background: rgb(26 27 32 / 56%);
-  box-shadow:
-    inset 0 0 0 .5px rgb(255 255 255 / 20%),
-    inset 0 1px 0 rgb(255 255 255 / 22%),
-    0 0 0 .5px rgb(0 0 0 / 42%),
-    0 16px 34px -14px rgb(0 0 0 / 70%);
-  -webkit-backdrop-filter: saturate(1.8) blur(28px);
-  backdrop-filter: saturate(1.8) blur(28px);
-  padding: 12px 14px;
-  color: rgb(255 255 255 / 94%);
-}
-.mba-cal {
-  width: 108px;
-  height: 108px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-.mba-cal-day {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  color: #ff5f57;
-}
-.mba-cal-num {
-  font-size: 36px;
-  font-weight: 380;
-  letter-spacing: -.04em;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-.mba-cal-sub { font-size: 10.5px; opacity: .66; white-space: nowrap; }
-.mba-stack-w {
-  width: 164px;
-  height: 108px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-.mba-stack-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 10.5px;
-  font-weight: 620;
-  opacity: .74;
-}
-.mba-stack-rows { display: grid; gap: 6px; }
-.mba-stack-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 11px;
-  opacity: .72;
-  transition: opacity .2s, color .2s;
-}
-.mba-stack-row.is-lit { opacity: 1; color: #66baff; font-weight: 600; }
-.mba-stack-row span { display: inline-flex; align-items: center; gap: 6px; }
-.mba-stack-row i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
-
-/* Desktop workspace: idle centerpiece <-> compact Liquid Glass 2.0 macOS window. */
+/* Desktop workspace: clean wallpaper canvas <-> compact Liquid Glass 2.0 macOS window. */
 .mba-workspace {
   position: relative;
   z-index: 5;
   flex: 1;
   display: grid;
   place-items: center;
-  padding: 36px 28px 10px;
+  padding: 24px 28px 14px;
 }
-.toolkit-heading {
-  grid-area: 1 / 1;
-  max-width: 560px;
-  margin-inline: auto;
-  text-align: center;
-  transform: translateY(-28px);
-  transition: opacity .28s ease, transform .38s cubic-bezier(.22,1,.36,1), filter .28s ease;
-}
-.toolkit-heading h2 {
-  font-size: clamp(38px, 4.4vw, 52px);
-  font-weight: 640;
-  letter-spacing: -.048em;
-  line-height: 1.05;
-  color: #fff;
-  text-shadow: 0 10px 36px rgb(0 0 0 / 55%);
-}
-.tk-lead {
-  margin: 10px auto 0;
-  color: rgb(255 255 255 / 78%);
-  font-size: 15px;
-  line-height: 1.6;
-  text-align: center;
-  text-wrap: balance;
-  text-shadow: 0 2px 14px rgb(0 0 0 / 72%);
-}
-.mba-screen.has-window .toolkit-heading {
-  opacity: 0;
-  transform: translateY(-38px) scale(.95);
-  filter: blur(8px);
-  pointer-events: none;
-}
+/* Desktop shows pure wallpaper + menu bar + dock; mobile restores heading below 600px. */
+.toolkit-heading { display: none; }
 
 /* Compact Liquid Glass 2.0 macOS floating window (authentic Quick Look width). */
 .mba-window {
@@ -1909,7 +1793,6 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
 /* Subtle HTML blueprint preview triggered by the "Built right here" chip. */
 .toolkit.is-blueprint .mba-menubar,
 .toolkit.is-blueprint .mba-window,
-.toolkit.is-blueprint .mba-widgets,
 .toolkit.is-blueprint .tk-card,
 .toolkit.is-blueprint .tk-chips,
 .toolkit.is-blueprint .tk-shelf,
@@ -1919,10 +1802,9 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
 }
 
 @media (max-width: 1020px) {
-  .mba-widgets { display: none; }
-  .mba-screen { min-height: 480px; }
+  .mba-screen { min-height: 470px; }
 }
-@media (max-width: 780px) {
+@media (max-width: 960px) {
   .mba-mb-item { display: none; }
 }
 
@@ -1938,23 +1820,30 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   .mba-lid, .mba-bezel, .mba-screen, .mba-workspace, .mba-dock-floor {
     display: contents;
   }
-  .mba-wp, .mba-scrim, .mba-orb, .mba-notch, .mba-menubar, .mba-widgets, .mba-window {
+  .mba-wp, .mba-scrim, .mba-orb, .mba-notch, .mba-menubar, .mba-window {
     display: none !important;
   }
   .toolkit-heading {
     display: block;
     max-width: 660px;
-    opacity: 1 !important;
-    transform: none !important;
-    filter: none !important;
-    pointer-events: auto !important;
+    margin-inline: auto;
+    text-align: center;
   }
   .toolkit-heading h2 {
     font-size: clamp(24px, 6.5vw, 28px);
+    font-weight: 600;
+    letter-spacing: -.035em;
+    line-height: 1.15;
     color: var(--ink);
-    text-shadow: none;
   }
-  .tk-lead { font-size: 14px; color: var(--muted); text-shadow: none; }
+  .tk-lead {
+    margin: 10px auto 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--muted);
+    text-align: center;
+    text-wrap: balance;
+  }
   .tk-reveal {
     display: block;
     position: absolute;

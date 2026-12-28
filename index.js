@@ -489,10 +489,7 @@ navigate();
   const minBtn = toolkit.querySelector('#mba-min');
   const expandBtn = toolkit.querySelector('#mba-expand');
   const menuItems = [...toolkit.querySelectorAll('.mba-mb-item')];
-  const stackRows = [...toolkit.querySelectorAll('.mba-stack-row')];
   const clockEl = toolkit.querySelector('#mba-clock');
-  const calDayEl = toolkit.querySelector('#mba-cal-day');
-  const calNumEl = toolkit.querySelector('#mba-cal-num');
 
   const stage = toolkit.querySelector('.tk-stage');
   const shelf = stage.querySelector('.tk-shelf');
@@ -506,7 +503,7 @@ navigate();
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 
-  // Live Dhaka date & time for the macOS menu bar and Calendar widget.
+  // Live Dhaka date & time for the macOS menu bar.
   function updateMacClock() {
     if (!clockEl) return;
     try {
@@ -514,8 +511,6 @@ navigate();
       const d = new Intl.DateTimeFormat('en-US', {timeZone: 'Asia/Dhaka', weekday: 'short', month: 'short', day: 'numeric'}).format(now).replace(',', '');
       const t = new Intl.DateTimeFormat('en-US', {timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit'}).format(now);
       clockEl.textContent = `${d}  ${t}`;
-      if (calDayEl) calDayEl.textContent = new Intl.DateTimeFormat('en-US', {timeZone: 'Asia/Dhaka', weekday: 'long'}).format(now);
-      if (calNumEl) calNumEl.textContent = new Intl.DateTimeFormat('en-US', {timeZone: 'Asia/Dhaka', day: 'numeric'}).format(now);
     } catch {}
   }
   updateMacClock();
@@ -620,7 +615,6 @@ navigate();
     const app = index >= 0 ? apps[index] : null;
     const cat = app?.dataset.cat || '';
     menuItems.forEach(m => m.classList.toggle('is-lit', m.dataset.cat === cat));
-    stackRows.forEach(r => r.classList.toggle('is-lit', r.dataset.cat === cat));
     if (appNameEl) appNameEl.textContent = app ? app.getAttribute('aria-label') : 'Essentials';
 
     if (app && mode === 'dock') {
