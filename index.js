@@ -540,6 +540,7 @@ navigate();
   let rafId = 0;
   let lastTime = 0;
   let blueprintTimer = 0;
+  let introBounceTimer = 0;
 
   const detailsMap = new Map();
   for (const item of detailsRoot.children) detailsMap.set(item.dataset.tool, item);
@@ -1117,15 +1118,18 @@ navigate();
   for (const button of themeButtons) button.addEventListener('click', syncThemeChip);
 
   if ('ResizeObserver' in window) {
-    new ResizeObserver(() => computeMetrics()).observe(stage);
+    new ResizeObserver(() => {
+      if (stage.clientWidth && stage.clientWidth !== stageWidth) computeMetrics();
+    }).observe(stage);
   }
   window.addEventListener('resize', computeMetrics);
   motion.addEventListener('change', () => {
+    clearTimeout(introBounceTimer);
     stopLoop();
     computeMetrics();
   });
 
-  // Gentle rise-in when scrolled into view on desktop/mobile.
+  // Gentle rise-in + single subtle macOS hop on the first icon when scrolled into view.
   if ('IntersectionObserver' in window && motion.matches) {
     stage.classList.add('is-waiting');
     const reveal = new IntersectionObserver(entries => {
@@ -1134,11 +1138,17 @@ navigate();
       stage.classList.remove('is-waiting');
       stage.addEventListener('transitionend', () => stage.classList.remove('is-rising'), {once: true});
       reveal.disconnect();
+      clearTimeout(introBounceTimer);
+      introBounceTimer = setTimeout(() => {
+        if (!motion.matches || pointerInside || pinnedIndex >= 0 || find('#view-about').hidden) return;
+        bounce(apps[0]);
+      }, 420);
     }, {threshold: .15});
     reveal.observe(stage);
   }
 
   window.addEventListener('portfolio:navigate', () => {
+    clearTimeout(introBounceTimer);
     stopLoop();
     cardHovered = false;
     pin(-1);
