@@ -110,7 +110,7 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
 .theme { place-self: center end; display: grid; place-items: center; width: 48px; height: 43px; color: var(--accent); }
 .theme svg { width: 24px; height: 24px; stroke-width: 1.55; transition: transform .25s; }
 @media (hover:hover) { .theme:hover svg { transform: rotate(-15deg); } }
-.dock, .footer-top { display: none; }
+.dock-wrap, .footer-top { display: none; }
 @media(min-width:601px) {
   .header { padding-top: 24px; margin-bottom: -1px; }
   .header .glass {
@@ -2224,42 +2224,28 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
 }
 @media(max-width:600px) {
   :root { --wrap: calc(100% - 44px); }
-  /* The portrait travels with the page. Only the theme switch stays fixed. */
+  /* Keep Home header spacing unchanged; collapse empty header on inner pages. */
   .header {
     position: relative;
     transform: none;
     height: 65px;
     margin-bottom: -7px;
   }
-  .header nav, .header::before, body:has(#view-home[hidden]) .home-link { display: none; }
+  body:has(#view-home[hidden]) .header {
+    height: 0;
+    margin-bottom: 0;
+    padding-top: 0;
+  }
+  .header nav, .header .theme, .header::before, body:has(#view-home[hidden]) .home-link { display: none; }
   .header .home-link { top: 139px; transform: none; box-shadow: none; }
-  .header, .dock {
-    --ease: cubic-bezier(.21,.78,.22,1);
-    --rim: #ffffff21;
-    --raised: #19191b;
-  }
-  [data-theme="light"] :is(.header,.dock) { --rim: #0001; --raised: #f6f6f8; }
-  .header .theme {
-    position: fixed;
-    top: max(20px, env(safe-area-inset-top));
-    right: 22px;
-    width: 44px;
-    height: 44px;
-    background: var(--raised);
-    box-shadow: 0 0 0 1px var(--rim), 0 5px 15px -7px #0002;
-    transition: opacity .22s, transform .35s var(--ease);
-  }
-  .theme svg { width: 22px; height: 22px; stroke-width: 1.7; }
-  .header.hide-theme .theme:not(:focus-visible) {
-    opacity: 0;
-    transform: translateY(-12px);
-    pointer-events: none;
-  }
 
   /* Leave the minimal mobile footer and keyboard focus clear of the floating controls. */
   html { scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
   footer { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
-  .dock {
+  .dock-wrap {
+    --ease: cubic-bezier(.21,.78,.22,1);
+    --rim: #ffffff21;
+    --raised: #19191b;
     --height: 58px;
     --circle: 50px;
     --pad: 5px;
@@ -2270,26 +2256,37 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
     --top: #ffffff42;
     --bottom: #ffffff18;
     position: fixed;
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 10px;
     z-index: 6;
     left: 5%;
     right: 5%;
     bottom: max(23px, calc(env(safe-area-inset-bottom) + 8px));
     max-width: 440px;
     margin: auto;
-    height: var(--height);
-    border-radius: var(--circle);
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
+    pointer-events: none;
   }
-  [data-theme="light"] .dock {
+  [data-theme="light"] .dock-wrap {
+    --rim: #0001;
+    --raised: #f6f6f8;
     --ink: #151519;
     --glass: rgb(255 255 255 / 85%);
     --selector: #12182620;
     --top: white;
     --bottom: #0002;
+  }
+  .dock {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: var(--height);
+    border-radius: var(--circle);
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
   .dock-glass {
     position: absolute;
@@ -2329,12 +2326,12 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
     transition: transform var(--speed) var(--ease), opacity .22s ease .12s, scale .37s var(--ease) .06s;
   }
   .dock a > * { pointer-events: none; }
-  .dock svg { width: 25.5px; height: 25.5px; stroke-width: 2; transition: transform .28s var(--ease); }
+  .dock svg { width: 23.5px; height: 23.5px; stroke-width: 2; transition: transform .28s var(--ease); }
   .dock .solid, .dock [aria-current] .line { display: none; }
   .dock [aria-current] .solid { display: block; fill: currentColor; stroke: none; }
   .dock-portrait {
-    width: 25px;
-    height: 25px;
+    width: 24px;
+    height: 24px;
     position: relative;
     overflow: hidden;
     border-radius: 50%;
@@ -2363,6 +2360,32 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   .dock.scrub .dock-selection { transition: transform .13s var(--ease), scale .22s; scale: 1.03 1.08; }
   .dock.scrub .peek svg { transform: scale(1.08); }
 
+  /* Separate matching glass dark-mode button on the right of the dock */
+  .dock-theme {
+    position: relative;
+    flex: none;
+    width: var(--height);
+    height: var(--height);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(19px) saturate(145%);
+    backdrop-filter: blur(19px) saturate(145%);
+    box-shadow: inset 0 1.2px 1px var(--top), inset 0 0 0 .8px var(--rim),
+      inset 0 -1px 1px var(--bottom), 0 6px 22px #0002, 0 2px 5px #0002;
+    pointer-events: auto;
+    transition: opacity .22s ease, transform var(--speed) var(--ease);
+  }
+  .dock-theme svg { width: 22.5px; height: 22.5px; stroke-width: 1.75; }
+  .dock-theme:active { transform: scale(.9); transition-duration: .1s; }
+  .dock.compact + .dock-theme {
+    opacity: 0;
+    transform: scale(.76) translateX(-14px);
+    pointer-events: none;
+  }
+
   /* Contract the glass separately so the artwork never stretches. */
   .dock.compact { pointer-events: none; --speed: .44s; }
   .dock.compact .dock-glass {
@@ -2388,7 +2411,8 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   .dock.compact .dock-selection { opacity: 0; scale: .55; transition: opacity .16s, scale .2s; }
   .dock.compact a[aria-current]:active svg { transform: scale(.86); }
   .introduction .lead { font-size: 16px; line-height: 1.75; }
-  #view-about { padding-top: clamp(44px, 14vw, 60px); }
+  /* Consistent, comfortable top breathing room on all non-home mobile pages. */
+  .inner, #view-about { padding-top: calc(44px + env(safe-area-inset-top)); }
   .bio { gap: clamp(36px, 11vw, 48px); }
   .portrait { width: min(80%, 288px); justify-self: start; border-radius: 18px; }
   h1:not(.page-title) { font-size: clamp(32px,9.5vw,44px); }
@@ -2403,7 +2427,6 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   .socials { gap: 2px; margin-top: 15px; }
   .filmstrip { gap: clamp(12px, 4vw, 18px); }
   .snapshot { width: min(42vw, 204px); min-width: 0; }
-  .inner { padding-top: 60px; }
   .footer-nav { display: none; }
   .base {
     flex-direction: row;
@@ -2430,6 +2453,8 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   .viewer .picture img { max-height: 60dvh; }
 }
 @media(max-width:350px) {
+  .dock-wrap { --height: 52px; --circle: 46px; gap: 8px; }
+  .dock svg { width: 21px; height: 21px; }
   .footer-nav { gap: 10px; font-size: 12px; }
   .introduction .inline { white-space: normal; }
 }

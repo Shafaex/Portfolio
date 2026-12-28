@@ -180,6 +180,7 @@ if (localFile) {
 // Keep the dock outside the animated page so its glass and selection stay live.
 const mobileDock = (() => {
   const dock = find('.dock');
+  const dockTheme = find('.dock-theme');
   const row = find('.dock-row');
   const links = all('.dock a');
   const baseLabels = links.map(link => link.getAttribute('aria-label') || '');
@@ -199,6 +200,7 @@ const mobileDock = (() => {
     travel = 0;
     if (compact() === value) return;
     dock.classList.toggle('compact', value);
+    if (dockTheme) dockTheme.inert = value;
     links.forEach((link, i) => {
       const active = link.hasAttribute('aria-current');
       link.inert = value && !active;

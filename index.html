@@ -84,44 +84,50 @@
       <svg class="sun"><use href="#i-sun"/></svg>
     </button>
   </header>
-  <nav class="dock" aria-label="Main navigation">
-    <div class="dock-glass" aria-hidden="true"></div>
-    <div class="dock-row">
-      <span class="dock-selection" aria-hidden="true"></span>
-      <a href="/" draggable="false" aria-label="Home">
-        <svg aria-hidden="true" viewBox="0 0 24 24">
-          <path class="line" d="M3 10.6q0-1.4 1.2-2.4L10.3 3Q12 1.5 13.7 3l6.1 5.2q1.2 1 1.2 2.4V20q0 1.5-1.5 1.5h-4.4V15a3.1 3.1 0 0 0-6.2 0v6.5H4.5Q3 21.5 3 20Z"/>
-          <path class="solid" d="M1.6 10.8q0-2 1.8-3.6L9.7 2q2.3-2 4.6 0l6.3 5.2q1.8 1.6 1.8 3.6v9.3q0 2.4-2.4 2.4h-3.7q-1.4 0-1.4-1.4v-6a2.9 2.9 0 0 0-5.8 0v6q0 1.4-1.4 1.4H4q-2.4 0-2.4-2.4Z"/>
-        </svg>
-        <span class="dock-label" aria-hidden="true">Home</span>
-      </a>
-      <a href="/timeline" draggable="false" aria-label="Timeline">
-        <svg aria-hidden="true" viewBox="0 0 24 24">
-          <g class="line"><path d="M12 6.2c-1.8-1.5-4.7-2-8-1.7a1 1 0 0 0-.9 1v12.2a1 1 0 0 0 1 1c3.2-.2 6 .4 7.9 1.8m0-14.3c1.8-1.5 4.7-2 8-1.7a1 1 0 0 1 .9 1v12.2a1 1 0 0 1-1 1c-3.2-.2-6 .4-7.9 1.8m0-14.3v14.3"/></g>
-          <path class="solid" d="M11.1 5.4C9.2 4 6.4 3.5 3.4 3.8A1.5 1.5 0 0 0 2 5.3v12.3a1.5 1.5 0 0 0 1.6 1.5c2.9-.2 5.5.3 7.5 1.7V5.4Zm1.8 0v15.4c2-1.4 4.6-1.9 7.5-1.7a1.5 1.5 0 0 0 1.6-1.5V5.3a1.5 1.5 0 0 0-1.4-1.5c-3-.3-5.8.2-7.7 1.6Z"/>
-        </svg>
-        <span class="dock-label" aria-hidden="true">Timeline</span>
-      </a>
-      <a href="/projects" draggable="false" aria-label="Projects">
-        <svg aria-hidden="true" viewBox="0 0 24 24">
-          <g class="line"><rect x="3.4" y="3.4" width="7" height="7" rx="2"/><rect x="13.6" y="3.4" width="7" height="7" rx="2"/><rect x="3.4" y="13.6" width="7" height="7" rx="2"/><rect x="13.6" y="13.6" width="7" height="7" rx="2"/></g>
-          <g class="solid"><rect x="3" y="3" width="7.6" height="7.6" rx="2.3"/><rect x="13.4" y="3" width="7.6" height="7.6" rx="2.3"/><rect x="3" y="13.4" width="7.6" height="7.6" rx="2.3"/><rect x="13.4" y="13.4" width="7.6" height="7.6" rx="2.3"/></g>
-        </svg>
-        <span class="dock-label" aria-hidden="true">Projects</span>
-      </a>
-      <a href="/contact" draggable="false" aria-label="Contact">
-        <svg aria-hidden="true" viewBox="0 0 24 24">
-          <path class="line" d="M3.3 3.6 20 2.3q2.4-.2 1.6 2.2l-6.4 16q-.9 2.2-2.3.3L9 14 2 6q-1.7-2.1 1.3-2.4ZM9 14l6.3-6"/>
-          <path class="solid" d="M3.3 2.7 20 1.3q3.8-.2 2.5 3.6L16 21q-1.6 3.5-4 .3l-3.2-6.2 7.6-7a1 1 0 0 0-1.4-1.5l-7.3 6.7L1.2 6.6Q-1 3 3.3 2.7Z"/>
-        </svg>
-        <span class="dock-label" aria-hidden="true">Contact</span>
-      </a>
-      <a href="/about" draggable="false" aria-label="About">
-        <span class="dock-portrait"><img alt="" src="IMG/web/profile.webp"></span>
-        <span class="dock-label" aria-hidden="true">About</span>
-      </a>
-    </div>
-  </nav>
+  <div class="dock-wrap">
+    <nav class="dock" aria-label="Main navigation">
+      <div class="dock-glass" aria-hidden="true"></div>
+      <div class="dock-row">
+        <span class="dock-selection" aria-hidden="true"></span>
+        <a href="/" draggable="false" aria-label="Home">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path class="line" d="M3 10.6q0-1.4 1.2-2.4L10.3 3Q12 1.5 13.7 3l6.1 5.2q1.2 1 1.2 2.4V20q0 1.5-1.5 1.5h-4.4V15a3.1 3.1 0 0 0-6.2 0v6.5H4.5Q3 21.5 3 20Z"/>
+            <path class="solid" d="M1.6 10.8q0-2 1.8-3.6L9.7 2q2.3-2 4.6 0l6.3 5.2q1.8 1.6 1.8 3.6v9.3q0 2.4-2.4 2.4h-3.7q-1.4 0-1.4-1.4v-6a2.9 2.9 0 0 0-5.8 0v6q0 1.4-1.4 1.4H4q-2.4 0-2.4-2.4Z"/>
+          </svg>
+          <span class="dock-label" aria-hidden="true">Home</span>
+        </a>
+        <a href="/timeline" draggable="false" aria-label="Timeline">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <g class="line"><path d="M12 6.2c-1.8-1.5-4.7-2-8-1.7a1 1 0 0 0-.9 1v12.2a1 1 0 0 0 1 1c3.2-.2 6 .4 7.9 1.8m0-14.3c1.8-1.5 4.7-2 8-1.7a1 1 0 0 1 .9 1v12.2a1 1 0 0 1-1 1c-3.2-.2-6 .4-7.9 1.8m0-14.3v14.3"/></g>
+            <path class="solid" d="M11.1 5.4C9.2 4 6.4 3.5 3.4 3.8A1.5 1.5 0 0 0 2 5.3v12.3a1.5 1.5 0 0 0 1.6 1.5c2.9-.2 5.5.3 7.5 1.7V5.4Zm1.8 0v15.4c2-1.4 4.6-1.9 7.5-1.7a1.5 1.5 0 0 0 1.6-1.5V5.3a1.5 1.5 0 0 0-1.4-1.5c-3-.3-5.8.2-7.7 1.6Z"/>
+          </svg>
+          <span class="dock-label" aria-hidden="true">Timeline</span>
+        </a>
+        <a href="/projects" draggable="false" aria-label="Projects">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <g class="line"><rect x="3.4" y="3.4" width="7" height="7" rx="2"/><rect x="13.6" y="3.4" width="7" height="7" rx="2"/><rect x="3.4" y="13.6" width="7" height="7" rx="2"/><rect x="13.6" y="13.6" width="7" height="7" rx="2"/></g>
+            <g class="solid"><rect x="3" y="3" width="7.6" height="7.6" rx="2.3"/><rect x="13.4" y="3" width="7.6" height="7.6" rx="2.3"/><rect x="3" y="13.4" width="7.6" height="7.6" rx="2.3"/><rect x="13.4" y="13.4" width="7.6" height="7.6" rx="2.3"/></g>
+          </svg>
+          <span class="dock-label" aria-hidden="true">Projects</span>
+        </a>
+        <a href="/contact" draggable="false" aria-label="Contact">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path class="line" d="M3.3 3.6 20 2.3q2.4-.2 1.6 2.2l-6.4 16q-.9 2.2-2.3.3L9 14 2 6q-1.7-2.1 1.3-2.4ZM9 14l6.3-6"/>
+            <path class="solid" d="M3.3 2.7 20 1.3q3.8-.2 2.5 3.6L16 21q-1.6 3.5-4 .3l-3.2-6.2 7.6-7a1 1 0 0 0-1.4-1.5l-7.3 6.7L1.2 6.6Q-1 3 3.3 2.7Z"/>
+          </svg>
+          <span class="dock-label" aria-hidden="true">Contact</span>
+        </a>
+        <a href="/about" draggable="false" aria-label="About">
+          <span class="dock-portrait"><img alt="" src="IMG/web/profile.webp"></span>
+          <span class="dock-label" aria-hidden="true">About</span>
+        </a>
+      </div>
+    </nav>
+    <button type="button" class="dock-theme theme" aria-label="Switch to light theme">
+      <svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg>
+      <svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg>
+    </button>
+  </div>
   <main id="content" tabindex="-1">
     <section id="view-home" class="page">
       <div class="wrap introduction">
