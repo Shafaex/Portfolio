@@ -3658,7 +3658,8 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   letter-spacing: -.035em;
   text-wrap: balance;
 }
-.page-title + p, .page-title + .br-wrap { margin-top: 28px; }
+.page-title + p { margin-top: 28px; }
+.page-title + .br-wrap { margin-top: clamp(48px, 5vw, 60px); }
 @media (max-width: 1000px) {
   .page-title { --column-space: 93cqi; }
 }
