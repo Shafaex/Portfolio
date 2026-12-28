@@ -1990,3 +1990,107 @@ setFold(Number(foldSlider.value));
   document.fonts?.ready.then(scheduleDraw);
   scheduleDraw();
 })();
+
+// Mobile About -> Essentials: Realistic Compact iPhone + Live Dynamic Island
+(() => {
+  const aboutView = find('#view-about');
+  const screen = find('#ios-screen');
+  const diPill = find('#ios-di');
+  const diContent = find('#ios-di-content');
+  const backdrop = find('#ios-di-backdrop');
+  const clockEl = find('#ios-clock');
+  if (!aboutView || !screen || !diPill || !diContent) return;
+
+  const apps = all('#ios-ess .ios-app');
+  const dockApps = all('#ios-ess .ios-dock .ios-app');
+  const details = new Map(all('.tk-details [data-tool]').map(el => [el.dataset.tool, el]));
+  let openTool = null;
+
+  function paintClock() {
+    if (!clockEl) return;
+    clockEl.textContent = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit', hour12: false
+    }).format(new Date());
+  }
+  paintClock();
+  setInterval(() => { if (!aboutView.hidden && mobile.matches) paintClock(); }, 15000);
+
+  function syncHeight() {
+    if (!screen.classList.contains('has-di')) return;
+    diContent.style.width = Math.max(0, screen.clientWidth - 20) + 'px';
+    diPill.style.height = (diContent.scrollHeight + 2) + 'px';
+  }
+
+  function closeIsland() {
+    openTool = null;
+    screen.classList.remove('has-di');
+    diPill.style.height = '';
+    apps.forEach(a => a.removeAttribute('aria-pressed'));
+  }
+
+  function openIsland(btn) {
+    const tool = btn.dataset.tool;
+    if (openTool === tool) { closeIsland(); return; }
+    const src = details.get(tool);
+    if (!src) return;
+    openTool = tool;
+
+    const iconEl = btn.querySelector('.ios-icon');
+    const eyebrow = src.querySelector('.tk-eyebrow')?.textContent || '';
+    const title = src.querySelector('h3')?.textContent || btn.getAttribute('aria-label') || '';
+    const desc = src.querySelector('p')?.textContent || '';
+    const chipsClone = src.querySelector('.tk-chips')?.cloneNode(true);
+
+    diContent.innerHTML = `
+      <div class="ios-di-head">
+        <span class="${iconEl ? iconEl.className : 'ios-icon'} ios-di-ico">${iconEl ? iconEl.innerHTML : ''}</span>
+        <div class="ios-di-meta">
+          <span class="ios-di-eyebrow">${eyebrow}</span>
+          <div class="ios-di-title">${title}</div>
+        </div>
+        <button type="button" class="ios-di-close" aria-label="Close"><svg aria-hidden="true"><use href="#i-xmark"/></svg></button>
+      </div>
+      <p class="ios-di-desc">${desc}</p>
+    `;
+    if (chipsClone) diContent.append(chipsClone);
+
+    diContent.querySelector('.ios-di-close')?.addEventListener('click', closeIsland);
+    diContent.querySelectorAll('[data-action]').forEach(act => {
+      act.addEventListener('click', () => {
+        const kind = act.dataset.action;
+        if (kind === 'theme') switchTheme();
+        else if (kind === 'blueprint') {
+          screen.classList.toggle('is-blueprint');
+          setTimeout(() => screen.classList.remove('is-blueprint'), 1800);
+        } else if (kind === 'wave') {
+          closeIsland();
+          dockApps.forEach((d, idx) => {
+            setTimeout(() => {
+              d.classList.remove('is-wave');
+              void d.offsetWidth;
+              d.classList.add('is-wave');
+            }, idx * 80);
+          });
+        }
+      });
+    });
+
+    apps.forEach(a => a.setAttribute('aria-pressed', String(a === btn)));
+    screen.classList.add('has-di');
+    requestAnimationFrame(syncHeight);
+  }
+
+  apps.forEach(btn => btn.addEventListener('click', () => openIsland(btn)));
+  backdrop?.addEventListener('click', closeIsland);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && openTool) closeIsland();
+  });
+  window.addEventListener('resize', () => {
+    if (!mobile.matches) closeIsland();
+    else syncHeight();
+  });
+  window.addEventListener('portfolio:navigate', () => {
+    closeIsland();
+    if (!aboutView.hidden) paintClock();
+  });
+})();
