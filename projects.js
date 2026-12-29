@@ -306,7 +306,7 @@ function initTour({project, device, picker, track, screens, update}) {
     desc: slide.dataset.desc,
     channel: slide.dataset.channel,
     dur: slide.dataset.dur,
-    cta: slide.dataset.cta || 'Play Video'
+    cta: slide.dataset.cta || 'Watch Now'
   }));
 
   // Ensure every hover preview video is strictly silent and mobile-safe.
