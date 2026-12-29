@@ -123,9 +123,10 @@ routes.set('/connect', 'contact');
 const localFile = location.protocol === 'file:';
 const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + name;
 
-// Homepage 3-World Stack: clickable/swipeable spring card deck + live Dhaka time + email copy.
+// Homepage 3-World Stack: clickable/swipeable spring card deck + scroll reveal + live Dhaka time + email copy.
 (() => {
   const homeView = find('#view-home');
+  const stackSection = find('.home-stack');
   const deck = find('#home-deck');
   if (!homeView || !deck) return;
 
@@ -138,6 +139,35 @@ const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + 
   const motionOk = matchMedia('(prefers-reduced-motion: no-preference)');
   let topIdx = 0;
   let inView = false;
+  let revealed = false;
+  let revealObs = null;
+
+  function revealStack() {
+    if (revealed || !stackSection) return;
+    revealed = true;
+    if (revealObs) { revealObs.disconnect(); revealObs = null; }
+    if (!stackSection.classList.contains('is-waiting')) return;
+    stackSection.classList.add('is-revealing');
+    // Force a single layout read so the transition always starts from the waiting state cleanly.
+    void stackSection.offsetHeight;
+    stackSection.classList.remove('is-waiting');
+    setTimeout(() => stackSection.classList.remove('is-revealing'), 960);
+  }
+
+  if (stackSection && motionOk.matches && 'IntersectionObserver' in window) {
+    const startHidden = homeView.hidden || stackSection.getBoundingClientRect().top > window.innerHeight * 0.88;
+    if (startHidden) {
+      stackSection.classList.add('is-waiting');
+      revealObs = new IntersectionObserver(([entry]) => {
+        if (!homeView.hidden && entry.isIntersecting) revealStack();
+      }, { threshold: 0.12, rootMargin: '0px 0px -32px 0px' });
+      revealObs.observe(stackSection);
+    } else {
+      revealed = true;
+    }
+  } else {
+    revealed = true;
+  }
 
   const clockFmt = new Intl.DateTimeFormat('en-US', {
     timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit', hour12: true
@@ -215,7 +245,13 @@ const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + 
   window.addEventListener('portfolio:navigate', () => {
     paintHomeClock(true);
     syncDeckVideo();
+    if (!revealed && !homeView.hidden && stackSection) {
+      requestAnimationFrame(() => {
+        if (stackSection.getBoundingClientRect().top < window.innerHeight * 0.92) revealStack();
+      });
+    }
   });
+  stackSection?.addEventListener('focusin', revealStack, { once: true });
 
   if (copyBtn) {
     let copyTimer = 0;
