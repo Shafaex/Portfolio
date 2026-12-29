@@ -139,9 +139,7 @@ const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + 
   const pips = [...stackSection.querySelectorAll('.deck-pip')];
   const controlsEl = stackSection.querySelector('.deck-controls');
   const mask1 = stackSection.querySelector('[data-mask="1"]');
-  const metaEl = stackSection.querySelector('.stack-meta');
   const leadEl = stackSection.querySelector('.stack-lead');
-  const clockEl = find('#home-clock');
   const videoCard = cards[0];
   const video = videoCard?.querySelector('.deck-video');
   const motionOk = matchMedia('(prefers-reduced-motion: no-preference)');
@@ -168,18 +166,8 @@ const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + 
     cachedMaxScroll = Math.max(0, document.documentElement.scrollHeight - cachedVh);
   }
 
-  const clockFmt = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit', hour12: true
-  });
-  function paintHomeClock(force = false) {
-    if (!clockEl) return;
-    if (!force && (document.hidden || homeView.hidden)) return;
-    try { clockEl.textContent = clockFmt.format(new Date()); } catch {}
-  }
-  paintHomeClock(true);
-  setInterval(() => paintHomeClock(false), 15000);
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) { paintHomeClock(true); syncDeckVideo(); }
+    if (!document.hidden) { syncDeckVideo(); }
     else {
       if (video) video.pause();
       if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
@@ -214,7 +202,6 @@ const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + 
   function clearInlineReveals() {
     stackSection.classList.remove('is-scrubbing');
     if (ruleEl) { ruleEl.style.transform = ''; ruleEl.style.opacity = ''; }
-    if (metaEl) { metaEl.style.opacity = ''; metaEl.style.transform = ''; }
     if (mask1) { mask1.style.opacity = ''; mask1.style.transform = ''; }
     if (leadEl) { leadEl.style.opacity = ''; leadEl.style.transform = ''; }
     if (controlsEl) { controlsEl.style.opacity = ''; controlsEl.style.transform = ''; }
@@ -235,15 +222,10 @@ const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + 
       ruleEl.style.opacity = (0.15 + 0.85 * ruleP).toFixed(3);
     }
 
-    const metaIn = easeOutCubic(clamp01((p - 0.08) / 0.44));
-    const l1 = easeOutQuint(clamp01((p - 0.14) / 0.48));
-    const leadIn = easeOutCubic(clamp01((p - 0.22) / 0.46));
+    const l1 = easeOutQuint(clamp01((p - 0.10) / 0.48));
+    const leadIn = easeOutCubic(clamp01((p - 0.20) / 0.46));
     const ctrlIn = easeOutCubic(clamp01((p - 0.28) / 0.46));
 
-    if (metaEl) {
-      metaEl.style.opacity = (0.14 + 0.86 * metaIn).toFixed(3);
-      metaEl.style.transform = `translate3d(0, ${((1 - metaIn) * 10).toFixed(1)}px, 0)`;
-    }
     if (mask1) {
       mask1.style.transform = `translate3d(0, ${((1 - l1) * 104).toFixed(1)}%, 0)`;
       mask1.style.opacity = (0.12 + 0.88 * l1).toFixed(3);
@@ -407,7 +389,6 @@ const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + 
     wakeScroll(true);
   });
   window.addEventListener('portfolio:navigate', () => {
-    paintHomeClock(true);
     syncDeckVideo();
     if (homeView.hidden) {
       bindScroll(false);

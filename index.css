@@ -218,15 +218,7 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
   align-items: flex-start;
   min-width: 0;
 }
-.stack-meta {
-  font-size: 13px;
-  font-weight: 520;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -.01em;
-}
 .stack-copy h2 {
-  margin-top: 12px;
   font-size: clamp(26px, 3vw, 34px);
   font-weight: 620;
   line-height: 1.14;
@@ -242,11 +234,12 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
 .stack-mask-line { display: block; }
 .stack-lead {
   margin-top: 14px;
-  max-width: 390px;
+  max-width: 440px;
   font-size: 15px;
   line-height: 1.6;
   color: var(--muted);
 }
+.stack-lead-line { display: block; }
 .deck-controls {
   margin-top: 24px;
   display: inline-flex;
