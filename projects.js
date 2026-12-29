@@ -704,16 +704,17 @@ function initTour({project, device, picker, track, companion = null, screens, up
   const chatters = [
     {badge: 'vip', user: 'Tasnim', color: '#f472b6'},
     {badge: 'vip', user: 'Cristiano Ronaldo', color: '#ffd166'},
+    {badge: 'apple', user: 'Apple', color: '#f5f5f7'},
     {badge: 'mod', user: 'Anonto', color: '#00d26a'},
-    {badge: 'sub', user: 'Kishor', color: '#56ccf2'},
+    {badge: 'mod', user: 'Kishor', color: '#56ccf2'},
     {badge: 'sub', user: 'Zarif', color: '#bf94ff'},
-    {badge: 'mod', user: 'Rohan', color: '#ff7b89'},
+    {badge: 'sub', user: 'Rohan', color: '#ff7b89'},
     {badge: 'sub', user: 'Rabby', color: '#7dd3fc'},
     {badge: 'sub', user: 'Sadid', color: '#fda4af'},
     {badge: 'vip', user: 'Mahi', color: '#c4b5fd'},
     {badge: 'sub', user: 'Taseen', color: '#6ee7b7'},
     {badge: 'mod', user: 'Tahmid', color: '#fbbf24'},
-    {badge: 'vip', user: 'Azleen', color: '#f9a8d4'},
+    {badge: 'sub', user: 'Azleen', color: '#60a5fa'},
     {badge: 'vip', user: 'Murtaza Qizilbash', color: '#93c5fd'},
     {badge: 'sub', user: 'Kaavish', color: '#a78bfa'},
     {badge: 'vip', user: 'Mbappe', color: '#38bdf8'},
@@ -727,7 +728,8 @@ function initTour({project, device, picker, track, companion = null, screens, up
     broad: '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 4.5A1.5 1.5 0 0 1 3.5 3h6A1.5 1.5 0 0 1 11 4.5v1.6l2.4-1.5a.6.6 0 0 1 .9.5v5.8a.6.6 0 0 1-.9.5L11 9.9v1.6A1.5 1.5 0 0 1 9.5 13h-6A1.5 1.5 0 0 1 2 11.5v-7Z"/></svg>',
     mod: '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M12.8 2.2 13.8 3.2 7.4 9.6 9 11.2 7.8 12.4 6.2 10.8 4.4 12.6 3.4 11.6 5.2 9.8 3.6 8.2 4.8 7 6.4 8.6 12.8 2.2Z"/></svg>',
     vip: '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 2 13.5 7.5 8 14 2.5 7.5 8 2Z"/></svg>',
-    sub: '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="m8 1.8 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.5 4.2 13.6l.7-4.3-3.1-3 4.3-.6L8 1.8Z"/></svg>'
+    sub: '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="m8 1.8 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.5 4.2 13.6l.7-4.3-3.1-3 4.3-.6L8 1.8Z"/></svg>',
+    apple: '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.4 11.8 3.1 8.5l1.2-1.2 2.1 2.1 5.3-5.3 1.2 1.2-6.5 6.5Z"/></svg>'
   };
 
   let lastEmote = byKey['3-4'];
@@ -851,8 +853,22 @@ function initTour({project, device, picker, track, companion = null, screens, up
     return pool[Math.floor(Math.random() * pool.length)] || catalog[0];
   }
 
-  // Curated vibe-matched signature lines so iconic chatters and Tasnim always use matching emotes.
+  // Personalized, vibe-matched lines for every single person in chat (strict gender & relationship matching).
   const signatureLines = {
+    'Tasnim': [
+      {key: '2-1', text: 'Love how this turned out!'},
+      {key: '1-5', text: 'Boba break soon?'},
+      {key: '3-3', text: 'Always cheering for you'},
+      {key: '1-2', text: 'Cozy vibes in here'},
+      {key: '2-3', text: 'Tea time!'},
+      {key: '2-7', text: 'So clean!'}
+    ],
+    'Apple': [
+      {key: '4-6', text: 'Where is your CV? We need you in Cupertino'},
+      {key: '4-5', text: 'Drop your CV link, hiring team is watching'},
+      {key: '4-4', text: 'How do we hire you? Asking for Tim'},
+      {key: '4-1', text: 'Check your email, want to talk about a role'}
+    ],
     'Cristiano Ronaldo': [
       {key: '4-2', text: 'Siuuuu!!'},
       {key: '4-5', text: 'Hala Madrid!'},
@@ -874,14 +890,68 @@ function initTour({project, device, picker, track, companion = null, screens, up
       {key: '4-5', text: 'Allez! Job done'},
       {key: '4-1', text: 'Let’s go!'}
     ],
-    'Tasnim': [
-      {key: '2-1', text: 'Love how this turned out!'},
-      {key: '1-5', text: 'Boba break?'},
-      {key: '3-3', text: 'Always cheering for you'},
-      {key: '1-2', text: 'Cozy stream vibes'},
-      {key: '2-3', text: 'Tea time!'},
-      {key: '2-7', text: 'So clean!'},
-      {key: '1-4', text: 'Nice one!'}
+    'Murtaza Qizilbash': [
+      {key: '4-4', text: 'Just wrapped a studio vocal take'},
+      {key: '4-1', text: 'Acoustic session tonight?'},
+      {key: '4-3', text: 'Tea before soundcheck'},
+      {key: '4-6', text: 'Writing a new melody right now'}
+    ],
+    'Kaavish': [
+      {key: '1-2', text: 'Late night acoustic mood'},
+      {key: '2-3', text: 'Chai and Nindiya Re vibes'},
+      {key: '3-3', text: 'Always love the energy here'}
+    ],
+    'Anonto': [
+      {key: '4-2', text: 'Bro actually cooked with this site'},
+      {key: '4-5', text: 'Day one bestie checking in'},
+      {key: '3-4', text: 'GG bro, clean work'},
+      {key: '1-3a', text: 'Watching the whole stream live'}
+    ],
+    'Kishor': [
+      {key: '4-1', text: 'Bro when are we hanging out?'},
+      {key: '4-5', text: 'Knew you’d pull this off'},
+      {key: '3-2', text: 'Let’s gooo bestie!'},
+      {key: '4-3', text: 'Save me a seat for tea'}
+    ],
+    'Zarif': [
+      {key: '4-1', text: 'Bro Saint Martin trip part 2 when?'},
+      {key: '4-3', text: 'Still miss those Saint Martin sunsets'},
+      {key: '1-2', text: 'Good old days with the squad'}
+    ],
+    'Rohan': [
+      {key: '4-5', text: 'Saint Martin boat ride was elite'},
+      {key: '1-3a', text: 'Wait until you watch the Saint Martin vlog'},
+      {key: '4-1', text: 'Long time no see bro!'}
+    ],
+    'Rabby': [
+      {key: '4-2', text: 'We need another Saint Martin trip ASAP'},
+      {key: '3-5', text: 'Best trip we ever took'},
+      {key: '4-4', text: 'Old squad back in chat'}
+    ],
+    'Tahmid': [
+      {key: '4-1', text: 'Cousin really built a whole portfolio'},
+      {key: '4-5', text: 'Proud cousin moment right here'},
+      {key: '4-2', text: 'Next family meetup is on you'}
+    ],
+    'Azleen': [
+      {key: '4-5', text: 'Cousin flexing on all of us'},
+      {key: '4-1', text: 'Yo bhai looking super clean'},
+      {key: '4-3', text: 'Treat pending next time we meet'}
+    ],
+    'Taseen': [
+      {key: '4-1', text: 'Big W bro, looks sick'},
+      {key: '4-5', text: 'Cleanest portfolio in the group'},
+      {key: '4-4', text: 'Locked in as always'}
+    ],
+    'Sadid': [
+      {key: '3-4', text: 'GG, this looks super smooth'},
+      {key: '4-1', text: 'Hey everyone!'},
+      {key: '1-4', text: 'Nice one bro!'}
+    ],
+    'Mahi': [
+      {key: '2-7', text: 'Cleanest site I’ve seen today'},
+      {key: '3-2', text: 'Hyping this up in chat!'},
+      {key: '1-5', text: 'Boba break?'}
     ]
   };
   const sigCursor = {};
@@ -898,13 +968,14 @@ function initTour({project, device, picker, track, companion = null, screens, up
   const initialFeed = [
     {chatter: chatters[0], entry: byKey['2-1'], text: 'Love how this turned out!'},
     {chatter: chatters[1], entry: byKey['4-2'], text: 'Siuuuu!!'},
-    {chatter: chatters[2], entry: byKey['1-3a'], text: 'Popcorn ready'},
-    {chatter: chatters[14], entry: byKey['4-4'], text: 'Too fast for them'},
-    {chatter: chatters[15], entry: byKey['4-5'], text: 'Hala Madrid!'}
+    {chatter: chatters[2], entry: byKey['4-6'], text: 'Where is your CV? We need you in Cupertino'},
+    {chatter: chatters[5], entry: byKey['4-1'], text: 'Bro Saint Martin trip part 2 when?'},
+    {chatter: chatters[16], entry: byKey['4-5'], text: 'Hala Madrid!'}
   ];
   sigCursor['Tasnim'] = 1;
   sigCursor['Cristiano Ronaldo'] = 1;
-  sigCursor['Mbappe'] = 1;
+  sigCursor['Apple'] = 1;
+  sigCursor['Zarif'] = 1;
   sigCursor['Bellingham'] = 1;
   const seedCount = maxRows();
   initialFeed.slice(-seedCount).forEach(s => {
@@ -932,6 +1003,8 @@ function initTour({project, device, picker, track, companion = null, screens, up
     return chatters[idx];
   }
 
+  let ambientStep = 0;
+
   // Gentle live randomization while visible on /projects (respects reduced motion and pauses when user interacts).
   function syncAmbient() {
     clearInterval(ambientTimer);
@@ -940,12 +1013,20 @@ function initTour({project, device, picker, track, companion = null, screens, up
     if (!active) return;
     ambientTimer = setInterval(() => {
       if (document.hidden || card.closest('[hidden]') || !inView || Date.now() < userPauseUntil) return;
+      ambientStep++;
       const chatter = pickRandomChatter();
       const sig = nextSignature(chatter.user);
       if (sig && byKey[sig.key]) {
         triggerEmote(byKey[sig.key], {isUser: false, chatter, customText: sig.text});
       } else {
         triggerEmote(pickRandomAny(), {isUser: false, chatter});
+      }
+      // Quietly refresh one idle character on the stage so all 4 packs stay lively.
+      if (ambientStep % 2 === 0) {
+        const idleIdx = 1 + (ambientStep / 2) % 3;
+        if (idleIdx !== (byKey[sig?.key]?.charIdx ?? -1)) {
+          swapCharImage(idleIdx, pickRandomForChar(idleIdx).key);
+        }
       }
     }, 3100);
   }
