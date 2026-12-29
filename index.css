@@ -1007,10 +1007,9 @@ footer { margin-top: clamp(128px, 15vw, 208px); }
   color: var(--muted);
 }
 .project-heading > a { font-size: 14px; font-weight: 520; min-height: 44px; }
-.project-heading a:hover, .project-heading a:hover svg, .emote-feature:hover .project-heading,
-.emote-feature:hover svg { color: var(--accent); }
+.project-heading a:hover, .project-heading a:hover svg { color: var(--accent); }
 .project-grid > * > p { font-size: clamp(14px,3.6cqi,15px); line-height: 1.56; }
-.project-grid :is(.ryde-stage,.veggie-card,.cast,.print-card-shell) { border-radius: 20px; }
+.project-grid :is(.ryde-stage,.veggie-card,.print-card-shell,.em-card) { border-radius: 20px; }
 .project-grid .ryde-stage { min-height: var(--demo-height); }
 @media (min-width: 590px) and (max-width: 725px) {
   #view-projects { max-width: 540px; }

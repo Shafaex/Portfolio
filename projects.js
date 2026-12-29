@@ -642,3 +642,126 @@ function initTour({project, device, picker, track, companion = null, screens, up
 
   select(0, false);
 })();
+
+// Emotes for Twitch: Option A Live Chat + Interactive Character Stage on /projects
+(() => {
+  const card = find('#twitch-emotes');
+  if (!card) return;
+  const castEl = find('#em-cast');
+  const feedEl = find('#em-feed');
+  const trayEl = find('#em-tray');
+  const floatsEl = find('#em-floats');
+  if (!castEl || !feedEl || !trayEl || !floatsEl) return;
+
+  const motionOk = matchMedia('(prefers-reduced-motion: no-preference)');
+  const charBtns = [...castEl.querySelectorAll('.em-char')];
+  const baseKeys = ['4-1', '1-4', '3-4', '2-1'];
+  const emoteSrc = key => 'IMG/web/emotes/' + key + '.webp';
+
+  const seedMessages = [
+    {user: 'shafaex', color: '#c8a2ff', text: 'Welcome in everyone!', key: '4-1'},
+    {user: 'riya_gg', color: '#7dd3fc', text: 'That clutch was unreal', key: '3-2'},
+    {user: 'nadim', color: '#fca5a5', text: 'Tea break?', key: '1-5'}
+  ];
+
+  const trayItems = [
+    {key: '3-4', label: 'GG', charIdx: 2, text: 'GG well played!'},
+    {key: '1-4', label: 'Nice', charIdx: 1, text: 'Nice one!'},
+    {key: '4-2', label: 'Fired up', charIdx: 0, text: 'Fired up for round 2'},
+    {key: '2-1', label: 'Love', charIdx: 3, text: 'Much love chat'},
+    {key: '1-5', label: 'Boba', charIdx: 1, text: 'Boba time'},
+    {key: '2-7', label: 'Crown', charIdx: 3, text: 'Crown earned'}
+  ];
+
+  const charReactions = [
+    {key: '4-2', text: 'Fired up for round 2'},
+    {key: '1-5', text: 'Boba time'},
+    {key: '3-2', text: 'Let’s go!'},
+    {key: '2-7', text: 'Crown earned'}
+  ];
+
+  function pushChat(msg) {
+    const row = document.createElement('div');
+    row.className = 'em-msg';
+    const user = document.createElement('b');
+    user.style.color = msg.color;
+    user.textContent = msg.user;
+    const text = document.createElement('span');
+    text.textContent = msg.text;
+    const img = new Image(22, 22);
+    img.src = emoteSrc(msg.key);
+    img.alt = '';
+    img.draggable = false;
+    row.append(user, text, img);
+    feedEl.append(row);
+    while (feedEl.children.length > 3) feedEl.firstElementChild.remove();
+  }
+
+  function spawnFloaters(key) {
+    if (!motionOk.matches) return;
+    for (let i = 0; i < 3; i++) {
+      const img = new Image(32, 32);
+      img.src = emoteSrc(key);
+      img.alt = '';
+      img.className = 'em-floater';
+      img.style.left = (48 + (Math.random() - 0.5) * 44).toFixed(1) + '%';
+      img.style.setProperty('--dx', ((Math.random() - 0.5) * 32).toFixed(0) + 'px');
+      img.style.animationDelay = (i * 80) + 'ms';
+      floatsEl.append(img);
+      setTimeout(() => img.remove(), 1250 + i * 80);
+    }
+  }
+
+  let resetTimer = 0;
+  function triggerReaction(key, charIdx, text) {
+    pushChat({user: 'you', color: '#86efac', text, key});
+    spawnFloaters(key);
+    clearTimeout(resetTimer);
+    charBtns.forEach((btn, i) => {
+      const hit = i === charIdx;
+      btn.classList.toggle('is-react', hit);
+      const im = btn.querySelector('img');
+      if (im) im.src = emoteSrc(hit ? key : baseKeys[i]);
+    });
+    resetTimer = setTimeout(() => {
+      charBtns.forEach((btn, i) => {
+        btn.classList.remove('is-react');
+        const im = btn.querySelector('img');
+        if (im) im.src = emoteSrc(baseKeys[i]);
+      });
+    }, 1500);
+  }
+
+  seedMessages.forEach(pushChat);
+
+  trayItems.forEach(item => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'em-tray-btn';
+    btn.setAttribute('aria-label', 'Send ' + item.label + ' emote');
+    const img = new Image(24, 24);
+    img.src = emoteSrc(item.key);
+    img.alt = '';
+    img.loading = 'lazy';
+    img.draggable = false;
+    btn.append(img);
+    btn.addEventListener('click', () => triggerReaction(item.key, item.charIdx, item.text));
+    trayEl.append(btn);
+  });
+
+  charBtns.forEach((btn, idx) => {
+    const r = charReactions[idx];
+    if (!r) return;
+    btn.addEventListener('click', () => triggerReaction(r.key, idx, r.text));
+  });
+
+  // Preload alternate reaction emotes when entering Projects so taps feel instant.
+  let preloaded = false;
+  function preloadExtras() {
+    if (preloaded || card.closest('[hidden]')) return;
+    preloaded = true;
+    ['3-2', '1-5', '4-2', '2-7'].forEach(k => { const im = new Image(); im.src = emoteSrc(k); });
+  }
+  window.addEventListener('portfolio:navigate', preloadExtras);
+  preloadExtras();
+})();
