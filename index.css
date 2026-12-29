@@ -787,7 +787,7 @@ footer { margin-top: clamp(128px, 15vw, 208px); }
 .project-grid {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
-  align-items: start;
+  align-items: stretch;
   gap: clamp(30px,4cqi,44px) var(--gutter);
   margin-top: 52px;
 }
@@ -830,7 +830,7 @@ footer { margin-top: clamp(128px, 15vw, 208px); }
 .project-heading a:hover, .project-heading a:hover svg, .emote-feature:hover .project-heading,
 .emote-feature:hover svg { color: var(--accent); }
 .project-grid > * > p { font-size: clamp(14px,3.6cqi,15px); line-height: 1.56; }
-.project-grid :is(.ryde-stage,.veggie-card,.cast,.print-stage) { border-radius: 17px; }
+.project-grid :is(.ryde-stage,.veggie-card,.cast,.print-card-shell) { border-radius: 20px; }
 .project-grid .ryde-stage { min-height: var(--demo-height); }
 @media (min-width: 590px) and (max-width: 725px) {
   #view-projects { max-width: 540px; }
@@ -1701,155 +1701,435 @@ footer { margin-top: clamp(128px, 15vw, 208px); }
   .yt-next-pill svg { width: 13px; height: 13px; }
   .yt-dot-pop { display: none; }
 }
-.print-card { position: relative; }
-.print-card h2 { width: 100%; }
-.print-card h2 a { justify-content: space-between; }
-.print-card h2 a::after { content: ""; position: absolute; inset: 0; }
-.print-stage {
-  --fold: -40deg;
-  --offset: -4%;
-  --shade: .23;
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
+/* Corporate bi-fold: unified self-contained showcase card matching VeggieVan */
+.print-card {
+  display: flex;
+  flex-direction: column;
+}
+.print-card-shell {
+  --pc-pad: clamp(14px, 3.6cqi, 18px);
+  --stock-a: #7dc93d;
+  --stock-b: #4f9a20;
+  --foot-bg: #12210b;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
   overflow: hidden;
-  border-radius: 18px;
-  background-color: var(--stock);
+  border-radius: 20px;
+  background: var(--foot-bg);
+  border: 1px solid rgb(255 255 255 / 10%);
+  box-shadow: 0 20px 44px -22px rgb(0 0 0 / 50%);
+  color: #f5f7f5;
+  isolation: isolate;
+  transition: background-color .42s ease;
+}
+:root[data-theme="light"] .print-card-shell {
+  border-color: rgb(17 24 18 / 10%);
+  box-shadow: 0 18px 38px -22px rgb(17 24 18 / 22%);
+}
+.print-stage {
+  --stock-a: #7dc93d;
+  --stock-b: #4f9a20;
+  --fold: -34deg;
+  --tx: -4.2%;
+  --rx: 7.5deg;
+  --ry: 0deg;
+  --rz: -2deg;
+  --shade: .34;
+  --crease-op: .72;
+  --spine-op: 0;
+  --edge-op: 0;
+  --sh-scale: .94;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(10px, 2.8cqi, 14px);
+  overflow: hidden;
+  background-color: var(--stock-b);
   background-image:
-    radial-gradient(ellipse at 33% 20%, #ffffff45, transparent 58%),
-    linear-gradient(144deg, #fff1 19%, #fff3 19.15%, transparent 38%),
-    linear-gradient(144deg, transparent 65%, #180e2929 77%, #fff1 77.15%, transparent 95%),
-    linear-gradient(125deg, transparent 40%, #23062255);
-  box-shadow: inset 0 1px 0 #ffffff38;
-  transition: background-color .4s;
+    radial-gradient(ellipse 74% 62% at 32% 16%, rgb(255 255 255 / 30%), transparent 60%),
+    linear-gradient(142deg, rgb(255 255 255 / 8%) 18%, rgb(255 255 255 / 18%) 18.2%, transparent 38%),
+    linear-gradient(142deg, transparent 64%, rgb(0 0 0 / 15%) 77%, rgb(255 255 255 / 8%) 77.2%, transparent 94%),
+    linear-gradient(155deg, var(--stock-a) 0%, var(--stock-b) 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 24%);
+  transition: background-color .42s ease;
 }
 .print-card .print-stage {
-  isolation: auto;
-  --fold: -34deg;
-  --offset: -6.5%;
-  --control-bottom: 4%;
-  height: var(--art-height);
-  padding-bottom: 50px;
+  flex: 1;
+  min-height: clamp(238px, 60cqi, 296px);
+  padding: var(--pc-pad);
 }
-.print-card .print-paper {
-  width: min(68%, (var(--art-height) - 72px) * 1.16);
-  transform: perspective(1250px) translateX(var(--offset)) rotateZ(-3deg) rotateX(8deg);
+#view-brochure .print-stage {
+  aspect-ratio: 1.48;
+  margin-top: 38px;
+  padding: clamp(14px, 2.4vw, 22px);
+  border-radius: 20px;
+}
+
+.print-scene {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1350px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.print-stage.dragging .print-scene { cursor: grabbing; }
+.print-stage.dragging *, .print-stage.dragging *::before {
+  transition-duration: 0s !important;
+}
+
+.print-angle-pill {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 6;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .01em;
+  color: #ffffff;
+  background: rgb(14 18 22 / 68%);
+  border: 1px solid rgb(255 255 255 / 16%);
+  opacity: 0;
+  transform: translate3d(0, -4px, 0);
+  transition: opacity .2s ease, transform .2s ease;
+  pointer-events: none;
+}
+.print-stage.dragging .print-angle-pill {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.print-floor-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  width: 72%;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgb(10 12 16 / 38%) 0%, rgb(10 12 16 / 14%) 52%, transparent 76%);
+  transform: translate3d(-50%, 0, 0) scaleX(var(--sh-scale));
+  pointer-events: none;
+  transition: transform .52s cubic-bezier(.22, 1, .36, 1);
 }
 
 .print-paper {
   position: relative;
+  width: min(76%, 340px);
   aspect-ratio: 9 / 7;
   transform-style: preserve-3d;
+  transform:
+    translate3d(var(--tx), 0, 0)
+    rotateX(var(--rx))
+    rotateY(var(--ry))
+    rotateZ(var(--rz));
+  transition: transform .54s cubic-bezier(.22, 1, .36, 1);
+  will-change: transform;
 }
-.print-paper, .print-back, .print-front, .print-back::before {
-  transition: transform .7s cubic-bezier(.2,.76,.22,1), opacity .4s;
+.print-stage.is-hover .print-paper {
+  transition: transform .16s ease-out;
 }
-.print-front,.print-back {
+#view-brochure .print-paper {
+  width: min(68%, 540px);
+}
+.print-paper.is-swapping {
+  animation: printSwap .32s cubic-bezier(.22, 1, .36, 1);
+}
+@keyframes printSwap {
+  0% {
+    opacity: .72;
+    transform: translate3d(var(--tx), 7px, 0) scale(.975) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz));
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(var(--tx), 0, 0) scale(1) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz));
+  }
+}
+
+/* Front Cover (right panel, elevated +0.6px to prevent Z-fighting when folded shut) */
+.print-front {
   position: absolute;
-  inset: 0 0 0 50%;
-  background: white var(--art) right center / 200% 100% no-repeat;
-  box-shadow: 0 1px #eee, 0 2px #0003, 3px 9px 9px -5px #19051659, 9px 22px 23px -10px #19051666, 14px 36px 42px -19px #19051652;
+  top: 0;
+  bottom: 0;
+  left: 49.85%;
+  width: 50.15%;
+  transform-style: preserve-3d;
+  transform: translateZ(0.6px);
+  background: #ffffff;
+  border-radius: 0 2px 2px 0;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 80%),
+    8px 20px 30px -12px rgb(8 12 18 / 42%),
+    2px 8px 14px -6px rgb(8 12 18 / 30%);
 }
-.print-back {
-  inset: 0 50% 0 0;
-  background-position: left center;
-  transform-origin: right;
-  transform: rotateY(var(--fold));
-  backface-visibility: hidden;
+.print-front-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0 2px 2px 0;
+  background: #ffffff;
 }
-.print-back::before,.print-front::before {
-  content: "";
+.print-art-front {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  max-width: none;
+  object-fit: fill;
+  transform: translateX(-50%);
+  display: block;
+  pointer-events: none;
+}
+/* Subtle inner crease hint (only when open/standing; fades completely to 0 when folded shut) */
+.print-front-crease {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  background: linear-gradient(90deg,
+    rgb(0 0 0 / 6%) 0%,
+    rgb(255 255 255 / 13%) 1.6%,
+    transparent 7.5%);
+  opacity: var(--crease-op);
+  transition: opacity .4s ease;
 }
-.print-back::before { background: linear-gradient(90deg,transparent,#10061a80 85%,#10061a 100%); opacity: var(--shade); }
-.print-front::before { background: linear-gradient(90deg,#0003, #fff3 2%, transparent 9%, #fff1 90%, transparent); }
-/* Green is a photo of an open brochure. Map each photographed cover
-   to one panel, with perspective relative to that panel's width. */
-[data-design="Green"] :is(.print-front,.print-back) {
-  container-type: inline-size;
+/* Subtle natural outer spine highlight (appears cleanly only when folded shut) */
+.print-front-spine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+    rgb(255 255 255 / 26%) 0%,
+    rgb(255 255 255 / 6%) 1.4%,
+    rgb(0 0 0 / 3%) 2.6%,
+    transparent 5.5%);
+  opacity: var(--spine-op);
+  transition: opacity .4s ease;
+}
+/* Realistic stacked paper right edge visible when closed */
+.print-paper-edge {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  right: -3.5px;
+  width: 3.5px;
+  border-radius: 0 1.5px 1.5px 0;
+  background: linear-gradient(90deg, #dcdde0 0%, #f5f6f8 50%, #c6c8ce 100%);
+  box-shadow: 1px 0 3px rgb(0 0 0 / 22%);
+  opacity: var(--edge-op);
+  transform: translateZ(-0.4px);
+  transition: opacity .38s ease;
+  pointer-events: none;
+}
+
+/* Back Cover (left panel hinge, true two-sided paper with clean interior backing) */
+.print-back {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 50%;
+  transform-origin: right center;
+  transform-style: preserve-3d;
+  transform: rotateY(var(--fold));
+  transition: transform .54s cubic-bezier(.22, 1, .36, 1);
+  will-change: transform;
+}
+.print-back-outer, .print-back-inner {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 2px 0 0 2px;
   overflow: hidden;
-  background-image: none;
 }
-[data-design="Green"] :is(.print-front,.print-back)::before { z-index: 1; }
-[data-design="Green"] :is(.print-front,.print-back)::after {
-  content: "";
+.print-back-outer {
+  background: #ffffff;
+  box-shadow:
+    -6px 18px 28px -12px rgb(8 12 18 / 36%),
+    -1px 6px 12px -6px rgb(8 12 18 / 24%);
+}
+.print-art-back {
   position: absolute;
-  inset: 0 auto 0 0;
+  top: 0;
+  left: 0;
   width: 200%;
-  background: var(--art) center / 100% 100%;
-  transform-origin: top left;
+  height: 100%;
+  max-width: none;
+  object-fit: fill;
+  display: block;
+  pointer-events: none;
 }
-/* Back corners in the 810 × 630 photo (clockwise from top left)
-   (11,201) (292,103) (496,451) (163,593) */
-[data-design="Green"] .print-back::after {
-  transform: perspective(100cqw) matrix3d(1.208934, 0.607215, -0.012296, 0, -0.46877, 1.741097, -0.232707, 0, 0, 0, 1, 0, 0, 0, 0, 1) translate(-1.3580%, -31.9048%);
-}
-/* Front corners (309,94) (566,23) (797,353) (502,449) */
-[data-design="Green"] .print-front::after {
-  transform: perspective(100cqw) matrix3d(1.328665, 0.503386, -0.008156, 0, -0.722345, 1.822114, -0.202011, 0, 0, 0, 1, 0, 0, 0, 0, 1) translate(-38.1481%, -14.9206%);
-}
-.print-options, .print-zoom, .unfold {
+.print-crease-shade {
   position: absolute;
-  bottom: var(--control-bottom, clamp(10px, 1.3vw, 18px));
-  border-radius: 30px;
-  box-shadow: 0 3px 14px #0002;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgb(12 16 24 / 5%) 56%,
+    rgb(10 14 22 / 24%) 90%,
+    rgb(8 12 20 / 38%) 100%);
+  opacity: var(--shade);
+  transition: opacity .42s ease;
+}
+.print-back-inner {
+  transform: rotateY(180deg);
+  background: linear-gradient(90deg, #e7e9ee 0%, #f7f8fa 14%, #ffffff 78%, #eef0f4 100%);
+  border-radius: 0 2px 2px 0;
+}
+
+/* Bottom control bar inside the stage (swatches + Fold/Stand/Open pill or zoom) */
+.print-bar {
+  position: relative;
+  z-index: 4;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 .print-options {
-  left: 4%;
-  z-index: 1;
-  padding: 0 4px;
-  background: #fffffff2;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 3px 4px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 8px 20px -8px rgb(0 0 0 / 34%);
 }
-.print-options button { width: 34px; height: var(--control-size, 40px); display: grid; place-items: center; border-radius: 50%; }
+.print-options button {
+  width: clamp(27px, 6.8cqi, 31px);
+  height: clamp(27px, 6.8cqi, 31px);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
 .print-options button::after {
   content: "";
-  width: 18px;
-  height: 18px;
+  width: clamp(14px, 3.6cqi, 16px);
+  height: clamp(14px, 3.6cqi, 16px);
   background: var(--ink-color);
   border-radius: 50%;
-  transition: transform .2s;
+  transition: transform .2s ease, box-shadow .2s ease;
 }
-.print-options button:is(:hover,:focus-visible)::after { transform: scale(1.12); }
-.print-options button[aria-pressed=true]::after { outline: 1.5px solid #242527; outline-offset: 3px; }
-.unfold,.print-zoom {
-  background: #121920e6;
-  color: white;
-  right: 4%;
-  justify-content: center;
-  height: var(--control-size, 40px);
+.print-options button:is(:hover, :focus-visible)::after { transform: scale(1.13); }
+.print-options button[aria-pressed=true]::after {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px #181a1e;
+  transform: scale(1.02);
 }
-.unfold { z-index: 1; gap: var(--icon-gap); padding-inline: 14px; font-size: 13px; font-weight: 550; }
-.print-zoom { width: var(--control-size, 40px); cursor: zoom-in; }
-@media (hover:hover) {
-  .print-card:hover .print-stage { --fold: -12deg; --offset: 0%; --shade: .08; }
+
+.print-fold-seg {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 3px;
+  border-radius: 999px;
+  background: rgb(14 18 22 / 74%);
+  border: 1px solid rgb(255 255 255 / 16%);
+  box-shadow: 0 8px 20px -8px rgb(0 0 0 / 38%);
 }
-.print-card:focus-within .print-stage { --fold: -12deg; --offset: 0%; --shade: .08; }
-#view-brochure .print-stage { aspect-ratio: 1.45; margin-top: 38px; padding-bottom: 60px; }
-#view-brochure .print-paper {
-  width: 67%;
-  transform: perspective(1800px) translateX(var(--offset)) rotateX(8deg);
+.print-fold-thumb {
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: calc((100% - 6px) / 3);
+  border-radius: 999px;
+  background: #ffffff;
+  transform: translate3d(calc(var(--step, 1) * 100%), 0, 0);
+  transition: transform .34s cubic-bezier(.22, 1, .36, 1);
+  z-index: -1;
+  pointer-events: none;
 }
-.print-stage.dragging *, .print-stage.dragging *::before { transition-duration: 0s; }
+.print-fold-seg button {
+  min-height: clamp(27px, 6cqi, 31px);
+  padding: 0 clamp(9px, 2.4cqi, 13px);
+  border-radius: 999px;
+  font-size: clamp(11px, 2.5cqi, 12px);
+  font-weight: 580;
+  color: rgb(255 255 255 / 82%);
+  transition: color .2s ease;
+  white-space: nowrap;
+}
+.print-fold-seg button:hover { color: #ffffff; }
+.print-fold-seg button[aria-pressed=true] { color: #121518; }
+
+.print-zoom {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: rgb(18 25 32 / 86%);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: zoom-in;
+  box-shadow: 0 6px 18px -6px rgb(0 0 0 / 36%);
+  transition: transform .18s var(--ease-out);
+}
+.print-zoom:hover { transform: scale(1.06); }
+
+/* Integrated card footer matching VeggieVan pixel-for-pixel */
+.print-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: clamp(13px, 3.2cqi, 16px) var(--pc-pad);
+  border-top: 1px solid rgb(255 255 255 / 9%);
+  background: rgb(0 0 0 / 26%);
+}
+.print-meta { min-width: 0; }
+.print-meta h2 {
+  font-size: clamp(16px, 4.2cqi, 19px);
+  font-weight: 630;
+  letter-spacing: -.028em;
+  line-height: 1.2;
+  color: #ffffff;
+}
+.print-meta p {
+  margin-top: 3px;
+  font-size: clamp(12.5px, 3cqi, 13.5px);
+  line-height: 1.42;
+  color: rgb(242 246 243 / 74%);
+}
+.print-visit {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: clamp(30px, 7.2cqi, 34px);
+  padding: 0 clamp(11px, 3cqi, 14px);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 13%);
+  border: 1px solid rgb(255 255 255 / 18%);
+  color: #ffffff;
+  font-size: clamp(12px, 2.8cqi, 12.5px);
+  font-weight: 560;
+  white-space: nowrap;
+  transition: transform .18s var(--ease-out), opacity .18s ease;
+}
+.print-visit svg { width: 12px; height: 12px; }
+.print-visit:hover { transform: translateY(-1px); opacity: .94; }
+
 .fold-controls { display: flex; align-items: center; gap: 18px; max-width: 480px; margin: 20px auto 0; }
 .fold-controls button { font-size: 14px; font-weight: 530; min-height: 44px; }
 .fold-controls button:hover { color: var(--accent); }
 .fold-controls input { flex: 1; min-width: 0; height: 44px; cursor: ew-resize; accent-color: var(--accent); }
-@media(max-width:600px) {
-  /* Reserve a separate control row below the paper at every fold angle. */
+@media (max-width: 600px) {
   #view-brochure .print-stage {
-    --control-size: 38px;
-    --control-bottom: 4%;
     aspect-ratio: auto;
-    padding-block: 4% calc(var(--control-size) + 9%);
+    min-height: clamp(270px, 74vw, 340px);
+    padding: 16px 14px 14px;
   }
-  #view-brochure .print-paper { width: 86%; transform: perspective(1100px) translateX(var(--offset)) rotateX(6deg); }
-  .print-options button { width: clamp(31px, 8.5vw, 34px); }
-  .unfold { padding-inline: 12px; }
+  #view-brochure .print-paper { width: 82%; }
 }
 #view-timeline h1 { max-width: 26ch; }
 .br-wrap { margin-top: 36px; }

@@ -1509,44 +1509,118 @@ navigate();
 })();
 
 const prints = [
-  {name: 'Green', file: 1, ink: '#65b52e', paper: '#71c42d', note: 'Green · Original mockup'},
-  {name: 'Blue', file: 3, ink: '#008aff', paper: '#0977ff'},
-  {name: 'Orange', file: 4, ink: '#ff7514', paper: '#ff6908'},
-  {name: 'Red', file: 2, ink: '#ef3143', paper: '#ed2434'}
+  {name: 'Green', file: 1, ink: '#65b52e', stockA: '#7dc93d', stockB: '#4f9a20', foot: '#12210b'},
+  {name: 'Blue', file: 3, ink: '#0a84ff', stockA: '#2b95ff', stockB: '#0660d6', foot: '#09182e'},
+  {name: 'Orange', file: 4, ink: '#ff7514', stockA: '#ff8a2b', stockB: '#d95404', foot: '#281307'},
+  {name: 'Red', file: 2, ink: '#ef3143', stockA: '#f54957', stockB: '#c41628', foot: '#280b10'}
 ].map(print => ({
   ...print,
   title: 'Corporate bi-fold',
-  note: print.note || print.name + ' · Back and front covers',
-  src: 'IMG/Brochure/project-brochure-' + print.file + '.jpg'
+  note: print.name + ' · Back and front covers',
+  src: 'IMG/Brochure/project-brochure-' + print.file + '.jpg?v=2'
 }));
 
+const printCardShell = find('.print-card-shell');
 const printStages = all('.print-card .print-stage, #view-brochure .print-stage');
 const previewTemplate = find('#print-preview').content;
-
-function paintPrint(stage, print) {
-  stage.dataset.design = print.name;
-  stage.style.setProperty('--art', 'url("' + print.src + '")');
-  stage.style.setProperty('--stock', print.paper);
-}
+const printCardStage = find('.print-card .print-stage');
 const printDetail = find('#view-brochure .print-stage');
 const foldSlider = find('.fold-controls input');
-function selectPrint(print) {
+const printFoldSeg = find('.print-fold-seg');
+const printFoldBtns = printFoldSeg ? [...printFoldSeg.querySelectorAll('button')] : [];
+
+const printState = new WeakMap();
+const printFinePointer = matchMedia('(hover: hover) and (pointer: fine)');
+const printMotionOk = matchMedia('(prefers-reduced-motion: no-preference)');
+
+function applyPrintFold(stage, openVal) {
+  const clamped = Math.max(0, Math.min(1, openVal));
+  printState.set(stage, clamped);
+  const closed = 1 - clamped;
+  // Natural fold curve: 1 -> 0deg (flat), 0.72 -> -34deg (standing), 0 -> -170deg (closed cover)
+  const foldDeg = -(105 * closed * closed + 65 * closed);
+  const rad = Math.abs(foldDeg) * Math.PI / 180;
+  // Smooth C1 centering: 0% when flat open, -25% when folded past 92deg
+  const u = Math.min(1, rad / (Math.PI * 0.52));
+  const smoothU = u * u * (3 - 2 * u);
+  const tx = -25 * smoothU;
+  const rz = -2.2 * Math.sin(clamped * Math.PI * 0.78);
+  const rx = 5.5 + 2.8 * Math.sin(clamped * Math.PI);
+  // Subtle natural valley shading on back cover; front inner crease fades cleanly to 0 when closed
+  const shade = 0.08 + 0.64 * Math.sin(Math.min(Math.PI / 2, rad));
+  const creaseOp = Math.max(0, Math.min(1, (clamped - 0.34) / 0.42));
+  const spineOp = Math.max(0, Math.min(1, (0.38 - clamped) / 0.32));
+  const edgeOp = clamped < 0.24 ? (1 - clamped / 0.24) : 0;
+  const shScale = 0.52 + 0.48 * (1 - smoothU);
+
+  stage.style.setProperty('--fold', foldDeg.toFixed(2) + 'deg');
+  stage.style.setProperty('--tx', tx.toFixed(2) + '%');
+  stage.style.setProperty('--rz', rz.toFixed(2) + 'deg');
+  stage.style.setProperty('--rx', rx.toFixed(2) + 'deg');
+  stage.style.setProperty('--shade', shade.toFixed(3));
+  stage.style.setProperty('--crease-op', creaseOp.toFixed(3));
+  stage.style.setProperty('--spine-op', spineOp.toFixed(3));
+  stage.style.setProperty('--edge-op', edgeOp.toFixed(3));
+  stage.style.setProperty('--sh-scale', shScale.toFixed(3));
+
+  const pill = stage.querySelector('.print-angle-pill');
+  if (pill) {
+    if (clamped <= 0.08) pill.textContent = 'Folded';
+    else if (clamped >= 0.94) pill.textContent = 'Flat open';
+    else pill.textContent = Math.round(clamped * 100) + '% open';
+  }
+
+  if (stage === printCardStage && printFoldSeg) {
+    const step = clamped < 0.34 ? 0 : (clamped > 0.85 ? 2 : 1);
+    printFoldSeg.style.setProperty('--step', step);
+    printFoldBtns.forEach((btn, i) => btn.setAttribute('aria-pressed', i === step));
+  }
+  if (stage === printDetail && foldSlider) {
+    const pct = Math.round(clamped * 100);
+    foldSlider.value = pct;
+    foldSlider.setAttribute('aria-valuetext', pct + '% open');
+  }
+}
+
+function paintPrint(stage, print, animate = false) {
+  stage.dataset.design = print.name;
+  stage.style.setProperty('--stock-a', print.stockA);
+  stage.style.setProperty('--stock-b', print.stockB);
+  const backImg = stage.querySelector('.print-art-back');
+  const frontImg = stage.querySelector('.print-art-front');
+  if (backImg) backImg.src = print.src;
+  if (frontImg) frontImg.src = print.src;
+  if (animate && printMotionOk.matches) {
+    const paper = stage.querySelector('.print-paper');
+    if (paper) {
+      paper.classList.remove('is-swapping');
+      void paper.offsetWidth;
+      paper.classList.add('is-swapping');
+    }
+  }
+}
+
+function selectPrint(print, animate = true) {
+  if (printCardShell) printCardShell.style.setProperty('--foot-bg', print.foot);
   for (const stage of printStages) {
-    paintPrint(stage, print);
+    paintPrint(stage, print, animate);
     for (const swatch of stage.querySelectorAll('.print-options button')) {
       swatch.setAttribute('aria-pressed', swatch.value === print.name);
     }
   }
-  printDetail.querySelector('.print-zoom').onclick = () => viewPrint(prints.indexOf(print));
-  printDetail.querySelector('.print-zoom').setAttribute('aria-label', 'Enlarge ' + print.name.toLowerCase() + ' brochure');
+  const zoomBtn = printDetail?.querySelector('.print-zoom');
+  if (zoomBtn) {
+    zoomBtn.onclick = () => viewPrint(prints.indexOf(print));
+    zoomBtn.setAttribute('aria-label', 'Enlarge ' + print.name.toLowerCase() + ' brochure');
+  }
 }
 
 function viewPrint(index) {
   expand(prints[index], direction => viewPrint((index + direction + prints.length) % prints.length));
 }
 
-for (const stage of printStages) {
-  stage.append(previewTemplate.cloneNode(true));
+function wirePrintStage(stage) {
+  stage.prepend(previewTemplate.cloneNode(true));
   const options = stage.querySelector('.print-options');
   prints.forEach(print => {
     const swatch = document.createElement('button');
@@ -1554,35 +1628,119 @@ for (const stage of printStages) {
     swatch.value = print.name;
     swatch.setAttribute('aria-label', print.name + ' brochure');
     swatch.style.setProperty('--ink-color', print.ink);
-    swatch.onclick = () => selectPrint(print);
+    swatch.onclick = () => selectPrint(print, true);
     options.append(swatch);
   });
-}
-printDetail.insertAdjacentHTML('beforeend', '<button type="button" class="print-zoom"><svg aria-hidden="true"><use href="#i-expand"/></svg></button>');
-selectPrint(prints[0]);
 
-function setFold(value) {
-  foldSlider.value = value;
-  foldSlider.setAttribute('aria-valuetext', value + '% open');
-  // Once the back panel is edge-on it is hidden behind the front cover.
-  const angle = (1 - value / 100) * Math.PI / 2;
-  printDetail.style.setProperty('--fold', -angle + 'rad');
-  printDetail.style.setProperty('--offset', (Math.cos(angle) - 1) * 25 + '%');
-  printDetail.style.setProperty('--shade', .05 + .28 * Math.sin(angle));
+  const scene = stage.querySelector('.print-scene');
+  const paper = stage.querySelector('.print-paper');
+  let drag = null;
+
+  scene.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    drag = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      startOpen: printState.get(stage) ?? 0.72,
+      active: false
+    };
+    scene.setPointerCapture?.(event.pointerId);
+  });
+
+  scene.addEventListener('pointermove', event => {
+    if (!drag || event.pointerId !== drag.id) {
+      if (!drag && event.pointerType === 'mouse' && printFinePointer.matches && printMotionOk.matches) {
+        const rect = scene.getBoundingClientRect();
+        if (rect.width > 0) {
+          const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+          stage.classList.add('is-hover');
+          stage.style.setProperty('--ry', (nx * 4.2).toFixed(2) + 'deg');
+        }
+      }
+      return;
+    }
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (!drag.active) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 6) return;
+      if (Math.abs(dx) < Math.abs(dy) * 1.15) {
+        drag = null;
+        return;
+      }
+      drag.active = true;
+      stage.classList.remove('is-hover');
+      stage.classList.add('dragging');
+      stage.style.setProperty('--ry', '0deg');
+    }
+    const span = Math.max(140, paper.getBoundingClientRect().width * 0.72);
+    applyPrintFold(stage, drag.startOpen - dx / span);
+  });
+
+  function endDrag(event) {
+    if (!drag || (event && event.pointerId !== drag.id)) return;
+    const wasActive = drag.active;
+    drag = null;
+    stage.classList.remove('dragging');
+    if (wasActive) {
+      const cur = printState.get(stage) ?? 0.72;
+      if (cur < 0.14) applyPrintFold(stage, 0);
+      else if (cur > 0.88) applyPrintFold(stage, 1);
+    }
+  }
+
+  scene.addEventListener('pointerup', endDrag);
+  scene.addEventListener('pointercancel', endDrag);
+  scene.addEventListener('lostpointercapture', endDrag);
+  scene.addEventListener('pointerleave', () => {
+    if (!drag) {
+      stage.classList.remove('is-hover');
+      stage.style.setProperty('--ry', '0deg');
+    }
+  });
 }
-foldSlider.oninput = () => setFold(Number(foldSlider.value));
-foldSlider.onpointerdown = event => {
-  foldSlider.setPointerCapture(event.pointerId);
-  printDetail.classList.add('dragging');
-};
-foldSlider.onlostpointercapture = () => printDetail.classList.remove('dragging');
-for (const button of all('[data-fold]')) {
-  button.onclick = () => {
-    printDetail.classList.remove('dragging');
-    setFold(Number(button.dataset.fold));
+
+for (const stage of printStages) {
+  wirePrintStage(stage);
+}
+
+// Preload all 4 brochure spreads when entering Projects or Brochure so color switching is instant.
+let printsPreloaded = false;
+function preloadPrints() {
+  if (printsPreloaded) return;
+  if (printCardStage?.closest('[hidden]') && printDetail?.closest('[hidden]')) return;
+  printsPreloaded = true;
+  prints.forEach(p => { const im = new Image(); im.src = p.src; });
+}
+window.addEventListener('portfolio:navigate', preloadPrints);
+preloadPrints();
+
+selectPrint(prints[0], false);
+if (printCardStage) applyPrintFold(printCardStage, 0.72);
+
+printFoldBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (!printCardStage) return;
+    printCardStage.classList.remove('dragging', 'is-hover');
+    applyPrintFold(printCardStage, Number(btn.dataset.open));
+  });
+});
+
+if (printDetail && foldSlider) {
+  foldSlider.oninput = () => applyPrintFold(printDetail, Number(foldSlider.value) / 100);
+  foldSlider.onpointerdown = event => {
+    foldSlider.setPointerCapture(event.pointerId);
+    printDetail.classList.add('dragging');
   };
+  foldSlider.onlostpointercapture = () => printDetail.classList.remove('dragging');
+  for (const button of all('[data-fold]')) {
+    button.onclick = () => {
+      printDetail.classList.remove('dragging');
+      applyPrintFold(printDetail, Number(button.dataset.fold) / 100);
+    };
+  }
+  applyPrintFold(printDetail, Number(foldSlider.value) / 100);
 }
-setFold(Number(foldSlider.value));
 
 // Timeline: Branching Path SVG transit curve + smooth Currently Exploring disclosures
 (() => {

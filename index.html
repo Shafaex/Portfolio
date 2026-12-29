@@ -659,12 +659,27 @@
             </div>
           </div>
         </article>
-        <article class="print-card">
-          <div class="print-stage">
-            <a class="unfold" href="/brochure">Unfold <svg aria-hidden="true"><use href="#i-up"/></svg></a>
+        <article class="print-card" id="corporate-bifold" aria-labelledby="bifold-title">
+          <div class="print-card-shell">
+            <div class="print-stage">
+              <div class="print-bar">
+                <div class="print-options" role="group" aria-label="Brochure design"></div>
+                <div class="print-fold-seg" role="group" aria-label="Brochure fold state">
+                  <span class="print-fold-thumb" aria-hidden="true"></span>
+                  <button type="button" data-open="0" aria-pressed="false">Fold</button>
+                  <button type="button" data-open="0.72" aria-pressed="true">Stand</button>
+                  <button type="button" data-open="1" aria-pressed="false">Open</button>
+                </div>
+              </div>
+            </div>
+            <div class="print-foot">
+              <div class="print-meta">
+                <h2 id="bifold-title">Corporate bi-fold</h2>
+                <p>Four takes on a corporate brochure, each designed around a single fold.</p>
+              </div>
+              <a class="print-visit" href="/brochure">Full view <svg aria-hidden="true"><use href="#i-up"/></svg></a>
+            </div>
           </div>
-          <div class="project-heading"><h2><a href="/brochure">Corporate bi-fold <svg aria-hidden="true"><use href="#i-up"/></svg></a></h2></div>
-          <p>Four takes on a corporate brochure, each designed around a single fold.</p>
         </article>
         <a class="emote-feature" href="/emotes">
           <div class="cast" aria-hidden="true">
@@ -845,19 +860,40 @@
     <section id="view-brochure" class="wrap page inner detail" hidden>
       <a class="back" href="/projects"><svg><use href="#i-left"/></svg> Projects</a>
       <h1>Corporate bi-fold.</h1>
-      <p class="lead">I designed these brochures around a single fold. Drag the slider to see how the photographs, shapes and colors line up across the front and back covers.</p>
-      <div class="print-stage"></div>
+      <p class="lead">I designed these brochures around a single fold. Drag the brochure or slider to see how the photographs, shapes and colors line up across the front and back covers.</p>
+      <div class="print-stage">
+        <div class="print-bar">
+          <div class="print-options" role="group" aria-label="Brochure design"></div>
+          <button type="button" class="print-zoom" aria-label="Enlarge brochure"><svg aria-hidden="true"><use href="#i-expand"/></svg></button>
+        </div>
+      </div>
       <div class="fold-controls">
         <button type="button" data-fold="0">Fold</button>
-        <input type="range" min="0" max="100" value="82" aria-label="Open brochure" aria-valuetext="82% open">
+        <input type="range" min="0" max="100" value="72" aria-label="Open brochure" aria-valuetext="72% open">
         <button type="button" data-fold="100">Unfold</button>
       </div>
       <template id="print-preview">
-        <div class="print-paper" aria-hidden="true">
-          <div class="print-back"></div>
-          <div class="print-front"></div>
+        <div class="print-scene">
+          <span class="print-angle-pill" aria-hidden="true">Standing</span>
+          <div class="print-floor-shadow" aria-hidden="true"></div>
+          <div class="print-paper" aria-hidden="true">
+            <div class="print-back">
+              <div class="print-back-outer">
+                <img class="print-art-back" width="1620" height="1260" decoding="async" alt="" draggable="false">
+                <div class="print-crease-shade"></div>
+              </div>
+              <div class="print-back-inner"></div>
+            </div>
+            <div class="print-front">
+              <div class="print-front-clip">
+                <img class="print-art-front" width="1620" height="1260" decoding="async" alt="" draggable="false">
+                <div class="print-front-crease"></div>
+                <div class="print-front-spine"></div>
+              </div>
+              <div class="print-paper-edge"></div>
+            </div>
+          </div>
         </div>
-        <div class="print-options" role="group" aria-label="Brochure design"></div>
       </template>
     </section>
     <section id="view-timeline" class="wrap page inner" hidden>
