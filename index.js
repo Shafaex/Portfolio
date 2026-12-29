@@ -31,7 +31,7 @@ paintTheme();
 
 const titles = {
   home: '', about: 'About', projects: 'Projects', timeline: 'Timeline', contact: 'Contact',
-  brochure: 'Corporate bi-fold', emotes: 'Emotes for Twitch'
+  brochure: 'Brochure Designs', emotes: 'Emotes for Twitch'
 };
 
 const homePage = find('#view-home');
@@ -1720,7 +1720,7 @@ const prints = [
   {name: 'Green', label: 'Sample 4', file: 1, ink: '#65b52e', stockA: '#7dc93d', stockB: '#4f9a20', foot: '#12210b', palette: ['#65B52E', '#7DC93D', '#272D26']}
 ].map(print => ({
   ...print,
-  title: 'Corporate bi-fold',
+  title: 'Brochure Designs',
   note: print.label + ' · Back and front covers',
   src: 'IMG/Brochure/project-brochure-' + print.file + '.jpg?v=2'
 }));
