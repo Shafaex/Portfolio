@@ -293,7 +293,7 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
   object-fit: cover;
   display: block;
 }
-.snap-proof.is-rot90 { container-type: size; }
+.snap-proof.is-rot90 { container-type: size; background: #111214; }
 .snap-proof.is-rot90 img {
   inset: auto;
   top: 50%;
@@ -302,8 +302,14 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
   height: 100cqw;
   max-width: none;
   object-fit: cover;
-  object-position: 50% 56%;
+  object-position: 50% 72%;
   transform: translate(-50%, -50%) rotate(-90deg);
+}
+/* On edge-bleeding desktop viewports, shift Photo 5's rotated preview image left proportionally to the bleed
+   so both the full keyboard and full mouse sit cleanly inside the visible screen edge with zero right gap. */
+.filmstrip.has-edge-bleed .snapshot:last-child .snap-proof.is-rot90 img {
+  left: calc(50% - var(--edge-bleed) * 0.58);
+  object-position: 50% 100%;
 }
 .snap-tones {
   display: grid;
