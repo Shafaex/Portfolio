@@ -1714,14 +1714,14 @@ navigate();
 })();
 
 const prints = [
-  {name: 'Blue', file: 3, ink: '#0a84ff', stockA: '#2b95ff', stockB: '#0660d6', foot: '#09182e'},
-  {name: 'Red', file: 2, ink: '#ef3143', stockA: '#f54957', stockB: '#c41628', foot: '#280b10'},
-  {name: 'Orange', file: 4, ink: '#ff7514', stockA: '#ff8a2b', stockB: '#d95404', foot: '#281307'},
-  {name: 'Green', file: 1, ink: '#65b52e', stockA: '#7dc93d', stockB: '#4f9a20', foot: '#12210b'}
+  {name: 'Blue', label: 'Sample 1', file: 3, ink: '#0a84ff', stockA: '#2b95ff', stockB: '#0660d6', foot: '#09182e', palette: ['#0A84FF', '#2B95FF', '#2B3036']},
+  {name: 'Red', label: 'Sample 2', file: 2, ink: '#ef3143', stockA: '#f54957', stockB: '#c41628', foot: '#280b10', palette: ['#EF3143', '#F54957', '#2A2A2E']},
+  {name: 'Orange', label: 'Sample 3', file: 4, ink: '#ff7514', stockA: '#ff8a2b', stockB: '#d95404', foot: '#281307', palette: ['#FF7514', '#FF9A3C', '#2C2B29']},
+  {name: 'Green', label: 'Sample 4', file: 1, ink: '#65b52e', stockA: '#7dc93d', stockB: '#4f9a20', foot: '#12210b', palette: ['#65B52E', '#7DC93D', '#272D26']}
 ].map(print => ({
   ...print,
   title: 'Corporate bi-fold',
-  note: print.name + ' · Back and front covers',
+  note: print.label + ' · Back and front covers',
   src: 'IMG/Brochure/project-brochure-' + print.file + '.jpg?v=2'
 }));
 
@@ -1730,7 +1730,14 @@ const printStages = all('.print-card .print-stage, #view-brochure .print-stage')
 const previewTemplate = find('#print-preview').content;
 const printCardStage = find('.print-card .print-stage');
 const printDetail = find('#view-brochure .print-stage');
-const foldSlider = find('.fold-controls input');
+const foldSlider = find('#br-slider');
+const brPct = find('#br-pct');
+const brPresets = all('#br-presets button[data-fold]');
+const brDeck = find('#br-deck');
+const brEdName = find('#br-ed-name');
+const brSwatches = find('#br-swatches');
+const brSurfBtns = all('#br-surf button[data-surf]');
+const brGuidesBtn = find('#br-guides');
 const printFoldSeg = find('.print-fold-seg');
 const printFoldBtns = printFoldSeg ? [...printFoldSeg.querySelectorAll('button')] : [];
 
@@ -1771,21 +1778,25 @@ function applyPrintFold(stage, openVal) {
   stage.style.setProperty('--sh-scale', shScale.toFixed(3));
 
   const pill = stage.querySelector('.print-angle-pill');
-  if (pill) {
-    if (clamped <= 0.08) pill.textContent = 'Folded';
-    else if (clamped >= 0.94) pill.textContent = 'Flat open';
-    else pill.textContent = Math.round(clamped * 100) + '% open';
-  }
+  const labelText = clamped <= 0.08 ? 'Folded' : (clamped >= 0.94 ? 'Flat open' : Math.round(clamped * 100) + '% open');
+  if (pill) pill.textContent = labelText;
 
   if (stage === printCardStage && printFoldSeg) {
     const step = clamped < 0.28 ? 0 : (clamped > 0.85 ? 2 : 1);
     printFoldSeg.style.setProperty('--step', step);
     printFoldBtns.forEach((btn, i) => btn.setAttribute('aria-pressed', i === step));
   }
-  if (stage === printDetail && foldSlider) {
+  if (stage === printDetail) {
     const pct = Math.round(clamped * 100);
-    foldSlider.value = pct;
-    foldSlider.setAttribute('aria-valuetext', pct + '% open');
+    if (foldSlider) {
+      foldSlider.value = pct;
+      foldSlider.setAttribute('aria-valuetext', labelText);
+    }
+    if (brPct) brPct.textContent = labelText;
+    brPresets.forEach(btn => {
+      const target = Number(btn.dataset.fold) / 100;
+      btn.setAttribute('aria-pressed', String(Math.abs(clamped - target) < 0.08));
+    });
   }
 }
 
@@ -1815,10 +1826,26 @@ function selectPrint(print, animate = true) {
       swatch.setAttribute('aria-pressed', swatch.value === print.name);
     }
   }
+  if (brDeck) {
+    for (const thumb of brDeck.querySelectorAll('.br-thumb')) {
+      thumb.setAttribute('aria-pressed', String(thumb.dataset.sample === print.label));
+    }
+  }
+  if (brEdName) brEdName.textContent = print.label;
+  if (brSwatches) {
+    brSwatches.replaceChildren(...print.palette.map(hex => {
+      const chip = document.createElement('span');
+      chip.className = 'br-sw-chip';
+      const dot = document.createElement('i');
+      dot.style.background = hex;
+      chip.append(dot, document.createTextNode(hex));
+      return chip;
+    }));
+  }
   const zoomBtn = printDetail?.querySelector('.print-zoom');
   if (zoomBtn) {
     zoomBtn.onclick = () => viewPrint(prints.indexOf(print));
-    zoomBtn.setAttribute('aria-label', 'Enlarge ' + print.name.toLowerCase() + ' brochure');
+    zoomBtn.setAttribute('aria-label', 'Enlarge ' + print.label + ' brochure');
   }
 }
 
@@ -1827,17 +1854,20 @@ function viewPrint(index) {
 }
 
 function wirePrintStage(stage) {
-  stage.prepend(previewTemplate.cloneNode(true));
+  const host = stage.querySelector('.br-scene-host') || stage;
+  host.prepend(previewTemplate.cloneNode(true));
   const options = stage.querySelector('.print-options');
-  prints.forEach(print => {
-    const swatch = document.createElement('button');
-    swatch.type = 'button';
-    swatch.value = print.name;
-    swatch.setAttribute('aria-label', print.name + ' brochure');
-    swatch.style.setProperty('--ink-color', print.ink);
-    swatch.onclick = () => selectPrint(print, true);
-    options.append(swatch);
-  });
+  if (options) {
+    prints.forEach(print => {
+      const swatch = document.createElement('button');
+      swatch.type = 'button';
+      swatch.value = print.name;
+      swatch.setAttribute('aria-label', print.label + ' brochure');
+      swatch.style.setProperty('--ink-color', print.ink);
+      swatch.onclick = () => selectPrint(print, true);
+      options.append(swatch);
+    });
+  }
 
   const scene = stage.querySelector('.print-scene');
   const paper = stage.querySelector('.print-paper');
@@ -1916,7 +1946,48 @@ for (const stage of printStages) {
   wirePrintStage(stage);
 }
 
-// Preload all 4 brochure spreads when entering Projects or Brochure so color switching is instant.
+if (brDeck) {
+  prints.forEach(print => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'br-thumb';
+    btn.dataset.sample = print.label;
+    btn.style.setProperty('--sw', print.ink);
+    const wrap = document.createElement('div');
+    wrap.className = 'br-thumb-img';
+    const im = new Image(324, 252);
+    im.src = print.src;
+    im.alt = print.label + ' brochure spread';
+    im.loading = 'lazy';
+    im.draggable = false;
+    wrap.append(im);
+    const lbl = document.createElement('div');
+    lbl.className = 'br-thumb-lbl';
+    const dot = document.createElement('i');
+    const txt = document.createElement('span');
+    txt.textContent = print.label;
+    lbl.append(dot, txt);
+    btn.append(wrap, lbl);
+    btn.addEventListener('click', () => selectPrint(print, true));
+    brDeck.append(btn);
+  });
+}
+
+if (printDetail) {
+  brSurfBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      printDetail.classList.remove('surf-dark', 'surf-light');
+      if (btn.dataset.surf !== 'brand') printDetail.classList.add('surf-' + btn.dataset.surf);
+      brSurfBtns.forEach(x => x.setAttribute('aria-pressed', String(x === btn)));
+    });
+  });
+  brGuidesBtn?.addEventListener('click', () => {
+    const on = printDetail.classList.toggle('show-guides');
+    brGuidesBtn.setAttribute('aria-pressed', String(on));
+  });
+}
+
+// Preload all 4 brochure spreads when entering Projects or Brochure so switching is instant.
 // Always default the Projects card brochure to Open (straight) whenever entering Projects.
 let printsPreloaded = false;
 function syncPrintsOnNavigate() {
