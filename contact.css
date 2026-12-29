@@ -159,6 +159,8 @@
   transition: color .16s ease, opacity .16s ease;
 }
 .ct-mw-addr:hover { color: var(--ink); opacity: 1; }
+.ct-mw-addr.is-copied { color: #30d158; opacity: 1; }
+:root[data-theme="light"] .ct-mw-addr.is-copied { color: #198737; }
 
 .ct-topics {
   display: flex;
@@ -391,6 +393,11 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  cursor: pointer;
+}
+.ct-badge-front:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
 }
 .ct-badge-holo {
   position: absolute;
@@ -467,27 +474,45 @@
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   padding-top: 12px;
   border-top: 1px solid rgb(255 255 255 / 10%);
   font-size: 10.5px;
+  letter-spacing: .04em;
   color: rgb(255 255 255 / 62%);
   font-variant-numeric: tabular-nums;
 }
-.ct-badge-flip-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 12%);
-  color: #ffffff;
-  font-size: 10.5px;
-  font-weight: 600;
-  transition: background-color .16s ease;
+
+/* Light Mode Adaptive Front Badge (ribbon/strap stays dark) */
+:root[data-theme="light"] .ct-badge-front {
+  background: linear-gradient(165deg, #ffffff 0%, #f3f6fc 58%, #e7edf8 100%);
+  color: #14161b;
+  box-shadow: 0 22px 44px -18px rgb(15 23 42 / 22%), inset 0 0 0 1px rgb(15 23 42 / 9%), inset 0 1px 0 #ffffff;
 }
-.ct-badge-flip-btn:hover { background: rgb(255 255 255 / 22%); }
-.ct-badge-flip-btn svg { width: 12px; height: 12px; }
+:root[data-theme="light"] .ct-badge-holo {
+  background: linear-gradient(125deg, transparent 20%, rgb(10 132 255 / 13%) 45%, rgb(156 100 255 / 10%) 56%, transparent 76%);
+}
+:root[data-theme="light"] .ct-badge-front .ct-badge-slot {
+  background: rgb(15 23 42 / 14%);
+  box-shadow: inset 0 1px 2px rgb(15 23 42 / 18%);
+}
+:root[data-theme="light"] .ct-badge-photo {
+  box-shadow: 0 12px 24px -10px rgb(15 23 42 / 24%), 0 0 0 2px #ffffff;
+}
+:root[data-theme="light"] .ct-badge-role {
+  color: #5b606b;
+}
+:root[data-theme="light"] .ct-badge-status {
+  background: rgb(25 135 55 / 11%);
+  color: #157a31;
+}
+:root[data-theme="light"] .ct-badge-status i {
+  background: #22c55e;
+}
+:root[data-theme="light"] .ct-badge-foot {
+  border-top-color: rgb(15 23 42 / 9%);
+  color: #5b606b;
+}
 
 .ct-badge-back {
   transform: rotateY(180deg);
@@ -507,13 +532,15 @@
   font-weight: 650;
   letter-spacing: -.02em;
 }
-.ct-back-head a {
-  display: block;
+.ct-back-mail {
+  display: inline-block;
   margin-top: 2px;
   font-size: 11px;
   color: #5a5d66;
+  transition: color .15s ease;
 }
-.ct-back-head a:hover { color: #0071e3; }
+.ct-back-mail:hover { color: #0071e3; }
+.ct-back-mail.is-copied { color: #198737; font-weight: 600; }
 .ct-badge-qr {
   width: 126px;
   height: 126px;
@@ -574,7 +601,7 @@
 .ct-bact:hover { background: #e4e6ec; }
 .ct-bact svg { width: 12px; height: 12px; }
 .ct-bact.is-primary {
-  flex: 1.25;
+  flex: 1;
   background: #141518;
   color: #ffffff;
 }

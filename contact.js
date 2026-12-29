@@ -66,6 +66,27 @@
     });
   }
 
+  // Direct email buttons copy address cleanly instead of opening external mail apps
+  all('[data-copy-email]').forEach(btn => {
+    let timer = 0;
+    const orig = btn.textContent;
+    btn.addEventListener('click', async () => {
+      const val = btn.dataset.copyEmail || address;
+      try {
+        await navigator.clipboard.writeText(val);
+        btn.classList.add('is-copied');
+        btn.textContent = 'Copied!';
+      } catch {
+        setStatus(val, false);
+      }
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        btn.classList.remove('is-copied');
+        btn.textContent = orig;
+      }, 1500);
+    });
+  });
+
   messageInput?.addEventListener('input', () => {
     messageInput.setCustomValidity('');
     if (statusEl?.classList.contains('is-err')) setStatus(defaultStatus);
@@ -140,7 +161,6 @@
   const flipper = get('#ct-badge-flipper');
   const badgeFront = get('#ct-badge-front');
   const badgeBack = get('#ct-badge-back');
-  const flipToBack = get('#ct-flip-to-back');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   let angle = 0;
@@ -228,10 +248,22 @@
     flipper?.classList.toggle('is-flipped', toBack);
     if (badgeFront) badgeFront.inert = toBack;
     if (badgeBack) badgeBack.inert = !toBack;
-    if (!toBack) flipToBack?.focus({ preventScroll: true });
+    if (!toBack) badgeFront?.focus({ preventScroll: true });
   }
 
-  flipToBack?.addEventListener('click', () => setFlipped(true));
+  badgeFront?.addEventListener('click', () => {
+    if (dragMoved) {
+      dragMoved = false;
+      return;
+    }
+    setFlipped(true);
+  });
+  badgeFront?.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      setFlipped(true);
+    }
+  });
   badgeBack?.addEventListener('click', event => {
     if (dragMoved) {
       dragMoved = false;

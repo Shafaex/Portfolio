@@ -1128,7 +1128,7 @@
             <div class="ct-lanyard-clip" aria-hidden="true"></div>
             <div class="ct-badge-scene">
               <div class="ct-badge-flipper" id="ct-badge-flipper">
-                <div class="ct-badge-face ct-badge-front" id="ct-badge-front">
+                <div class="ct-badge-face ct-badge-front" id="ct-badge-front" tabindex="0" role="button" aria-label="Flip badge to see QR code and contact details">
                   <div class="ct-badge-holo" id="ct-badge-holo" aria-hidden="true"></div>
                   <div class="ct-badge-slot" aria-hidden="true"></div>
                   <div class="ct-badge-head">
@@ -1136,14 +1136,11 @@
                       <img src="IMG/web/profile.webp" width="176" height="176" alt="Shafayat Uddin" draggable="false">
                     </div>
                     <div class="ct-badge-name">Shafayat Uddin</div>
-                    <div class="ct-badge-role">Marketing · Design · Code</div>
+                    <div class="ct-badge-role">Digital Marketing &amp; Design</div>
                     <div class="ct-badge-status"><i aria-hidden="true"></i>Open for projects</div>
                   </div>
                   <div class="ct-badge-foot">
                     <span class="ct-badge-time">DHAKA · <time id="dhaka-time">11:49 PM</time></span>
-                    <button type="button" class="ct-badge-flip-btn" id="ct-flip-to-back" aria-label="Flip badge to see QR code and vCard">
-                      Flip <svg aria-hidden="true"><use href="#i-flip"/></svg>
-                    </button>
                   </div>
                 </div>
 
@@ -1151,7 +1148,7 @@
                   <div class="ct-badge-slot is-light" aria-hidden="true"></div>
                   <div class="ct-back-head">
                     <strong>Scan to connect</strong>
-                    <a href="mailto:shafayat.slash@gmail.com">shafayat.slash@gmail.com</a>
+                    <button type="button" class="ct-back-mail" data-copy-email="shafayat.slash@gmail.com" aria-label="Copy shafayat.slash@gmail.com">shafayat.slash@gmail.com</button>
                   </div>
                   <div class="ct-badge-qr">
                     <img src="IMG/web/contact-qr.png" width="468" height="468" loading="lazy" alt="Scan to open Shafayat’s Contact page" draggable="false">
@@ -1164,7 +1161,7 @@
                   </div>
                   <div class="ct-back-actions">
                     <a class="ct-bact is-primary save-card" download="Shafayat-Uddin.vcf">
-                      <svg aria-hidden="true"><use href="#i-save"/></svg>Save vCard
+                      <svg aria-hidden="true"><use href="#i-save"/></svg>Save
                     </a>
                     <button type="button" class="ct-bact share-card" aria-label="Share contact card">
                       <span>Share</span>
@@ -1193,7 +1190,7 @@
                 <img src="IMG/web/profile.webp" width="20" height="20" alt="">
                 <span class="ct-mw-chip-txt">Shafayat Uddin</span>
               </button>
-              <a class="ct-mw-addr" href="mailto:shafayat.slash@gmail.com">shafayat.slash@gmail.com</a>
+              <button type="button" class="ct-mw-addr" data-copy-email="shafayat.slash@gmail.com" aria-label="Copy shafayat.slash@gmail.com">shafayat.slash@gmail.com</button>
             </div>
 
             <div class="ct-mw-row">
