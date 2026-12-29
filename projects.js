@@ -649,7 +649,6 @@ function initTour({project, device, picker, track, companion = null, screens, up
   if (!card) return;
   const castEl = find('#em-cast');
   const feedEl = find('#em-feed');
-  const trayEl = find('#em-tray');
   const floatsEl = find('#em-floats');
   const bubbleEl = find('#em-bubble');
   const bImgEl = find('#em-bimg');
@@ -657,7 +656,7 @@ function initTour({project, device, picker, track, companion = null, screens, up
   const comboEl = find('#em-combo');
   const formEl = find('#em-form');
   const inputEl = find('#em-input');
-  if (!castEl || !feedEl || !trayEl || !floatsEl || !bubbleEl) return;
+  if (!castEl || !feedEl || !floatsEl || !bubbleEl) return;
 
   const motionOk = matchMedia('(prefers-reduced-motion: no-preference)');
   const charBtns = [...castEl.querySelectorAll('.em-char')];
@@ -721,7 +720,6 @@ function initTour({project, device, picker, track, companion = null, screens, up
     {badge: 'vip', user: 'Bellingham', color: '#fde047'}
   ];
 
-  const trayKeys = ['3-4', '4-2', '1-5', '2-1', '3-2', '2-7'];
   const xMap = [-66, -22, 24, 66];
   const currentKeys = ['4-1', '1-4', '3-4', '2-1'];
 
@@ -864,24 +862,6 @@ function initTour({project, device, picker, track, companion = null, screens, up
   const seedCount = maxRows();
   initialFeed.slice(-seedCount).forEach(s => {
     pushChat({badge: s.chatter.badge, user: s.chatter.user, color: s.chatter.color, text: s.text, key: s.entry.key});
-  });
-
-  // Build quick emote picker buttons.
-  trayKeys.forEach(key => {
-    const entry = byKey[key];
-    if (!entry) return;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'em-tray-btn';
-    btn.setAttribute('aria-label', 'Send ' + entry.action + ' emote');
-    const img = new Image(24, 24);
-    img.src = emoteSrc(entry.key);
-    img.alt = '';
-    img.loading = 'lazy';
-    img.draggable = false;
-    btn.append(img);
-    btn.addEventListener('click', () => triggerEmote(entry, {isUser: true}));
-    trayEl.append(btn);
   });
 
   // Clicking any character randomizes their expression from their full pack.
