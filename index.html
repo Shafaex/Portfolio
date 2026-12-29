@@ -144,45 +144,35 @@
         <div class="filmstrip"></div>
       </div>
       <section class="wrap home-stack" id="home-stack" aria-labelledby="stack-title">
-        <div class="stack-morph-wrap">
-          <div class="stack-morph" id="stack-morph">
-            <div class="stack-morph-left">
-              <svg class="stack-morph-ring" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle class="ring-track" cx="12" cy="12" r="9"/>
-                <circle class="ring-fill" id="stack-ring-fill" cx="12" cy="12" r="9"/>
-              </svg>
-              <span class="stack-morph-label" id="stack-morph-label">
-                <span class="stack-morph-eyebrow">Explore</span>
-                <span class="stack-morph-dot" aria-hidden="true">·</span>
-                <span id="stack-morph-chapter">Projects</span>
-              </span>
-            </div>
-            <div class="stack-morph-tabs" id="stack-morph-tabs" role="tablist" aria-label="Site highlights">
-              <span class="stack-morph-thumb" id="stack-morph-thumb" aria-hidden="true"></span>
-              <button type="button" class="stack-tab is-on" role="tab" aria-selected="true" data-deck="0">Projects</button>
-              <button type="button" class="stack-tab" role="tab" aria-selected="false" data-deck="1">About</button>
-              <button type="button" class="stack-tab" role="tab" aria-selected="false" data-deck="2">Timeline</button>
-            </div>
-          </div>
-        </div>
-
+        <div class="stack-rule" id="stack-rule" aria-hidden="true"></div>
         <div class="home-stack-grid">
           <div class="stack-copy">
             <div class="stack-meta">Dhaka <span aria-hidden="true">·</span> <span id="home-clock"></span></div>
             <h2 id="stack-title">
-              <span class="stack-mask"><span class="stack-mask-line" data-mask="1">Design, code and</span></span>
-              <span class="stack-mask"><span class="stack-mask-line" data-mask="2">videos in one place.</span></span>
+              <span class="stack-mask"><span class="stack-mask-line" data-mask="1">Take a quick tour.</span></span>
             </h2>
-            <p class="stack-lead">A quick look at the rest of the site. Flip through the cards, or jump straight to any page.</p>
+            <p class="stack-lead">Apps, sites, videos and a bit about me.</p>
+            <div class="deck-controls" role="group" aria-label="Flip preview cards">
+              <button type="button" class="deck-nav-btn" id="deck-prev" aria-label="Previous card">
+                <svg aria-hidden="true"><use href="#i-left"/></svg>
+              </button>
+              <button type="button" class="deck-nav-btn" id="deck-next" aria-label="Next card">
+                <svg aria-hidden="true"><use href="#i-right"/></svg>
+              </button>
+              <span class="deck-count" id="deck-count" aria-live="polite">01 / 03</span>
+              <div class="deck-pips" role="tablist" aria-label="Choose preview card">
+                <button type="button" class="deck-pip is-on" role="tab" aria-selected="true" aria-label="Card 1" data-deck="0"><i></i></button>
+                <button type="button" class="deck-pip" role="tab" aria-selected="false" aria-label="Card 2" data-deck="1"><i></i></button>
+                <button type="button" class="deck-pip" role="tab" aria-selected="false" aria-label="Card 3" data-deck="2"><i></i></button>
+              </div>
+            </div>
           </div>
 
           <div class="deck-stage" id="deck-stage" data-active="0">
-            <div class="deck-aura" id="deck-aura" aria-hidden="true"></div>
             <div class="deck-wrap" id="home-deck" tabindex="0" role="region" aria-label="Site highlight cards. Click or press arrow keys to cycle.">
             <article class="deck-card deck-projects" data-card="0" data-pos="0">
               <img class="deck-bg" src="IMG/web/saint-martin/horizon.jpg" width="2132" height="1206" alt="" decoding="async" draggable="false">
               <video class="deck-video" src="IMG/web/saint-martin/preview.mp4" muted playsinline loop preload="metadata" aria-hidden="true"></video>
-              <div class="deck-scrim" aria-hidden="true"></div>
               <div class="deck-top">
                 <span class="deck-badge">Projects</span>
                 <span class="deck-tag">4:45</span>
@@ -190,7 +180,7 @@
               <div class="deck-foot">
                 <div class="deck-info">
                   <h3>Projects &amp; Videos</h3>
-                  <p>Apps, web builds, emotes, and YouTube channels.</p>
+                  <p>Apps, sites, emotes and videos.</p>
                 </div>
                 <a class="deck-go" href="/projects">Open <svg aria-hidden="true"><use href="#i-up"/></svg></a>
               </div>
@@ -199,43 +189,97 @@
             <article class="deck-card deck-about" data-card="1" data-pos="1">
               <img class="deck-bg deck-wp-dark" src="IMG/web/toolkit/desktop-wallpaper-dark.jpg" width="1344" height="756" alt="" decoding="async" draggable="false">
               <img class="deck-bg deck-wp-light" src="IMG/web/toolkit/desktop-wallpaper-light.jpg" width="1344" height="756" alt="" decoding="async" draggable="false">
+              <div class="deck-about-wall" aria-hidden="true">
+                <div class="deck-wall-tilt">
+                  <div class="deck-wall-row is-fwd">
+                    <span class="dw-ico tile-bare"><img src="IMG/web/final-cut-pro.png" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico tile-full"><img src="IMG/web/ils.webp" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico tile-full"><img src="IMG/web/ps.webp" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico dw-dark"><img src="IMG/web/toolkit/figma.svg" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico dw-dual"><img class="d-dark" src="IMG/web/toolkit/github.svg" width="40" height="40" alt="" decoding="async" draggable="false"><img class="d-light" src="IMG/web/toolkit/github-light.svg" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico dw-rn"><img src="IMG/web/toolkit/react-native.svg" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico tile-full"><img src="IMG/web/js.webp" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico tile-bare"><img src="IMG/web/final-cut-pro.png" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico tile-full"><img src="IMG/web/ils.webp" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico tile-full"><img src="IMG/web/ps.webp" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico dw-dark"><img src="IMG/web/toolkit/figma.svg" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico dw-dual"><img class="d-dark" src="IMG/web/toolkit/github.svg" width="40" height="40" alt="" decoding="async" draggable="false"><img class="d-light" src="IMG/web/toolkit/github-light.svg" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico dw-rn"><img src="IMG/web/toolkit/react-native.svg" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico tile-full"><img src="IMG/web/js.webp" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                  </div>
+                  <div class="deck-wall-row is-rev">
+                    <span class="dw-ico dw-dual"><img class="d-dark" src="IMG/web/toolkit/vscode-dark.svg" width="40" height="40" alt="" decoding="async" draggable="false"><img class="d-light" src="IMG/web/toolkit/vscode.svg" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico dw-dual"><img class="d-dark" src="IMG/web/toolkit/notion-dark.svg" width="40" height="40" alt="" decoding="async" draggable="false"><img class="d-light" src="IMG/web/toolkit/notion.svg" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico dw-dual"><img class="d-dark" src="IMG/web/toolkit/spotify.svg" width="40" height="40" alt="" decoding="async" draggable="false"><img class="d-light" src="IMG/web/toolkit/spotify-light.svg" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico dw-light"><img src="IMG/web/toolkit/google-analytics.svg" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico dw-light"><img src="IMG/web/toolkit/google-ads.svg" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico dw-light"><img src="IMG/web/html.webp" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico dw-light"><img src="IMG/web/css.webp" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico dw-dual"><img class="d-dark" src="IMG/web/toolkit/vscode-dark.svg" width="40" height="40" alt="" decoding="async" draggable="false"><img class="d-light" src="IMG/web/toolkit/vscode.svg" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico dw-dual"><img class="d-dark" src="IMG/web/toolkit/notion-dark.svg" width="40" height="40" alt="" decoding="async" draggable="false"><img class="d-light" src="IMG/web/toolkit/notion.svg" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico dw-dual"><img class="d-dark" src="IMG/web/toolkit/spotify.svg" width="40" height="40" alt="" decoding="async" draggable="false"><img class="d-light" src="IMG/web/toolkit/spotify-light.svg" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico dw-light"><img src="IMG/web/toolkit/google-analytics.svg" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico dw-light"><img src="IMG/web/toolkit/google-ads.svg" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico dw-light"><img src="IMG/web/html.webp" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                    <span class="dw-ico dw-light"><img src="IMG/web/css.webp" width="40" height="40" alt="" decoding="async" draggable="false"></span>
+                  </div>
+                </div>
+              </div>
               <div class="deck-top">
                 <span class="deck-badge">About</span>
-              </div>
-              <div class="deck-mini-dock" aria-hidden="true">
-                <span class="deck-mini-ico tile-full"><img src="IMG/web/ils.webp" width="32" height="32" alt="" decoding="async" draggable="false"></span>
-                <span class="deck-mini-ico tile-full"><img src="IMG/web/ps.webp" width="32" height="32" alt="" decoding="async" draggable="false"></span>
-                <span class="deck-mini-ico deck-rn"><img src="IMG/web/toolkit/react-native.svg" width="32" height="32" alt="" decoding="async" draggable="false"></span>
-                <span class="deck-mini-ico deck-dual"><img class="d-dark" src="IMG/web/toolkit/notion-dark.svg" width="32" height="32" alt="" decoding="async" draggable="false"><img class="d-light" src="IMG/web/toolkit/notion.svg" width="32" height="32" alt="" decoding="async" draggable="false"></span>
-                <span class="deck-mini-ico deck-dual"><img class="d-dark" src="IMG/web/toolkit/spotify.svg" width="32" height="32" alt="" decoding="async" draggable="false"><img class="d-light" src="IMG/web/toolkit/spotify-light.svg" width="32" height="32" alt="" decoding="async" draggable="false"></span>
+                <span class="deck-tag">Daily stack</span>
               </div>
               <div class="deck-foot">
                 <div class="deck-info">
                   <h3>About &amp; Essentials</h3>
-                  <p>A bit about me and the tools I keep open every day.</p>
+                  <p>Story, interests and the tools I keep open.</p>
                 </div>
                 <a class="deck-go" href="/about">Open <svg aria-hidden="true"><use href="#i-up"/></svg></a>
               </div>
             </article>
 
             <article class="deck-card deck-timeline" data-card="2" data-pos="2">
-              <svg class="deck-branch" viewBox="0 0 640 360" fill="none" aria-hidden="true">
-                <path class="deck-branch-main" d="M84 246 C192 246 236 138 356 138 L544 138" stroke-width="2.4" stroke-linecap="round"/>
-                <path class="deck-branch-sub" d="M214 192 C270 192 302 232 424 232 L544 232" stroke-width="2" stroke-linecap="round"/>
-                <circle class="deck-branch-halo" cx="544" cy="138" r="13"/>
-                <circle class="deck-branch-dot is-live" cx="544" cy="138" r="5"/>
-                <circle class="deck-branch-dot" cx="356" cy="138" r="3.8"/>
-                <circle class="deck-branch-dot is-dim" cx="424" cy="232" r="3.8"/>
-                <circle class="deck-branch-dot is-dim" cx="84" cy="246" r="3.8"/>
-              </svg>
+              <div class="deck-tl-bg" aria-hidden="true"></div>
+              <div class="deck-tl-cosmos" aria-hidden="true">
+                <svg class="deck-tl-paths" viewBox="0 0 600 320" fill="none" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="tl-grad-a" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="currentColor" stop-opacity="0.06"/>
+                      <stop offset="55%" stop-color="currentColor" stop-opacity="0.34"/>
+                      <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.92"/>
+                    </linearGradient>
+                    <linearGradient id="tl-grad-b" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="currentColor" stop-opacity="0.04"/>
+                      <stop offset="60%" stop-color="var(--accent)" stop-opacity="0.45"/>
+                      <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.95"/>
+                    </linearGradient>
+                  </defs>
+                  <path class="tl-orbit-ghost" d="M-20 82 C130 82 210 156 446 156 L620 156" stroke-width="1"/>
+                  <path class="tl-orbit-ghost" d="M-20 232 C145 232 230 156 446 156" stroke-width="1"/>
+                  <path class="tl-stream-a" d="M-10 108 C140 108 216 156 446 156" stroke="url(#tl-grad-a)" stroke-width="2" stroke-linecap="round"/>
+                  <path class="tl-stream-b" d="M-10 206 C152 206 238 156 446 156" stroke="url(#tl-grad-b)" stroke-width="2.2" stroke-linecap="round"/>
+                  <path class="tl-stream-now" d="M446 156 L610 156" stroke-width="2" stroke-linecap="round"/>
+                  <circle class="tl-node-dim" cx="132" cy="116" r="3.5"/>
+                  <circle class="tl-node-dim" cx="164" cy="197" r="3.5"/>
+                  <circle class="tl-node-mid" cx="288" cy="156" r="3.5"/>
+                </svg>
+                <span class="tl-beacon">
+                  <i class="tl-beacon-ring"></i>
+                  <i class="tl-beacon-ring is-2"></i>
+                  <i class="tl-beacon-core"></i>
+                </span>
+                <span class="tl-chip tl-chip-edu">Education</span>
+                <span class="tl-chip tl-chip-learn">Learning</span>
+                <span class="tl-chip tl-chip-now">Exploring</span>
+              </div>
               <div class="deck-top">
                 <span class="deck-badge">Timeline</span>
-                <span class="deck-tag">2020 to Present</span>
+                <span class="deck-tag">Ongoing</span>
               </div>
               <div class="deck-foot">
                 <div class="deck-info">
                   <h3>Education &amp; Learning</h3>
-                  <p>North South University, CS50, and what I am exploring now.</p>
+                  <p>Every chapter so far and what I am exploring next.</p>
                 </div>
                 <a class="deck-go" href="/timeline">Open <svg aria-hidden="true"><use href="#i-up"/></svg></a>
               </div>

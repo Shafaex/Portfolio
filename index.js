@@ -21,7 +21,7 @@ function switchTheme() {
   // Commit palette changes before this frame paints, while letting the MacBook,
   // iPhone, and Homepage 3-World Stack smoothly crossfade their wallpapers and icons.
   for (const animation of document.getAnimations()) {
-    if (animation.effect?.target?.closest?.('.mba-screen, .ios-screen, .deck-card, .deck-aura, .stack-morph')) continue;
+    if (animation.effect?.target?.closest?.('.mba-screen, .ios-screen, .deck-card')) continue;
     if (/color|shadow|fill|stroke/.test(animation.transitionProperty)) animation.finish();
   }
   try { localStorage.setItem('shafaex-theme', root.dataset.theme); } catch {}
@@ -123,25 +123,22 @@ routes.set('/connect', 'contact');
 const localFile = location.protocol === 'file:';
 const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + name;
 
-// Homepage 3-World Stack: morphing scroll chapter bar + masked kinetic headline + lerped card fan + ambient aura.
+// Homepage 3-World Stack: GPU-composited scroll reveal + minimal deck stepper + living card deck.
 (() => {
   const homeView = find('#view-home');
   const stackSection = find('#home-stack');
-  const morphBar = find('#stack-morph');
-  const morphLabel = find('#stack-morph-label');
-  const morphChapter = find('#stack-morph-chapter');
-  const morphTabsWrap = find('#stack-morph-tabs');
-  const morphThumb = find('#stack-morph-thumb');
-  const ringFill = find('#stack-ring-fill');
+  const ruleEl = find('#stack-rule');
   const deckStage = find('#deck-stage');
-  const deckAura = find('#deck-aura');
   const deck = find('#home-deck');
+  const prevBtn = find('#deck-prev');
+  const nextBtn = find('#deck-next');
+  const countEl = find('#deck-count');
   if (!homeView || !stackSection || !deck) return;
 
   const cards = [...deck.querySelectorAll('.deck-card')];
-  const tabs = all('.stack-tab');
+  const pips = [...stackSection.querySelectorAll('.deck-pip')];
+  const controlsEl = stackSection.querySelector('.deck-controls');
   const mask1 = stackSection.querySelector('[data-mask="1"]');
-  const mask2 = stackSection.querySelector('[data-mask="2"]');
   const metaEl = stackSection.querySelector('.stack-meta');
   const leadEl = stackSection.querySelector('.stack-lead');
   const clockEl = find('#home-clock');
@@ -149,20 +146,27 @@ const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + 
   const video = videoCard?.querySelector('.deck-video');
   const motionOk = matchMedia('(prefers-reduced-motion: no-preference)');
   const mobileMq = matchMedia('(max-width: 760px)');
-  const chapterNames = ['Projects', 'About', 'Timeline'];
-  const RING_LEN = 56.55;
 
   let topIdx = 0;
   let inView = false;
+  let nearView = false;
+  let scrollBound = false;
   let currentP = 1;
   let targetP = 1;
   let rafId = 0;
   let flipping = false;
   let flipTimer = 0;
+  let cachedVh = window.innerHeight || 800;
+  let cachedMaxScroll = 0;
 
   const clamp01 = v => Math.max(0, Math.min(1, v));
   const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
   const easeOutQuint = t => 1 - Math.pow(1 - t, 5);
+
+  function refreshMetrics() {
+    cachedVh = window.innerHeight || 800;
+    cachedMaxScroll = Math.max(0, document.documentElement.scrollHeight - cachedVh);
+  }
 
   const clockFmt = new Intl.DateTimeFormat('en-US', {
     timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit', hour12: true
@@ -176,25 +180,17 @@ const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + 
   setInterval(() => paintHomeClock(false), 15000);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) { paintHomeClock(true); syncDeckVideo(); }
-    else if (video) video.pause();
+    else {
+      if (video) video.pause();
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    }
   });
 
-  function positionThumb(instant = false) {
-    const activeTab = tabs[topIdx];
-    if (!morphThumb || !activeTab) return;
-    if (instant) morphThumb.classList.add('no-anim');
-    morphThumb.style.width = `${activeTab.offsetWidth}px`;
-    morphThumb.style.transform = `translate3d(${activeTab.offsetLeft}px, 0, 0)`;
-    if (instant) {
-      void morphThumb.offsetWidth;
-      morphThumb.classList.remove('no-anim');
-    }
-  }
-
   function syncDeckVideo() {
+    const live = motionOk.matches && !document.hidden && !homeView.hidden && inView;
+    if (deckStage) deckStage.classList.toggle('is-live', live);
     if (!video || !videoCard) return;
-    const shouldPlay = motionOk.matches && !document.hidden && !homeView.hidden && inView && topIdx === 0;
-    if (shouldPlay) {
+    if (live && topIdx === 0) {
       video.muted = true;
       video.defaultMuted = true;
       const p = video.play();
@@ -208,110 +204,63 @@ const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + 
   function computeTarget() {
     if (!motionOk.matches) return 1;
     if (homeView.hidden) return currentP;
-    const vh = window.innerHeight || 800;
-    const maxScroll = document.documentElement.scrollHeight - vh;
-    if (maxScroll > 0 && window.scrollY >= maxScroll - 24) return 1;
+    if (cachedMaxScroll > 0 && window.scrollY >= cachedMaxScroll - 24) return 1;
     const top = stackSection.getBoundingClientRect().top;
-    const startY = vh * 0.96;
-    const endY = vh * (mobileMq.matches ? 0.44 : 0.34);
+    const startY = cachedVh * 0.96;
+    const endY = cachedVh * (mobileMq.matches ? 0.44 : 0.34);
     return clamp01((startY - top) / Math.max(1, startY - endY));
   }
 
   function clearInlineReveals() {
     stackSection.classList.remove('is-scrubbing');
-    if (morphBar) {
-      morphBar.style.width = '';
-      morphBar.style.transform = '';
-    }
-    if (ringFill) ringFill.style.strokeDashoffset = '0';
-    if (morphTabsWrap) {
-      morphTabsWrap.style.opacity = '1';
-      morphTabsWrap.style.transform = '';
-      morphTabsWrap.style.pointerEvents = 'auto';
-    }
-    if (morphLabel) {
-      morphLabel.style.opacity = '';
-      morphLabel.style.transform = '';
-    }
+    if (ruleEl) { ruleEl.style.transform = ''; ruleEl.style.opacity = ''; }
     if (metaEl) { metaEl.style.opacity = ''; metaEl.style.transform = ''; }
     if (mask1) { mask1.style.opacity = ''; mask1.style.transform = ''; }
-    if (mask2) { mask2.style.opacity = ''; mask2.style.transform = ''; }
     if (leadEl) { leadEl.style.opacity = ''; leadEl.style.transform = ''; }
+    if (controlsEl) { controlsEl.style.opacity = ''; controlsEl.style.transform = ''; }
     if (deckStage) { deckStage.style.opacity = ''; deckStage.style.transform = ''; }
-    if (deckAura) deckAura.style.opacity = '';
     cards.forEach(c => { c.style.transform = ''; c.style.opacity = ''; });
   }
 
   function renderProgress(p) {
-    const mobile = mobileMq.matches;
     if (!motionOk.matches || p >= 0.995) {
       clearInlineReveals();
       return;
     }
 
-    const morph = easeOutQuint(clamp01((p - 0.04) / 0.56));
-    const ringP = easeOutCubic(clamp01(p * 1.15));
-    if (ringFill) {
-      ringFill.style.strokeDashoffset = (RING_LEN * (1 - ringP)).toFixed(2);
+    const mobile = mobileMq.matches;
+    const ruleP = easeOutQuint(clamp01(p / 0.62));
+    if (ruleEl) {
+      ruleEl.style.transform = `scaleX(${ruleP.toFixed(4)})`;
+      ruleEl.style.opacity = (0.15 + 0.85 * ruleP).toFixed(3);
     }
 
-    if (morphBar) {
-      const wrapW = stackSection.clientWidth || 320;
-      const minW = Math.min(wrapW, mobile ? 174 : 216);
-      const curW = minW + (wrapW - minW) * morph;
-      morphBar.style.width = `${curW.toFixed(1)}px`;
-      morphBar.style.transform = `translate3d(0, ${((1 - morph) * -8).toFixed(2)}px, 0)`;
-    }
-
-    if (morphTabsWrap) {
-      const tabStart = mobile ? 0.56 : 0.34;
-      const tabsIn = clamp01((morph - tabStart) / (1 - tabStart));
-      const slideX = (1 - tabsIn) * (mobile ? 4 : 12);
-      morphTabsWrap.style.opacity = tabsIn.toFixed(3);
-      morphTabsWrap.style.transform = `translate3d(${slideX.toFixed(1)}px, 0, 0)`;
-      morphTabsWrap.style.pointerEvents = tabsIn > 0.65 ? 'auto' : 'none';
-    }
-
-    if (morphLabel) {
-      if (mobile) {
-        const labelOut = clamp01(1 - (morph - 0.14) / 0.42);
-        morphLabel.style.opacity = labelOut.toFixed(3);
-        morphLabel.style.transform = `translate3d(${((1 - labelOut) * -10).toFixed(1)}px, 0, 0)`;
-      } else {
-        morphLabel.style.opacity = '1';
-        morphLabel.style.transform = '';
-      }
-    }
-
-    const metaIn = easeOutCubic(clamp01((p - 0.12) / 0.44));
-    const l1 = easeOutQuint(clamp01((p - 0.16) / 0.48));
-    const l2 = easeOutQuint(clamp01((p - 0.24) / 0.48));
-    const leadIn = easeOutCubic(clamp01((p - 0.32) / 0.46));
+    const metaIn = easeOutCubic(clamp01((p - 0.08) / 0.44));
+    const l1 = easeOutQuint(clamp01((p - 0.14) / 0.48));
+    const leadIn = easeOutCubic(clamp01((p - 0.22) / 0.46));
+    const ctrlIn = easeOutCubic(clamp01((p - 0.28) / 0.46));
 
     if (metaEl) {
-      metaEl.style.opacity = (0.12 + 0.88 * metaIn).toFixed(3);
-      metaEl.style.transform = `translate3d(0, ${((1 - metaIn) * 12).toFixed(1)}px, 0)`;
+      metaEl.style.opacity = (0.14 + 0.86 * metaIn).toFixed(3);
+      metaEl.style.transform = `translate3d(0, ${((1 - metaIn) * 10).toFixed(1)}px, 0)`;
     }
     if (mask1) {
-      mask1.style.transform = `translate3d(0, ${((1 - l1) * 106).toFixed(1)}%, 0)`;
-      mask1.style.opacity = (0.1 + 0.9 * l1).toFixed(3);
-    }
-    if (mask2) {
-      mask2.style.transform = `translate3d(0, ${((1 - l2) * 106).toFixed(1)}%, 0)`;
-      mask2.style.opacity = (0.1 + 0.9 * l2).toFixed(3);
+      mask1.style.transform = `translate3d(0, ${((1 - l1) * 104).toFixed(1)}%, 0)`;
+      mask1.style.opacity = (0.12 + 0.88 * l1).toFixed(3);
     }
     if (leadEl) {
-      leadEl.style.transform = `translate3d(0, ${((1 - leadIn) * 16).toFixed(1)}px, 0)`;
-      leadEl.style.opacity = (0.08 + 0.92 * leadIn).toFixed(3);
+      leadEl.style.transform = `translate3d(0, ${((1 - leadIn) * 14).toFixed(1)}px, 0)`;
+      leadEl.style.opacity = (0.1 + 0.9 * leadIn).toFixed(3);
+    }
+    if (controlsEl) {
+      controlsEl.style.transform = `translate3d(0, ${((1 - ctrlIn) * 12).toFixed(1)}px, 0)`;
+      controlsEl.style.opacity = (0.1 + 0.9 * ctrlIn).toFixed(3);
     }
 
-    const deckIn = easeOutQuint(clamp01((p - 0.18) / 0.62));
+    const deckIn = easeOutQuint(clamp01((p - 0.16) / 0.64));
     if (deckStage) {
-      deckStage.style.opacity = (0.16 + 0.84 * deckIn).toFixed(3);
-      deckStage.style.transform = `translate3d(0, ${((1 - deckIn) * 28).toFixed(1)}px, 0) scale(${(0.955 + 0.045 * deckIn).toFixed(4)})`;
-    }
-    if (deckAura) {
-      deckAura.style.opacity = (deckIn * 0.88).toFixed(3);
+      deckStage.style.opacity = (0.2 + 0.8 * deckIn).toFixed(3);
+      deckStage.style.transform = `translate3d(0, ${((1 - deckIn) * 24).toFixed(1)}px, 0) scale(${(0.96 + 0.04 * deckIn).toFixed(4)})`;
     }
 
     if (!flipping) {
@@ -329,15 +278,12 @@ const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + 
         const pos = Number(c.dataset.pos);
         if (pos === 0) {
           c.style.transform = 'translate3d(0, 0, 0) scale(1) rotate(0deg)';
-          c.style.opacity = '1';
         } else if (pos === 1) {
           const s = 0.985 - (0.985 - s1) * deckIn;
           c.style.transform = `translate3d(${(p1x * deckIn).toFixed(2)}px, ${(p1y * deckIn).toFixed(2)}px, 0) scale(${s.toFixed(4)}) rotate(${(r1 * deckIn).toFixed(2)}deg)`;
-          c.style.opacity = (0.12 + 0.60 * deckIn).toFixed(3);
         } else {
           const s = 0.97 - (0.97 - s2) * deckIn;
           c.style.transform = `translate3d(${(p2x * deckIn).toFixed(2)}px, ${(p2y * deckIn).toFixed(2)}px, 0) scale(${s.toFixed(4)}) rotate(${(r2 * deckIn).toFixed(2)}deg)`;
-          c.style.opacity = (0.04 + 0.38 * deckIn).toFixed(3);
         }
       });
     }
@@ -345,7 +291,7 @@ const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + 
 
   function tickScroll() {
     rafId = 0;
-    if (homeView.hidden || document.hidden) return;
+    if (homeView.hidden || document.hidden || !nearView) return;
     targetP = computeTarget();
     const diff = targetP - currentP;
     if (Math.abs(diff) < 0.0012) {
@@ -353,7 +299,7 @@ const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + 
       renderProgress(currentP);
       return;
     }
-    currentP += diff * 0.14;
+    currentP += diff * 0.16;
     renderProgress(currentP);
     rafId = requestAnimationFrame(tickScroll);
   }
@@ -370,6 +316,22 @@ const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + 
     if (!rafId) rafId = requestAnimationFrame(tickScroll);
   }
 
+  function onScroll() { wakeScroll(false); }
+
+  function bindScroll(active) {
+    const shouldBind = active && !homeView.hidden && motionOk.matches;
+    if (shouldBind === scrollBound) return;
+    scrollBound = shouldBind;
+    if (shouldBind) {
+      refreshMetrics();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      wakeScroll(false);
+    } else {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    }
+  }
+
   function setDeck(next) {
     topIdx = ((next % cards.length) + cards.length) % cards.length;
     flipping = true;
@@ -380,16 +342,15 @@ const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + 
       c.style.opacity = '';
       c.dataset.pos = String((i - topIdx + cards.length) % cards.length);
     });
-    tabs.forEach((t, i) => {
+    pips.forEach((p, i) => {
       const on = i === topIdx;
-      t.classList.toggle('is-on', on);
-      t.setAttribute('aria-selected', String(on));
+      p.classList.toggle('is-on', on);
+      p.setAttribute('aria-selected', String(on));
     });
-    if (morphChapter) morphChapter.textContent = chapterNames[topIdx];
+    if (countEl) countEl.textContent = `0${topIdx + 1} / 0${cards.length}`;
     if (deckStage) deckStage.dataset.active = String(topIdx);
-    positionThumb(false);
     syncDeckVideo();
-    flipTimer = setTimeout(() => { flipping = false; }, 540);
+    flipTimer = setTimeout(() => { flipping = false; }, 480);
   }
 
   deck.addEventListener('click', e => {
@@ -400,7 +361,9 @@ const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + 
     if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); setDeck(topIdx + 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); setDeck(topIdx - 1); }
   });
-  tabs.forEach(t => t.addEventListener('click', () => setDeck(Number(t.dataset.deck))));
+  prevBtn?.addEventListener('click', () => setDeck(topIdx - 1));
+  nextBtn?.addEventListener('click', () => setDeck(topIdx + 1));
+  pips.forEach(p => p.addEventListener('click', () => setDeck(Number(p.dataset.deck))));
 
   let swipe = null;
   deck.addEventListener('touchstart', e => {
@@ -419,36 +382,48 @@ const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + 
       inView = entry.isIntersecting;
       syncDeckVideo();
     }, { threshold: 0.15 }).observe(deck);
+
+    new IntersectionObserver(([entry]) => {
+      nearView = entry.isIntersecting;
+      bindScroll(nearView);
+    }, { rootMargin: '260px 0px 260px 0px' }).observe(stackSection);
   } else {
     inView = true;
+    nearView = true;
     syncDeckVideo();
+    bindScroll(true);
   }
 
-  window.addEventListener('scroll', () => wakeScroll(false), { passive: true });
   window.addEventListener('resize', () => {
-    positionThumb(true);
-    wakeScroll(true);
+    refreshMetrics();
+    if (nearView) wakeScroll(true);
   }, { passive: true });
   mobileMq.addEventListener?.('change', () => {
-    positionThumb(true);
+    refreshMetrics();
+    if (nearView) wakeScroll(true);
+  });
+  motionOk.addEventListener?.('change', () => {
+    bindScroll(nearView);
     wakeScroll(true);
   });
-  motionOk.addEventListener?.('change', () => wakeScroll(true));
   window.addEventListener('portfolio:navigate', () => {
     paintHomeClock(true);
     syncDeckVideo();
-    requestAnimationFrame(() => {
-      positionThumb(true);
-      wakeScroll(true);
-    });
+    if (homeView.hidden) {
+      bindScroll(false);
+    } else {
+      requestAnimationFrame(() => {
+        refreshMetrics();
+        bindScroll(nearView);
+        wakeScroll(true);
+      });
+    }
   });
 
-  // Initial sync once layout & fonts are ready.
   requestAnimationFrame(() => {
-    positionThumb(true);
+    refreshMetrics();
     wakeScroll(true);
   });
-  document.fonts?.ready?.then(() => positionThumb(true));
 })();
 
 // A file opened directly in Finder has no server to resolve the public paths.
