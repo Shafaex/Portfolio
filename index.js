@@ -642,37 +642,37 @@ document.addEventListener('click', event => {
 const gallery = [
   {
     date: 'Sep 4, 2025',
-    title: 'In the sunlight',
-    note: 'Bought this MacBook with my own money. Shifting from Windows to Mac was my best decision.',
+    title: 'Goodbye, Windows',
+    note: 'I bought this MacBook with my own money almost four years back. Still one of my favorite decisions.',
     alt: 'A closed laptop with a colorful cover in a patch of sunlight',
     swatches: ['#e8604c', '#f38b6b', '#9ad0e6', '#16468b']
   },
   {
     date: 'Aug 19, 2026',
-    title: 'Sunset',
-    note: 'Took this from a moving bus heading home from NSU.',
+    title: 'On the way home',
+    note: 'Caught this sunset through a moving bus window on my way back from NSU.',
     alt: 'An orange sunset above silhouetted treetops',
     position: '50% 68%',
     swatches: ['#ff6a2b', '#ff9a52', '#9f6c78', '#1d1a1a']
   },
   {
     date: 'Jun 27, 2024',
-    title: 'Overhead',
-    note: 'I always love taking plane photos from the ground.',
+    title: 'Always looking up',
+    note: 'I have a thing for photographing planes from the ground. My camera roll probably gives it away.',
     alt: 'An airplane seen from below against a cloudy sky',
     swatches: ['#c9d8e6', '#8ea0b2', '#5d6875', '#1c2026']
   },
   {
     date: 'Oct 22, 2026',
-    title: 'City at dusk',
-    note: 'Taken from my room window. That evening was pink for real.',
+    title: 'From my window',
+    note: 'The view from my room one evening. And yes, the sky really was that pink.',
     alt: 'Lights in apartment windows beneath a pink evening sky',
     swatches: ['#f59bc9', '#d279a7', '#6f4460', '#17171a']
   },
   {
     date: 'Jan 18, 2026',
-    title: 'At my desk',
-    note: 'Wanted these two for a long time and finally bought them with my own money.',
+    title: 'Off the wishlist',
+    note: "I'd wanted these two for the longest time. Finally buying them with my own money felt pretty good.",
     alt: 'White keyboard and mouse on a black patterned desk mat',
     position: '50% 85%',
     rotateProof: true,
