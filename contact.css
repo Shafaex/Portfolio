@@ -464,16 +464,18 @@
   justify-content: space-between;
   padding-top: 12px;
   border-top: 1px solid rgb(255 255 255 / 10%);
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: .09em;
+  font-size: 11px;
+  font-weight: 540;
+  letter-spacing: -.01em;
   color: rgb(255 255 255 / 58%);
 }
-.ct-badge-barcode {
-  width: 64px;
-  height: 14px;
-  fill: currentColor;
-  stroke: none;
+.ct-badge-nfc {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
   opacity: .72;
   display: block;
 }
@@ -605,7 +607,7 @@
 
 /* ===== Bottom: Left-Aligned Minimal Social Row under Lanyard Card ===== */
 .contact-profiles {
-  margin-top: 20px;
+  margin-top: 34px;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -697,7 +699,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     justify-items: start;
     gap: 2px 16px;
-    margin-top: 18px;
+    margin-top: 28px;
   }
   .contact-profiles a { font-size: 13.5px; min-height: 42px; }
 }
