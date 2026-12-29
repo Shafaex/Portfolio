@@ -943,15 +943,30 @@
       <div class="br-studio">
         <div class="print-stage br-stage">
           <div class="br-top-bar">
-            <div class="br-surf-dots" id="br-surf" role="group" aria-label="Studio lighting">
-              <button type="button" class="br-sdot brand" data-surf="brand" aria-pressed="true" aria-label="Brand backdrop"></button>
-              <button type="button" class="br-sdot dark" data-surf="dark" aria-pressed="false" aria-label="Dark studio"></button>
-              <button type="button" class="br-sdot light" data-surf="light" aria-pressed="false" aria-label="Gallery white"></button>
+            <span class="br-drag-hint" aria-hidden="true">
+              <svg viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M5 4.5 2 8l3 3.5M11 4.5 14 8l-3 3.5M2.5 8h11"/></svg>
+              Drag to fold
+            </span>
+            <div class="br-top-right">
+              <div class="br-surf-dots" id="br-surf" role="group" aria-label="Studio lighting">
+                <button type="button" class="br-sdot brand" data-surf="brand" aria-pressed="true" aria-label="Brand backdrop"></button>
+                <button type="button" class="br-sdot dark" data-surf="dark" aria-pressed="false" aria-label="Dark studio"></button>
+                <button type="button" class="br-sdot light" data-surf="light" aria-pressed="false" aria-label="Gallery white"></button>
+              </div>
+              <button type="button" class="br-gbtn" id="br-guides" aria-pressed="false">Guides</button>
             </div>
-            <button type="button" class="br-gbtn" id="br-guides" aria-pressed="false">Guides</button>
           </div>
 
-          <div class="br-scene-host"></div>
+          <div class="br-scene-host">
+            <button type="button" class="br-peek prev" id="br-peek-prev" aria-label="Previous sample">
+              <img width="324" height="252" decoding="async" alt="" draggable="false">
+              <span>Sample 4</span>
+            </button>
+            <button type="button" class="br-peek next" id="br-peek-next" aria-label="Next sample">
+              <img width="324" height="252" decoding="async" alt="" draggable="false">
+              <span>Sample 2</span>
+            </button>
+          </div>
         </div>
 
         <div class="br-console" aria-label="Brochure controls">
