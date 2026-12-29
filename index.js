@@ -1734,6 +1734,7 @@ const foldSlider = find('#br-slider');
 const brPct = find('#br-pct');
 const brPresets = all('#br-presets button[data-fold]');
 const brDeck = find('#br-deck');
+const brSampleIdx = find('#br-sample-idx');
 const brEdName = find('#br-ed-name');
 const brSwatches = find('#br-swatches');
 const brSurfBtns = all('#br-surf button[data-surf]');
@@ -1830,6 +1831,9 @@ function selectPrint(print, animate = true) {
     for (const thumb of brDeck.querySelectorAll('.br-thumb')) {
       thumb.setAttribute('aria-pressed', String(thumb.dataset.sample === print.label));
     }
+  }
+  if (brSampleIdx) {
+    brSampleIdx.textContent = '0' + (prints.indexOf(print) + 1) + ' / 0' + prints.length;
   }
   if (brEdName) brEdName.textContent = print.label;
   if (brSwatches) {
@@ -1953,21 +1957,11 @@ if (brDeck) {
     btn.className = 'br-thumb';
     btn.dataset.sample = print.label;
     btn.style.setProperty('--sw', print.ink);
-    const wrap = document.createElement('div');
-    wrap.className = 'br-thumb-img';
-    const im = new Image(324, 252);
-    im.src = print.src;
-    im.alt = print.label + ' brochure spread';
-    im.loading = 'lazy';
-    im.draggable = false;
-    wrap.append(im);
-    const lbl = document.createElement('div');
-    lbl.className = 'br-thumb-lbl';
     const dot = document.createElement('i');
+    dot.setAttribute('aria-hidden', 'true');
     const txt = document.createElement('span');
     txt.textContent = print.label;
-    lbl.append(dot, txt);
-    btn.append(wrap, lbl);
+    btn.append(dot, txt);
     btn.addEventListener('click', () => selectPrint(print, true));
     brDeck.append(btn);
   });
