@@ -1708,9 +1708,9 @@ footer { margin-top: clamp(128px, 15vw, 208px); }
 }
 .print-card-shell {
   --pc-pad: clamp(14px, 3.6cqi, 18px);
-  --stock-a: #7dc93d;
-  --stock-b: #4f9a20;
-  --foot-bg: #12210b;
+  --stock-a: #2b95ff;
+  --stock-b: #0660d6;
+  --foot-bg: #09182e;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -1728,13 +1728,13 @@ footer { margin-top: clamp(128px, 15vw, 208px); }
   box-shadow: 0 18px 38px -22px rgb(17 24 18 / 22%);
 }
 .print-stage {
-  --stock-a: #7dc93d;
-  --stock-b: #4f9a20;
-  --fold: -34deg;
-  --tx: -4.2%;
-  --rx: 7.5deg;
+  --stock-a: #2b95ff;
+  --stock-b: #0660d6;
+  --fold: -47.4deg;
+  --tx: -8.6%;
+  --rx: 5.8deg;
   --ry: 0deg;
-  --rz: -2deg;
+  --rz: -2.3deg;
   --shade: .34;
   --crease-op: .72;
   --spine-op: 0;

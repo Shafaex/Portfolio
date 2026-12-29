@@ -1509,10 +1509,10 @@ navigate();
 })();
 
 const prints = [
-  {name: 'Green', file: 1, ink: '#65b52e', stockA: '#7dc93d', stockB: '#4f9a20', foot: '#12210b'},
   {name: 'Blue', file: 3, ink: '#0a84ff', stockA: '#2b95ff', stockB: '#0660d6', foot: '#09182e'},
+  {name: 'Red', file: 2, ink: '#ef3143', stockA: '#f54957', stockB: '#c41628', foot: '#280b10'},
   {name: 'Orange', file: 4, ink: '#ff7514', stockA: '#ff8a2b', stockB: '#d95404', foot: '#281307'},
-  {name: 'Red', file: 2, ink: '#ef3143', stockA: '#f54957', stockB: '#c41628', foot: '#280b10'}
+  {name: 'Green', file: 1, ink: '#65b52e', stockA: '#7dc93d', stockB: '#4f9a20', foot: '#12210b'}
 ].map(print => ({
   ...print,
   title: 'Corporate bi-fold',
@@ -1544,8 +1544,9 @@ function applyPrintFold(stage, openVal) {
   const u = Math.min(1, rad / (Math.PI * 0.52));
   const smoothU = u * u * (3 - 2 * u);
   const tx = -25 * smoothU;
-  const rz = -2.2 * Math.sin(clamped * Math.PI * 0.78);
-  const rx = 5.5 + 2.8 * Math.sin(clamped * Math.PI);
+  // Dead straight (0deg) when fully Open (clamped = 1); gentle natural tilt when Standing
+  const rz = -2.4 * Math.sin(clamped * Math.PI);
+  const rx = 4.5 * closed + 4.0 * Math.sin(clamped * Math.PI);
   // Subtle natural valley shading on back cover; front inner crease fades cleanly to 0 when closed
   const shade = 0.08 + 0.64 * Math.sin(Math.min(Math.PI / 2, rad));
   const creaseOp = Math.max(0, Math.min(1, (clamped - 0.34) / 0.42));
@@ -1557,6 +1558,7 @@ function applyPrintFold(stage, openVal) {
   stage.style.setProperty('--tx', tx.toFixed(2) + '%');
   stage.style.setProperty('--rz', rz.toFixed(2) + 'deg');
   stage.style.setProperty('--rx', rx.toFixed(2) + 'deg');
+  if (clamped >= 0.96) stage.style.setProperty('--ry', '0deg');
   stage.style.setProperty('--shade', shade.toFixed(3));
   stage.style.setProperty('--crease-op', creaseOp.toFixed(3));
   stage.style.setProperty('--spine-op', spineOp.toFixed(3));
@@ -1571,7 +1573,7 @@ function applyPrintFold(stage, openVal) {
   }
 
   if (stage === printCardStage && printFoldSeg) {
-    const step = clamped < 0.34 ? 0 : (clamped > 0.85 ? 2 : 1);
+    const step = clamped < 0.28 ? 0 : (clamped > 0.85 ? 2 : 1);
     printFoldSeg.style.setProperty('--step', step);
     printFoldBtns.forEach((btn, i) => btn.setAttribute('aria-pressed', i === step));
   }
@@ -1642,7 +1644,7 @@ function wirePrintStage(stage) {
       id: event.pointerId,
       x: event.clientX,
       y: event.clientY,
-      startOpen: printState.get(stage) ?? 0.72,
+      startOpen: printState.get(stage) ?? 0.57,
       active: false
     };
     scene.setPointerCapture?.(event.pointerId);
@@ -1651,6 +1653,11 @@ function wirePrintStage(stage) {
   scene.addEventListener('pointermove', event => {
     if (!drag || event.pointerId !== drag.id) {
       if (!drag && event.pointerType === 'mouse' && printFinePointer.matches && printMotionOk.matches) {
+        const curOpen = printState.get(stage) ?? 0.57;
+        if (curOpen >= 0.96) {
+          stage.style.setProperty('--ry', '0deg');
+          return;
+        }
         const rect = scene.getBoundingClientRect();
         if (rect.width > 0) {
           const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
@@ -1683,7 +1690,7 @@ function wirePrintStage(stage) {
     drag = null;
     stage.classList.remove('dragging');
     if (wasActive) {
-      const cur = printState.get(stage) ?? 0.72;
+      const cur = printState.get(stage) ?? 0.57;
       if (cur < 0.14) applyPrintFold(stage, 0);
       else if (cur > 0.88) applyPrintFold(stage, 1);
     }
@@ -1716,7 +1723,7 @@ window.addEventListener('portfolio:navigate', preloadPrints);
 preloadPrints();
 
 selectPrint(prints[0], false);
-if (printCardStage) applyPrintFold(printCardStage, 0.72);
+if (printCardStage) applyPrintFold(printCardStage, 0.57);
 
 printFoldBtns.forEach(btn => {
   btn.addEventListener('click', () => {
