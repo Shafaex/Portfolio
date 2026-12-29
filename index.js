@@ -865,8 +865,8 @@ function syncGalleryEdgeBleed() {
   const totalW = cardW * snapCards.length + gap * (snapCards.length - 1);
   const rawBleed = Math.max(0, (totalW - vw) / 2);
   if (rawBleed > 4) {
-    // Include ~6px safety for the 2deg card tilt, capped so text always has generous reading width
-    const safe = Math.min(Math.round(rawBleed + 6), Math.round(cardW * 0.34));
+    // Keep text cleanly ~7-9px from the viewport edge (accounting for .snap-back's own 15px padding).
+    const safe = Math.max(0, Math.min(Math.round(rawBleed - 6), Math.round(cardW * 0.34)));
     strip.style.setProperty('--edge-bleed', safe + 'px');
     strip.classList.add('has-edge-bleed');
   } else {
