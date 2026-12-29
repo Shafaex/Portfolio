@@ -640,11 +640,39 @@ document.addEventListener('click', event => {
 });
 
 const gallery = [
-  {title:'In the sunlight', alt:'A closed laptop with a colorful cover in a patch of sunlight'},
-  {title:'Sunset', alt:'An orange sunset above silhouetted treetops', position:'50% 68%'},
-  {title:'Overhead', alt:'An airplane seen from below against a cloudy sky'},
-  {title:'City at dusk', alt:'Lights in apartment windows beneath a pink evening sky'},
-  {title:'At my desk', alt:'White keyboard and mouse on a black patterned desk mat', position:'50% 85%'}
+  {
+    title: 'In the sunlight',
+    note: 'Warm afternoon light across my laptop cover.',
+    alt: 'A closed laptop with a colorful cover in a patch of sunlight',
+    swatches: ['#e8604c', '#f38b6b', '#9ad0e6', '#16468b']
+  },
+  {
+    title: 'Sunset',
+    note: 'Bright orange sky right above the treeline.',
+    alt: 'An orange sunset above silhouetted treetops',
+    position: '50% 68%',
+    swatches: ['#ff6a2b', '#ff9a52', '#9f6c78', '#1d1a1a']
+  },
+  {
+    title: 'Overhead',
+    note: 'A plane cutting straight through soft clouds.',
+    alt: 'An airplane seen from below against a cloudy sky',
+    swatches: ['#c9d8e6', '#8ea0b2', '#5d6875', '#1c2026']
+  },
+  {
+    title: 'City at dusk',
+    note: 'Warm apartment windows under a pink evening sky.',
+    alt: 'Lights in apartment windows beneath a pink evening sky',
+    swatches: ['#f59bc9', '#d279a7', '#6f4460', '#17171a']
+  },
+  {
+    title: 'At my desk',
+    note: 'Clean white tools on a topographic mat.',
+    alt: 'White keyboard and mouse on a black patterned desk mat',
+    position: '50% 85%',
+    rotateProof: true,
+    swatches: ['#ecece9', '#9b9d9e', '#36383b', '#111214']
+  }
 ].map((photo, index) => ({
   ...photo,
   src: 'IMG/web/home/' + (index + 1) + '.webp',
@@ -664,20 +692,168 @@ function picture(item) {
 }
 
 const strip = find('.filmstrip');
+const snapFinePointer = matchMedia('(hover: hover) and (pointer: fine)');
+const snapCards = [];
+
 gallery.forEach((photo, index) => {
-  const card = document.createElement('button');
-  card.type = 'button';
+  const card = document.createElement('div');
   card.className = 'snapshot';
-  card.setAttribute('aria-label', 'Enlarge photo ' + (index + 1) + ': ' + photo.alt);
-  const img = new Image();
-  img.alt = '';
-  img.draggable = false;
-  img.decoding = 'sync';
-  if (photo.position) img.style.objectPosition = photo.position;
-  img.src = photo.preview;
-  card.append(img);
-  card.addEventListener('click', () => showPhoto(index));
+  card.tabIndex = 0;
+  card.setAttribute('role', 'button');
+  card.setAttribute('aria-pressed', 'false');
+  card.setAttribute('aria-label', 'Flip photo ' + (index + 1) + ': ' + photo.title);
+
+  const tilt = document.createElement('div');
+  tilt.className = 'snap-tilt';
+
+  const flipper = document.createElement('div');
+  flipper.className = 'snap-flipper';
+
+  // Front face (clean photograph + subtle desktop hover glint)
+  const front = document.createElement('div');
+  front.className = 'snap-face snap-front';
+  const frontImg = new Image();
+  frontImg.alt = '';
+  frontImg.draggable = false;
+  frontImg.decoding = 'sync';
+  if (photo.position) frontImg.style.objectPosition = photo.position;
+  frontImg.src = photo.preview;
+  const glint = document.createElement('div');
+  glint.className = 'snap-glint';
+  glint.setAttribute('aria-hidden', 'true');
+  front.append(frontImg, glint);
+
+  // Back face (Monograph card: clean inset proof + 4-tone color bar + caption + View full)
+  const back = document.createElement('div');
+  back.className = 'snap-face snap-back';
+
+  const proof = document.createElement('div');
+  proof.className = 'snap-proof' + (photo.rotateProof ? ' is-rot90' : '');
+  proof.setAttribute('aria-hidden', 'true');
+  const proofImg = new Image();
+  proofImg.alt = '';
+  proofImg.draggable = false;
+  proofImg.loading = 'lazy';
+  if (!photo.rotateProof && photo.position) proofImg.style.objectPosition = photo.position;
+  proofImg.src = photo.preview;
+  proof.append(proofImg);
+
+  const tones = document.createElement('div');
+  tones.className = 'snap-tones';
+  tones.setAttribute('aria-hidden', 'true');
+  photo.swatches.forEach(color => {
+    const seg = document.createElement('i');
+    seg.style.background = color;
+    tones.append(seg);
+  });
+
+  const copy = document.createElement('div');
+  copy.className = 'snap-copy';
+  const titleEl = document.createElement('strong');
+  titleEl.textContent = photo.title;
+  const noteEl = document.createElement('p');
+  noteEl.textContent = photo.note;
+  copy.append(titleEl, noteEl);
+
+  const foot = document.createElement('div');
+  foot.className = 'snap-foot';
+  const hint = document.createElement('span');
+  hint.className = 'snap-hint';
+  hint.textContent = 'Tap to flip';
+  const zoomBtn = document.createElement('button');
+  zoomBtn.type = 'button';
+  zoomBtn.className = 'snap-zoom';
+  zoomBtn.setAttribute('aria-label', 'View full photo: ' + photo.title);
+  zoomBtn.innerHTML = 'View full <svg aria-hidden="true"><use href="#i-up"/></svg>';
+  zoomBtn.addEventListener('pointerdown', event => event.stopPropagation());
+  zoomBtn.addEventListener('click', event => {
+    event.stopPropagation();
+    showPhoto(index);
+  });
+  foot.append(hint, zoomBtn);
+
+  back.append(proof, tones, copy, foot);
+  flipper.append(front, back);
+  tilt.append(flipper);
+  card.append(tilt);
+
+  let flipped = false;
+  function setFlipped(next) {
+    flipped = !!next;
+    card.classList.toggle('is-flipped', flipped);
+    card.setAttribute('aria-pressed', String(flipped));
+  }
+  snapCards.push({card, setFlipped});
+
+  // Cursor glint tracking on desktop hover
+  card.addEventListener('pointermove', event => {
+    if (!snapFinePointer.matches || event.pointerType !== 'mouse') return;
+    const rect = card.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    card.style.setProperty('--mx', (((event.clientX - rect.left) / rect.width) * 100).toFixed(1) + '%');
+    card.style.setProperty('--my', (((event.clientY - rect.top) / rect.height) * 100).toFixed(1) + '%');
+  });
+
+  // Elastic rubber-band peek drag on desktop fine pointers + clean click/tap flip everywhere
+  let drag = null;
+  let resetTimer = 0;
+  card.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || event.target.closest('button')) return;
+    const allowDrag = snapFinePointer.matches && event.pointerType === 'mouse';
+    drag = {id: event.pointerId, sx: event.clientX, sy: event.clientY, moved: false, allowDrag};
+    if (allowDrag) {
+      clearTimeout(resetTimer);
+      card.style.transition = '';
+      card.setPointerCapture?.(event.pointerId);
+    }
+  });
+  card.addEventListener('pointermove', event => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const dx = event.clientX - drag.sx;
+    const dy = event.clientY - drag.sy;
+    if (!drag.moved && Math.hypot(dx, dy) > 6) {
+      drag.moved = true;
+      if (drag.allowDrag) card.classList.add('is-grabbed');
+    }
+    if (!drag.moved || !drag.allowDrag) return;
+    const ex = dx / (1 + Math.abs(dx) / 82);
+    const ey = dy / (1 + Math.abs(dy) / 64);
+    card.style.transform = 'translate3d(' + ex.toFixed(1) + 'px,' + ey.toFixed(1) + 'px,0)';
+  });
+  function endSnapDrag(event) {
+    if (!drag || (event && event.pointerId !== drag.id)) return;
+    const wasMoved = drag.moved;
+    const wasDrag = drag.allowDrag;
+    drag = null;
+    card.classList.remove('is-grabbed');
+    if (!wasMoved) {
+      setFlipped(!flipped);
+      return;
+    }
+    if (wasDrag) {
+      card.style.transition = 'transform .46s cubic-bezier(.22, 1.22, .36, 1)';
+      card.style.transform = 'translate3d(0,0,0)';
+      resetTimer = setTimeout(() => { card.style.transition = ''; card.style.transform = ''; }, 480);
+    }
+  }
+  card.addEventListener('pointerup', endSnapDrag);
+  card.addEventListener('pointercancel', endSnapDrag);
+  card.addEventListener('lostpointercapture', endSnapDrag);
+  card.addEventListener('keydown', event => {
+    if (event.target !== card) return;
+    if (event.key === ' ' || event.key === 'Enter') {
+      event.preventDefault();
+      setFlipped(!flipped);
+    }
+  });
+
   strip.append(card);
+});
+
+window.addEventListener('portfolio:navigate', () => {
+  if (find('#view-home')?.hidden) {
+    snapCards.forEach(({setFlipped}) => setFlipped(false));
+  }
 });
 
 const caption = find('#caption');

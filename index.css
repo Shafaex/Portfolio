@@ -166,21 +166,208 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
 .filmstrip { display: flex; gap: clamp(24px,2.75vw,48px); justify-content: center; padding: 28px 0 36px; }
 .snapshot {
   --tilt: 2deg;
+  --cur-tilt: var(--tilt);
+  --lift: 0px;
+  --sc: 1;
   position: relative;
   flex: 0 0 clamp(194px,19.6vw,365px);
   aspect-ratio: 4/5;
-  overflow: hidden;
-  border-radius: clamp(14px,1.25vw,22px);
-  transform: rotate(var(--tilt));
-  transition: transform .42s cubic-bezier(.2,.76,.3,1),box-shadow .35s;
-  cursor: zoom-in;
-  background: var(--surface);
+  perspective: 1100px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  outline: none;
+  z-index: 1;
+  will-change: transform;
 }
 .snapshot:nth-child(2),.snapshot:nth-child(5) { --tilt: -2deg; }
+.snapshot.is-grabbed { z-index: 20; }
+.snapshot:focus-visible .snap-flipper {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.snap-tilt {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform: translate3d(0, var(--lift), 0) rotate(var(--cur-tilt)) scale(var(--sc));
+  transition: transform .42s cubic-bezier(.22, 1, .36, 1);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.snap-flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: clamp(14px,1.25vw,22px);
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform .62s cubic-bezier(.22, 1.14, .36, 1);
+  will-change: transform;
+}
+.snapshot.is-flipped .snap-flipper { transform: rotateY(180deg); }
+.snap-face {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.snap-front {
+  background: var(--surface);
+  box-shadow: 0 12px 28px -14px rgb(0 0 0 / 42%);
+}
+:root[data-theme="light"] .snap-front {
+  box-shadow: 0 12px 28px -14px rgb(17 18 20 / 20%);
+}
+.snap-front img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.snap-glint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle 220px at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 22%), transparent 64%);
+  transition: opacity .26s ease;
+}
+.snap-back {
+  transform: rotateY(180deg);
+  background: #121316;
+  border: 1px solid rgb(255 255 255 / 10%);
+  box-shadow: 0 16px 34px -16px rgb(0 0 0 / 58%);
+  color: #f4f5f7;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(11px, 1.25vw, 16px);
+  gap: clamp(8px, .9vw, 11px);
+  text-align: left;
+}
+:root[data-theme="light"] .snap-back {
+  background: #f9f7f2;
+  border: 1px solid rgb(17 18 20 / 9%);
+  box-shadow: 0 14px 30px -16px rgb(17 18 20 / 16%);
+  color: #151619;
+}
+.snap-proof {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 76px;
+  border-radius: clamp(8px, .85vw, 11px);
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 10%);
+  background: var(--surface);
+  pointer-events: none;
+}
+:root[data-theme="light"] .snap-proof { border-color: rgb(17 18 20 / 8%); }
+.snap-proof img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.snap-proof.is-rot90 { container-type: size; }
+.snap-proof.is-rot90 img {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: 100cqh;
+  height: 100cqw;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 56%;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+.snap-tones {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: 5px;
+  gap: 2px;
+  flex: none;
+}
+.snap-tones i { display: block; border-radius: 99px; }
+.snap-copy { flex: none; }
+.snap-copy strong {
+  display: block;
+  font-size: clamp(12.5px, 1.2vw, 15.5px);
+  font-weight: 630;
+  letter-spacing: -.022em;
+  line-height: 1.22;
+}
+.snap-copy p {
+  margin-top: 3px;
+  font-size: clamp(10.5px, .95vw, 12.5px);
+  line-height: 1.42;
+  opacity: .68;
+}
+.snap-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.snap-hint {
+  font-size: clamp(9.5px, .82vw, 11px);
+  opacity: .46;
+  white-space: nowrap;
+}
+.snap-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: clamp(24px, 2.2vw, 29px);
+  padding: 0 clamp(9px, .95vw, 12px);
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 16%);
+  background: rgb(255 255 255 / 10%);
+  color: inherit;
+  font-size: clamp(10px, .88vw, 11.5px);
+  font-weight: 570;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform .18s var(--ease-out), background .18s ease;
+}
+.snap-zoom svg { width: 10px; height: 10px; }
+.snap-zoom:hover { transform: translateY(-1px); background: rgb(255 255 255 / 16%); }
+:root[data-theme="light"] .snap-zoom {
+  border-color: rgb(17 18 20 / 13%);
+  background: rgb(17 18 20 / 6%);
+}
+:root[data-theme="light"] .snap-zoom:hover { background: rgb(17 18 20 / 11%); }
 .picture { position: relative; display: block; overflow: hidden; width: 100%; }
-.snapshot img { position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; }
-@media (hover:hover) {
-  .snapshot:hover { transform: translateY(-7px) scale(1.035); box-shadow: 0 12px 26px #0002; }
+@media (hover:hover) and (pointer:fine) {
+  .snapshot:not(.is-flipped):not(.is-grabbed):hover .snap-tilt {
+    --lift: -9px;
+    --sc: 1.035;
+    --cur-tilt: 0deg;
+  }
+  .snapshot:not(.is-flipped):hover .snap-glint { opacity: 1; }
+}
+@media (max-width: 600px) {
+  .snap-back { padding: 10px; gap: 6px; }
+  .snap-copy p {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .snap-hint { display: none; }
+  .snap-foot { justify-content: flex-end; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snap-flipper, .snap-tilt { transition-duration: .01ms; }
 }
 .eyebrow { display: flex; align-items: center; gap: var(--icon-gap); font-weight: 590; font-size: 15px; letter-spacing: -.015em; }
 .eyebrow svg { color: var(--muted); }
