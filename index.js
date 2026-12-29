@@ -1734,13 +1734,9 @@ const foldSlider = find('#br-slider');
 const brPct = find('#br-pct');
 const brPresets = all('#br-presets button[data-fold]');
 const brDeck = find('#br-deck');
-const brSampleIdx = find('#br-sample-idx');
-const brEdName = find('#br-ed-name');
 const brSwatches = find('#br-swatches');
 const brSurfBtns = all('#br-surf button[data-surf]');
 const brGuidesBtn = find('#br-guides');
-const brPeekPrev = find('#br-peek-prev');
-const brPeekNext = find('#br-peek-next');
 const printFoldSeg = find('.print-fold-seg');
 const printFoldBtns = printFoldSeg ? [...printFoldSeg.querySelectorAll('button')] : [];
 
@@ -1834,27 +1830,6 @@ function selectPrint(print, animate = true) {
       thumb.setAttribute('aria-pressed', String(thumb.dataset.sample === print.label));
     }
   }
-  const activeIdx = prints.indexOf(print);
-  if (brSampleIdx) {
-    brSampleIdx.textContent = '0' + (activeIdx + 1) + ' / 0' + prints.length;
-  }
-  if (brPeekPrev && brPeekNext) {
-    const prevP = prints[(activeIdx - 1 + prints.length) % prints.length];
-    const nextP = prints[(activeIdx + 1) % prints.length];
-    const prevImg = brPeekPrev.querySelector('img');
-    const nextImg = brPeekNext.querySelector('img');
-    const prevLbl = brPeekPrev.querySelector('span');
-    const nextLbl = brPeekNext.querySelector('span');
-    if (prevImg) prevImg.src = prevP.src;
-    if (nextImg) nextImg.src = nextP.src;
-    if (prevLbl) prevLbl.textContent = prevP.label;
-    if (nextLbl) nextLbl.textContent = nextP.label;
-    brPeekPrev.setAttribute('aria-label', 'Switch to ' + prevP.label);
-    brPeekNext.setAttribute('aria-label', 'Switch to ' + nextP.label);
-    brPeekPrev.onclick = () => selectPrint(prevP, true);
-    brPeekNext.onclick = () => selectPrint(nextP, true);
-  }
-  if (brEdName) brEdName.textContent = print.label;
   if (brSwatches) {
     brSwatches.replaceChildren(...print.palette.map(hex => {
       const chip = document.createElement('button');
