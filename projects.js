@@ -79,10 +79,9 @@
   preloadMobile();
 
   let currentIdx = 0;
-  initTour({project, device, picker, track, screens, update(screen, index) {
+  initTour({project, device, picker, track, companion: iphoneTrack, screens, update(screen, index) {
     currentIdx = index;
     picker.style.setProperty('--step', index);
-    if (iphoneTrack) iphoneTrack.style.setProperty('--step', index);
     if (urlEl) urlEl.textContent = urls[index] || urls[0];
   }});
 
@@ -117,7 +116,7 @@
 
 // Both tours share one gesture model. The phone and the browser are
 // independent, including during a fast swipe or a change of page.
-function initTour({project, device, picker, track, screens, update}) {
+function initTour({project, device, picker, track, companion = null, screens, update}) {
   screens.forEach(({button}, index) => button.onclick = () => select(index));
   const last = screens.length - 1;
   let active = -1;
@@ -125,6 +124,7 @@ function initTour({project, device, picker, track, screens, update}) {
   let drag = null;
   let suppressClick = false;
   let motion = null;
+  let companionMotion = null;
   let pending = null;
   let width = 0;
 
@@ -146,6 +146,7 @@ function initTour({project, device, picker, track, screens, update}) {
   // WebKit rounds the reference box of percentage transforms. Use the
   // actual fractional width so the last image aligns as closely as the first.
   const transform = position => 'translate3d(' + (-width * position) + 'px,0,0)';
+  const companionTransform = position => 'translate3d(' + (-position * 100) + '%,0,0)';
   const clamp = n => Math.max(0, Math.min(last, n));
   function position() {
     const matrix = getComputedStyle(track).transform;
@@ -154,24 +155,29 @@ function initTour({project, device, picker, track, screens, update}) {
   function stop() {
     motion?.cancel();
     motion = null;
+    companionMotion?.cancel();
+    companionMotion = null;
   }
   function settle(from, speed = 0) {
     stop();
     track.style.transform = transform(target);
+    if (companion) companion.style.transform = companionTransform(target);
     const delta = target - from;
     if (!scrollLinkedHeader.matches || !track.animate || Math.abs(delta) < .001) {
       describe(target);
       return;
     }
-    // A direct feature choice skips unrelated intermediate screenshots.
+    // A direct non-adjacent jump cross-settles crisply on both desktop and companion.
     if (Math.abs(delta) > 1.05) {
       describe(target);
-      motion = track.animate([{opacity:.78}, {opacity:1}], {duration:165, easing:'ease-out'});
+      motion = track.animate([{opacity:.82}, {opacity:1}], {duration:170, easing:'ease-out'});
+      if (companion) companionMotion = companion.animate([{opacity:.82}, {opacity:1}], {duration:170, easing:'ease-out'});
     } else {
       const flick = Math.max(0, Math.sign(delta) * speed);
-      const duration = 235 + 155 * Math.sqrt(Math.abs(delta)) - Math.min(85, flick * 85);
-      motion = track.animate([{transform:transform(from)}, {transform:transform(target)}],
-        {duration, easing:'cubic-bezier(.2,.78,.2,1)'});
+      const duration = 220 + 135 * Math.sqrt(Math.abs(delta)) - Math.min(80, flick * 80);
+      const opts = {duration, easing:'cubic-bezier(.22, 1, .36, 1)'};
+      motion = track.animate([{transform:transform(from)}, {transform:transform(target)}], opts);
+      if (companion) companionMotion = companion.animate([{transform:companionTransform(from)}, {transform:companionTransform(target)}], opts);
       // Change the label at the same halfway point used during direct dragging.
       const running = motion;
       const sync = () => {
@@ -185,6 +191,7 @@ function initTour({project, device, picker, track, screens, update}) {
     motion.onfinish = event => {
       if (motion !== event.target) return;
       motion = null;
+      companionMotion = null;
       describe(target);
     };
   }
@@ -284,6 +291,7 @@ function initTour({project, device, picker, track, screens, update}) {
     drag.position = clamp(Math.max(drag.start - 1, Math.min(drag.start + 1, drag.origin + fraction)));
     if (scrollLinkedHeader.matches) {
       track.style.transform = transform(drag.position);
+      if (companion) companion.style.transform = companionTransform(drag.position);
       describe(Math.round(drag.position));
     }
   }
@@ -313,6 +321,7 @@ function initTour({project, device, picker, track, screens, update}) {
     if (project.closest('[hidden]')) target = 0;
     else preload();
     track.style.transform = transform(target);
+    if (companion) companion.style.transform = companionTransform(target);
     describe(target);
   }
   new ResizeObserver(([entry]) => {
