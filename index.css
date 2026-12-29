@@ -255,16 +255,17 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
   box-shadow: 0 14px 30px -16px rgb(17 18 20 / 16%);
   color: #151619;
 }
-/* Desktop edge-safe alignment: keeps Photo 1 & Photo 5 dates, previews and stories 100% readable inside viewport */
-.filmstrip.has-edge-bleed .snapshot:first-child .snap-back {
-  padding-left: calc(var(--snap-pad) + var(--edge-bleed));
+/* Desktop edge-safe text alignment: keeps .snap-proof and .snap-tones full-width across all 5 cards,
+   while padding only the written text (date, title, story, hint) inside the visible viewport edge. */
+.filmstrip.has-edge-bleed .snapshot:first-child :is(.snap-date, .snap-copy, .snap-foot) {
+  padding-left: var(--edge-bleed);
   text-align: right;
 }
 .filmstrip.has-edge-bleed .snapshot:first-child .snap-foot {
   justify-content: flex-end;
 }
-.filmstrip.has-edge-bleed .snapshot:last-child .snap-back {
-  padding-right: calc(var(--snap-pad) + var(--edge-bleed));
+.filmstrip.has-edge-bleed .snapshot:last-child :is(.snap-date, .snap-copy, .snap-foot) {
+  padding-right: var(--edge-bleed);
   text-align: left;
 }
 .snap-date {
@@ -341,14 +342,6 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
   white-space: nowrap;
 }
 .picture { position: relative; display: block; overflow: hidden; width: 100%; }
-@media (hover:hover) and (pointer:fine) {
-  /* Keep exact same lift, scale and angle on both front and back so flipping never changes size. */
-  .snapshot:not(.is-grabbed):hover .snap-tilt {
-    --lift: -8px;
-    --sc: 1.032;
-    --cur-tilt: 0deg;
-  }
-}
 @media (max-width: 600px) {
   .snap-back { padding: 9px; gap: 5px; }
   .snap-date { font-size: 9px; }
