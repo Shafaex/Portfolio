@@ -940,7 +940,7 @@
       <h1>Corporate bi-fold.</h1>
       <p class="lead">Four samples built around a single fold. Drag the brochure or toggle print guides to see how photographs, shapes and margins line up across the crease.</p>
 
-      <div class="br-workspace">
+      <div class="br-studio">
         <div class="print-stage br-stage">
           <div class="br-top-bar">
             <div class="br-surf-dots" id="br-surf" role="group" aria-label="Studio lighting">
@@ -954,35 +954,37 @@
           <div class="br-scene-host"></div>
         </div>
 
-        <aside class="br-side">
-          <div class="br-panel">
-            <div class="br-spec-top">
+        <div class="br-console" aria-label="Brochure controls">
+          <div class="br-zone br-zone-samples">
+            <div class="br-z-head">
               <span>Samples</span>
               <span id="br-sample-idx">01 / 04</span>
             </div>
             <div class="br-deck" id="br-deck" role="group" aria-label="Brochure samples"></div>
           </div>
 
-          <div class="br-panel">
-            <div class="br-spec-top">
+          <div class="br-zone br-zone-fold">
+            <div class="br-z-head">
               <span>Fold Angle</span>
               <span class="br-pct" id="br-pct">57% open</span>
             </div>
-            <div class="br-presets" id="br-presets" role="group" aria-label="Fold preset">
-              <button type="button" data-fold="0" aria-pressed="false">Fold</button>
-              <button type="button" data-fold="57" aria-pressed="true">Stand</button>
-              <button type="button" data-fold="100" aria-pressed="false">Open</button>
+            <div class="br-fold-row">
+              <div class="br-presets" id="br-presets" role="group" aria-label="Fold preset">
+                <button type="button" data-fold="0" aria-pressed="false">Fold</button>
+                <button type="button" data-fold="57" aria-pressed="true">Stand</button>
+                <button type="button" data-fold="100" aria-pressed="false">Open</button>
+              </div>
+              <input type="range" class="br-slider" id="br-slider" min="0" max="100" value="57" aria-label="Open brochure" aria-valuetext="57% open">
             </div>
-            <input type="range" class="br-slider" id="br-slider" min="0" max="100" value="57" aria-label="Open brochure" aria-valuetext="57% open">
           </div>
 
-          <div class="br-panel br-spec">
-            <div class="br-spec-top">
+          <div class="br-zone br-zone-palette">
+            <div class="br-z-head">
               <span>Color Palette</span>
             </div>
             <div class="br-swatches" id="br-swatches"></div>
           </div>
-        </aside>
+        </div>
       </div>
 
       <template id="print-preview">

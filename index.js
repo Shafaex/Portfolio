@@ -1838,11 +1838,22 @@ function selectPrint(print, animate = true) {
   if (brEdName) brEdName.textContent = print.label;
   if (brSwatches) {
     brSwatches.replaceChildren(...print.palette.map(hex => {
-      const chip = document.createElement('span');
+      const chip = document.createElement('button');
+      chip.type = 'button';
       chip.className = 'br-sw-chip';
+      chip.setAttribute('aria-label', 'Copy ' + hex);
       const dot = document.createElement('i');
       dot.style.background = hex;
-      chip.append(dot, document.createTextNode(hex));
+      const lbl = document.createElement('span');
+      lbl.textContent = hex;
+      chip.append(dot, lbl);
+      let copyTimer = 0;
+      chip.addEventListener('click', () => {
+        navigator.clipboard?.writeText(hex).catch(() => {});
+        lbl.textContent = 'Copied';
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(() => { lbl.textContent = hex; }, 1100);
+      });
       return chip;
     }));
   }
