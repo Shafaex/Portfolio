@@ -162,7 +162,7 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
 .socials { display: flex; align-items: center; gap: 6px; color: var(--muted); margin: 20px 0 0 -10px; }
 .socials a { width: 42px; height: 42px; display: grid; place-items: center; }
 .socials a:hover { color: var(--ink); }
-.gallery { overflow: clip; margin: 36px 0 62px; }
+.gallery { overflow-x: clip; overflow-y: visible; margin: 36px 0 62px; }
 .filmstrip { display: flex; gap: clamp(24px,2.75vw,48px); justify-content: center; padding: 28px 0 36px; }
 .snapshot {
   --tilt: 2deg;
@@ -176,7 +176,7 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: pan-y;
+  touch-action: pan-x pan-y;
   outline: none;
   z-index: 1;
   will-change: transform;
@@ -230,14 +230,6 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
   object-fit: cover;
   pointer-events: none;
 }
-.snap-glint {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(circle 220px at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 22%), transparent 64%);
-  transition: opacity .26s ease;
-}
 .snap-back {
   transform: rotateY(180deg);
   background: #121316;
@@ -247,8 +239,8 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: clamp(11px, 1.25vw, 16px);
-  gap: clamp(8px, .9vw, 11px);
+  padding: clamp(11px, 1.2vw, 16px);
+  gap: clamp(7px, .82vw, 10px);
   text-align: left;
 }
 :root[data-theme="light"] .snap-back {
@@ -257,11 +249,19 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
   box-shadow: 0 14px 30px -16px rgb(17 18 20 / 16%);
   color: #151619;
 }
+.snap-date {
+  flex: none;
+  font-size: clamp(9.5px, .82vw, 11px);
+  font-weight: 560;
+  letter-spacing: .02em;
+  opacity: .56;
+  line-height: 1.2;
+}
 .snap-proof {
   position: relative;
   width: 100%;
   flex: 1;
-  min-height: 76px;
+  min-height: 68px;
   border-radius: clamp(8px, .85vw, 11px);
   overflow: hidden;
   border: 1px solid rgb(255 255 255 / 10%);
@@ -292,7 +292,7 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
 .snap-tones {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  height: 5px;
+  height: 4px;
   gap: 2px;
   flex: none;
 }
@@ -300,71 +300,42 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
 .snap-copy { flex: none; }
 .snap-copy strong {
   display: block;
-  font-size: clamp(12.5px, 1.2vw, 15.5px);
+  font-size: clamp(12px, 1.15vw, 15px);
   font-weight: 630;
   letter-spacing: -.022em;
   line-height: 1.22;
 }
 .snap-copy p {
   margin-top: 3px;
-  font-size: clamp(10.5px, .95vw, 12.5px);
+  font-size: clamp(10px, .9vw, 12px);
   line-height: 1.42;
-  opacity: .68;
+  opacity: .72;
 }
 .snap-foot {
   flex: none;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: flex-start;
 }
 .snap-hint {
-  font-size: clamp(9.5px, .82vw, 11px);
-  opacity: .46;
+  font-size: clamp(9.5px, .8vw, 10.5px);
+  opacity: .44;
   white-space: nowrap;
 }
-.snap-zoom {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: clamp(24px, 2.2vw, 29px);
-  padding: 0 clamp(9px, .95vw, 12px);
-  border-radius: 999px;
-  border: 1px solid rgb(255 255 255 / 16%);
-  background: rgb(255 255 255 / 10%);
-  color: inherit;
-  font-size: clamp(10px, .88vw, 11.5px);
-  font-weight: 570;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: transform .18s var(--ease-out), background .18s ease;
-}
-.snap-zoom svg { width: 10px; height: 10px; }
-.snap-zoom:hover { transform: translateY(-1px); background: rgb(255 255 255 / 16%); }
-:root[data-theme="light"] .snap-zoom {
-  border-color: rgb(17 18 20 / 13%);
-  background: rgb(17 18 20 / 6%);
-}
-:root[data-theme="light"] .snap-zoom:hover { background: rgb(17 18 20 / 11%); }
 .picture { position: relative; display: block; overflow: hidden; width: 100%; }
 @media (hover:hover) and (pointer:fine) {
-  .snapshot:not(.is-flipped):not(.is-grabbed):hover .snap-tilt {
-    --lift: -9px;
-    --sc: 1.035;
+  /* Keep exact same lift, scale and angle on both front and back so flipping never changes size. */
+  .snapshot:not(.is-grabbed):hover .snap-tilt {
+    --lift: -8px;
+    --sc: 1.032;
     --cur-tilt: 0deg;
   }
-  .snapshot:not(.is-flipped):hover .snap-glint { opacity: 1; }
 }
 @media (max-width: 600px) {
-  .snap-back { padding: 10px; gap: 6px; }
-  .snap-copy p {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .snap-hint { display: none; }
-  .snap-foot { justify-content: flex-end; }
+  .snap-back { padding: 11px; gap: 6px; }
+  .snap-proof { min-height: 64px; }
+  .snap-copy strong { font-size: 12.5px; }
+  .snap-copy p { font-size: 10.5px; line-height: 1.38; }
 }
 @media (prefers-reduced-motion: reduce) {
   .snap-flipper, .snap-tilt { transition-duration: .01ms; }
@@ -3215,13 +3186,16 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   :root { --wrap: calc(100% - 88px); }
   .gallery {
     overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
     scroll-snap-type: x proximity;
     scroll-padding-inline: 5vw;
   }
-  .filmstrip { width: max-content; padding-inline: 5vw; }
-  .snapshot { flex: none; width: 26vw; min-width: 182px; scroll-snap-align: start; }
+  .gallery::-webkit-scrollbar { display: none; }
+  .filmstrip { width: max-content; justify-content: flex-start; padding-inline: 5vw; }
+  .snapshot { flex: none; width: 26vw; min-width: 186px; scroll-snap-align: start; }
   .bio { gap: 7%; }
   .br-headers, .br-row { grid-template-columns: 1fr 84px 1fr; }
   .br-slot h3 { font-size: 17px; }
@@ -3445,7 +3419,7 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   }
   .socials { gap: 2px; margin-top: 15px; }
   .filmstrip { gap: clamp(16px, 4.8vw, 22px); }
-  .snapshot { width: min(42vw, 204px); min-width: 0; }
+  .snapshot { width: clamp(184px, 50vw, 214px); min-width: 0; }
   .footer-nav { display: none; }
   .base {
     flex-direction: row;
