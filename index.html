@@ -1117,72 +1117,148 @@
       </section>
     </section>
     <section id="view-contact" class="wrap page inner" hidden aria-labelledby="contact-title">
-      <div class="conversation">
-        <div class="contact-intro">
-          <h1 class="page-title" id="contact-title">Let’s make something <span>together.</span></h1>
-          <p>Have a project in mind, an opportunity, or just want to say hello? I’d love to hear from you.</p>
-        </div>
-        <div class="contact-options">
-          <h2>What brings you here?</h2>
-          <div class="starters">
-            <button type="button" aria-expanded="false" aria-controls="composer" data-topic="project"><svg aria-hidden="true"><use href="#i-layers"/></svg>I have a project in mind<span class="topic-toggle" aria-hidden="true"></span></button>
-            <button type="button" aria-expanded="false" aria-controls="composer" data-topic="career"><svg aria-hidden="true"><use href="#i-work"/></svg>I have a career opportunity<span class="topic-toggle" aria-hidden="true"></span></button>
-            <button type="button" aria-expanded="false" aria-controls="composer" data-topic="collab"><svg aria-hidden="true"><use href="#i-team"/></svg>I want to collaborate<span class="topic-toggle" aria-hidden="true"></span></button>
-            <button type="button" aria-expanded="false" aria-controls="composer" data-topic="hello"><svg aria-hidden="true"><use href="#i-chat"/></svg>Just saying hello<span class="topic-toggle" aria-hidden="true"></span></button>
-            <form id="composer" name="contact" method="post" action="/" data-netlify="true" netlify-honeypot="bot-field" hidden>
-              <input type="hidden" name="topic">
-              <label hidden>Leave this blank <input name="bot-field" tabindex="-1" autocomplete="off"></label>
-              <textarea name="message" aria-label="Your message" placeholder="Write your message…" maxlength="1400" rows="4" required></textarea>
-              <input type="email" name="email" aria-label="Your email for replies" placeholder="Your email for replies" autocomplete="email" maxlength="254" required>
-              <div class="draft-actions">
-                <button type="button" class="copy-draft"><svg aria-hidden="true"><use href="#i-copy"/></svg>Copy message</button>
-                <button type="submit" class="send-message"><span>Send message</span></button>
+      <div class="contact-intro">
+        <h1 class="page-title" id="contact-title">Let’s make something <span>together.</span></h1>
+        <p>Have a project in mind, an opportunity or just want to say hello? Drop a note below or grab my card.</p>
+      </div>
+
+      <div class="ct-grid">
+        <div class="ct-mail-stage" id="ct-mail-stage">
+          <form class="ct-mail-win" id="composer" name="contact" method="post" action="/" data-netlify="true" netlify-honeypot="bot-field">
+            <input type="hidden" name="topic" value="Project inquiry">
+            <label hidden>Leave this blank <input name="bot-field" tabindex="-1" autocomplete="off"></label>
+
+            <div class="ct-mw-bar" aria-hidden="true">
+              <div class="ct-mw-dots"><i></i><i></i><i></i></div>
+              <span class="ct-mw-title">New Message</span>
+              <span class="ct-mw-app">Mail</span>
+            </div>
+
+            <div class="ct-mw-row">
+              <span class="ct-mw-k">To</span>
+              <button type="button" class="ct-mw-chip" id="ct-copy-mail" data-email="shafayat.slash@gmail.com" aria-label="Copy shafayat.slash@gmail.com">
+                <img src="IMG/web/profile.webp" width="20" height="20" alt="">
+                <span class="ct-mw-chip-txt">Shafayat Uddin</span>
+              </button>
+              <a class="ct-mw-addr" href="mailto:shafayat.slash@gmail.com">shafayat.slash@gmail.com</a>
+            </div>
+
+            <div class="ct-mw-row">
+              <span class="ct-mw-k">Topic</span>
+              <div class="ct-topics" id="ct-topics" role="group" aria-label="Message topic">
+                <button type="button" class="ct-tp is-on" data-topic="project" aria-pressed="true">Project</button>
+                <button type="button" class="ct-tp" data-topic="career" aria-pressed="false">Career</button>
+                <button type="button" class="ct-tp" data-topic="collab" aria-pressed="false">Collab</button>
+                <button type="button" class="ct-tp" data-topic="hello" aria-pressed="false">Hello</button>
               </div>
-              <p role="status"></p>
-            </form>
+            </div>
+
+            <div class="ct-mw-row">
+              <label class="ct-mw-k" for="ct-email">From</label>
+              <input id="ct-email" class="ct-mw-input" type="email" name="email" placeholder="your@email.com" autocomplete="email" maxlength="254" required>
+            </div>
+
+            <textarea id="ct-message" class="ct-mw-ta" name="message" aria-label="Your message" placeholder="Hey Shafayat,&#10;&#10;Wanted to reach out about..." maxlength="1400" rows="5" required></textarea>
+
+            <div class="ct-mw-foot">
+              <span class="ct-mw-status" id="ct-status" role="status" aria-live="polite">Usually replies within a day</span>
+              <button type="submit" class="ct-send" id="ct-send">
+                <span>Send</span>
+                <svg aria-hidden="true"><use href="#i-up"/></svg>
+              </button>
+            </div>
+          </form>
+
+          <div class="ct-mail-done" id="ct-mail-done" aria-live="polite" inert>
+            <div class="ct-done-check" aria-hidden="true"><svg><use href="#i-check"/></svg></div>
+            <strong>Sent to Shafayat</strong>
+            <p>Thanks for reaching out. Your note is on its way to Dhaka.</p>
+            <button type="button" class="ct-again" id="ct-again">Write another</button>
           </div>
-          <div class="direct-mail">
-            <span>Prefer email?</span>
-            <div>
-              <a href="mailto:shafayat.slash@gmail.com">shafayat.slash@gmail.com</a>
-              <button type="button" aria-label="Copy email address"><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
-              <span role="status"></span>
+        </div>
+
+        <div class="ct-lanyard-stage" id="ct-lanyard-stage">
+          <div class="ct-lanyard-pivot" id="ct-lanyard-pivot">
+            <div class="ct-lanyard-strap" aria-hidden="true"></div>
+            <div class="ct-lanyard-clip" aria-hidden="true"></div>
+            <div class="ct-badge-scene">
+              <div class="ct-badge-flipper" id="ct-badge-flipper">
+                <div class="ct-badge-face ct-badge-front" id="ct-badge-front">
+                  <div class="ct-badge-holo" id="ct-badge-holo" aria-hidden="true"></div>
+                  <div class="ct-badge-slot" aria-hidden="true"></div>
+                  <div class="ct-badge-head">
+                    <div class="ct-badge-photo">
+                      <img src="IMG/web/profile.webp" width="176" height="176" alt="Shafayat Uddin" draggable="false">
+                    </div>
+                    <div class="ct-badge-name">Shafayat Uddin</div>
+                    <div class="ct-badge-role">Marketing · Design · Code</div>
+                    <div class="ct-badge-status"><i aria-hidden="true"></i>Open for projects</div>
+                  </div>
+                  <div class="ct-badge-foot">
+                    <span class="ct-badge-time">DHAKA · <time id="dhaka-time">11:49 PM</time></span>
+                    <button type="button" class="ct-badge-flip-btn" id="ct-flip-to-back" aria-label="Flip badge to see QR code and vCard">
+                      Flip <svg aria-hidden="true"><use href="#i-flip"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="ct-badge-face ct-badge-back" id="ct-badge-back" inert>
+                  <div class="ct-badge-slot is-light" aria-hidden="true"></div>
+                  <div class="ct-back-head">
+                    <strong>Scan to connect</strong>
+                    <a href="mailto:shafayat.slash@gmail.com">shafayat.slash@gmail.com</a>
+                  </div>
+                  <div class="ct-badge-qr">
+                    <img src="IMG/web/contact-qr.png" width="468" height="468" loading="lazy" alt="Scan to open Shafayat’s Contact page" draggable="false">
+                  </div>
+                  <div class="ct-back-actions">
+                    <a class="ct-bact is-primary save-card" download="Shafayat-Uddin.vcf">
+                      <svg aria-hidden="true"><use href="#i-save"/></svg>Save vCard
+                    </a>
+                    <button type="button" class="ct-bact share-card" aria-label="Share contact card">
+                      <span>Share</span>
+                    </button>
+                    <button type="button" class="ct-bact" id="ct-flip-to-front" aria-label="Flip back to front">
+                      Front
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
+          <div class="ct-lanyard-hint" aria-hidden="true">Drag &amp; flick the badge · Tap Flip for QR</div>
         </div>
       </div>
-      <div class="contact-sidebar">
-        <div class="card-area">
-          <div class="card-scene">
-            <div class="namecard">
-              <button type="button" class="card-face card-front" aria-label="Flip Shafayat Uddin’s business card to see contact details">
-                <svg class="card-waves" viewBox="0 0 420 250" preserveAspectRatio="none" aria-hidden="true"></svg>
-                <span class="card-photo"><img src="IMG/web/profile.webp" alt="" width="80" height="80"></span>
-                <span class="flip-hint">Flip card <svg aria-hidden="true"><use href="#i-flip"/></svg></span>
-                <span class="card-name">Shafayat Uddin</span>
-                <span class="card-role">Digital Marketing · Design · Development</span>
-              </button>
-              <div class="card-face card-back" inert>
-                <strong>Shafayat Uddin</strong>
-                <button type="button" class="flip-hint">Flip back <svg aria-hidden="true"><use href="#i-flip"/></svg></button>
-                <a href="mailto:shafayat.slash@gmail.com">shafayat.slash@gmail.com</a>
-                <div class="card-profiles"></div>
-                <img class="card-qr" src="IMG/web/contact-qr.png" loading="lazy" alt="Scan to open Shafayat’s Contact page" width="468" height="468">
-                <a class="save-card" download="Shafayat-Uddin.vcf"><svg aria-hidden="true"><use href="#i-save"/></svg>Save contact</a>
-              </div>
-            </div>
-          </div>
-          <div class="card-meta">
-            <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path id="hours" d="M12 12V8"/><path id="minutes" d="M12 12V5.5"/></svg>Dhaka, <time id="dhaka-time"></time></span>
-            <button type="button" class="share-card"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M7 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2"/></svg><span aria-live="polite">Share card</span></button>
-          </div>
-        </div>
-        <div class="contact-profiles" role="group" aria-label="Social profiles">
-            <a href="https://www.linkedin.com/in/shafaex/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-linkedin"/></svg><span class="profile-copy"><span>Connect on LinkedIn</span> <small>Shafayat Uddin</small></span></a>
-            <a href="https://github.com/Shafaex" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-github"/></svg><span class="profile-copy"><span>Follow on GitHub</span> <small>@Shafaex</small></span></a>
-            <a href="https://www.instagram.com/shafaex_/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-instagram"/></svg><span class="profile-copy"><span>Follow on Instagram</span> <small>@shafaex_</small></span></a>
-            <a href="https://www.youtube.com/@shafaex" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-youtube"/></svg><span class="profile-copy"><span>Subscribe on YouTube</span> <small>@shafaex</small></span></a>
-        </div>
+
+      <div class="ct-socials" role="group" aria-label="Social profiles">
+        <a class="ct-soc" href="https://www.linkedin.com/in/shafaex/" target="_blank" rel="noopener noreferrer">
+          <span class="ct-soc-l">
+            <span class="ct-soc-i"><svg aria-hidden="true"><use href="#i-linkedin"/></svg></span>
+            <span class="ct-soc-t"><b>LinkedIn</b><small>Shafayat Uddin</small></span>
+          </span>
+          <svg class="ct-soc-up" aria-hidden="true"><use href="#i-up"/></svg>
+        </a>
+        <a class="ct-soc" href="https://github.com/Shafaex" target="_blank" rel="noopener noreferrer">
+          <span class="ct-soc-l">
+            <span class="ct-soc-i"><svg aria-hidden="true"><use href="#i-github"/></svg></span>
+            <span class="ct-soc-t"><b>GitHub</b><small>@Shafaex</small></span>
+          </span>
+          <svg class="ct-soc-up" aria-hidden="true"><use href="#i-up"/></svg>
+        </a>
+        <a class="ct-soc" href="https://www.instagram.com/shafaex_/" target="_blank" rel="noopener noreferrer">
+          <span class="ct-soc-l">
+            <span class="ct-soc-i"><svg aria-hidden="true"><use href="#i-instagram"/></svg></span>
+            <span class="ct-soc-t"><b>Instagram</b><small>@shafaex_</small></span>
+          </span>
+          <svg class="ct-soc-up" aria-hidden="true"><use href="#i-up"/></svg>
+        </a>
+        <a class="ct-soc" href="https://www.youtube.com/@shafaex" target="_blank" rel="noopener noreferrer">
+          <span class="ct-soc-l">
+            <span class="ct-soc-i"><svg aria-hidden="true"><use href="#i-youtube"/></svg></span>
+            <span class="ct-soc-t"><b>YouTube</b><small>@shafaex</small></span>
+          </span>
+          <svg class="ct-soc-up" aria-hidden="true"><use href="#i-up"/></svg>
+        </a>
       </div>
     </section>
   </main>
