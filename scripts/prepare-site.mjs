@@ -25,7 +25,7 @@ include('IMG/web/emotes', /^\d+-\d+a?\.webp$/);
 include('IMG/web/toolkit', /\.(svg|jpg)$/);
 include('IMG/web/saint-martin', /^(?:horizon\.jpg|preview\.mp4)$/);
 include('IMG/web/youtube', /^(?:shafaex|specbuff|qP_HXfvKE8A|z6UdZNKzVfM|iPz-lw3oodY)\.jpg$/);
-include('IMG/web/veggievan', /^(?:home|shop|basket|van)\.webp$/);
+include('IMG/web/veggievan', /^(?:(?:home|shop|basket|van)\.webp|mobile-(?:home|shop|basket)\.jpg)$/);
 include('IMG/web/rydeksa', /^(?:icon|map|pickup|vehicle|booking|guests|saved)\.webp$|^(?:app-store|dunes)\.svg$/);
 
 // Netlify publishes a fixed directory. Manual builds still use a fresh temporary folder.
