@@ -703,13 +703,22 @@ function initTour({project, device, picker, track, companion = null, screens, up
   const byKey = Object.fromEntries(catalog.map(c => [c.key, c]));
 
   const chatters = [
-    {badge: 'broad', user: 'shafaex', color: '#bf94ff'},
-    {badge: 'vip', user: 'riya_gg', color: '#56ccf2'},
-    {badge: 'mod', user: 'taha_live', color: '#00d26a'},
-    {badge: 'sub', user: 'nadim', color: '#ff7b89'},
-    {badge: 'sub', user: 'mira', color: '#ffd166'},
-    {badge: 'vip', user: 'zaid_k', color: '#f472b6'},
-    {badge: 'sub', user: 'araf', color: '#7dd3fc'}
+    {badge: 'vip', user: 'Tasnim', color: '#f472b6'},
+    {badge: 'vip', user: 'Cristiano Ronaldo', color: '#ffd166'},
+    {badge: 'mod', user: 'Anonto', color: '#00d26a'},
+    {badge: 'sub', user: 'Kishor', color: '#56ccf2'},
+    {badge: 'sub', user: 'Zarif', color: '#bf94ff'},
+    {badge: 'mod', user: 'Rohan', color: '#ff7b89'},
+    {badge: 'sub', user: 'Rabby', color: '#7dd3fc'},
+    {badge: 'sub', user: 'Sadid', color: '#fda4af'},
+    {badge: 'vip', user: 'Mahi', color: '#c4b5fd'},
+    {badge: 'sub', user: 'Taseen', color: '#6ee7b7'},
+    {badge: 'mod', user: 'Tahmid', color: '#fbbf24'},
+    {badge: 'vip', user: 'Azleen', color: '#f9a8d4'},
+    {badge: 'vip', user: 'Murtaza Qizilbash', color: '#93c5fd'},
+    {badge: 'sub', user: 'Kaavish', color: '#a78bfa'},
+    {badge: 'vip', user: 'Mbappe', color: '#38bdf8'},
+    {badge: 'vip', user: 'Bellingham', color: '#fde047'}
   ];
 
   const trayKeys = ['3-4', '4-2', '1-5', '2-1', '3-2', '2-7'];
@@ -846,11 +855,11 @@ function initTour({project, device, picker, track, companion = null, screens, up
 
   // Seed realistic initial Twitch chat rows immediately so chat feels alive on load.
   const initialFeed = [
-    {chatter: chatters[0], entry: byKey['4-1'], text: 'Welcome in everyone!'},
+    {chatter: chatters[0], entry: byKey['4-1'], text: 'Hey everyone!'},
     {chatter: chatters[1], entry: byKey['3-2'], text: 'That clutch was unreal'},
-    {chatter: chatters[2], entry: byKey['1-3a'], text: 'Popcorn ready for this match'},
-    {chatter: chatters[3], entry: byKey['1-5'], text: 'Tea break?'},
-    {chatter: chatters[4], entry: byKey['2-7'], text: 'Crown earned easy'}
+    {chatter: chatters[2], entry: byKey['1-3a'], text: 'Popcorn ready'},
+    {chatter: chatters[14], entry: byKey['1-5'], text: 'Tea break?'},
+    {chatter: chatters[15], entry: byKey['2-7'], text: 'Crown earned easy'}
   ];
   const seedCount = maxRows();
   initialFeed.slice(-seedCount).forEach(s => {
@@ -889,6 +898,13 @@ function initTour({project, device, picker, track, companion = null, screens, up
     if (inputEl) inputEl.value = '';
   });
 
+  function pickRandomChatter() {
+    let idx = Math.floor(Math.random() * chatters.length);
+    if (idx === lastChatter) idx = (idx + 1) % chatters.length;
+    lastChatter = idx;
+    return chatters[idx];
+  }
+
   // Gentle live randomization while visible on /projects (respects reduced motion and pauses when user interacts).
   function syncAmbient() {
     clearInterval(ambientTimer);
@@ -898,8 +914,7 @@ function initTour({project, device, picker, track, companion = null, screens, up
     ambientTimer = setInterval(() => {
       if (document.hidden || card.closest('[hidden]') || !inView || Date.now() < userPauseUntil) return;
       const entry = pickRandomAny();
-      lastChatter = (lastChatter + 1 + Math.floor(Math.random() * 2)) % chatters.length;
-      triggerEmote(entry, {isUser: false, chatter: chatters[lastChatter]});
+      triggerEmote(entry, {isUser: false, chatter: pickRandomChatter()});
     }, 3100);
   }
 
