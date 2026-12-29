@@ -52,6 +52,7 @@
   const stage = find('#veggie-stage');
   const mac = find('#vv-mac');
   const iphone = find('#vv-iphone');
+  const iphoneTrack = find('#vv-iphone-track');
   const urlEl = find('#vv-url');
   const device = find('.veggie-preview');
   const picker = find('.veggie-picker');
@@ -77,25 +78,37 @@
   window.addEventListener('portfolio:navigate', preloadMobile);
   preloadMobile();
 
+  let currentIdx = 0;
   initTour({project, device, picker, track, screens, update(screen, index) {
+    currentIdx = index;
     picker.style.setProperty('--step', index);
+    if (iphoneTrack) iphoneTrack.style.setProperty('--step', index);
     if (urlEl) urlEl.textContent = urls[index] || urls[0];
-    mobileShots.forEach((img, i) => img.classList.toggle('is-on', i === index));
   }});
 
-  // Subtle GPU-only cursor parallax on desktop hover pointers.
+  // Clicking the iPhone cycles cleanly to the next synchronized page.
+  iphone?.addEventListener('click', () => {
+    const next = (currentIdx + 1) % screens.length;
+    picker.children[next]?.click();
+  });
+
+  // Crisp GPU-only cursor parallax on desktop hover pointers.
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
   const motionOk = matchMedia('(prefers-reduced-motion: no-preference)');
   if (stage && mac && iphone) {
+    stage.addEventListener('pointerenter', () => {
+      if (finePointer.matches && motionOk.matches) stage.classList.add('is-hover');
+    });
     stage.addEventListener('pointermove', e => {
       if (!finePointer.matches || !motionOk.matches) return;
       const r = stage.getBoundingClientRect();
       const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
       const ny = ((e.clientY - r.top) / r.height) * 2 - 1;
-      mac.style.transform = `translate3d(${(-nx * 5).toFixed(1)}px, ${(-ny * 4).toFixed(1)}px, 0)`;
-      iphone.style.transform = `translate3d(${(nx * 9).toFixed(1)}px, ${(ny * 7).toFixed(1)}px, 0)`;
+      mac.style.transform = `translate3d(${(-nx * 4.5).toFixed(1)}px, ${(-ny * 3.5).toFixed(1)}px, 0)`;
+      iphone.style.transform = `translate3d(${(nx * 8.5).toFixed(1)}px, ${(ny * 6.5).toFixed(1)}px, 0)`;
     });
     stage.addEventListener('pointerleave', () => {
+      stage.classList.remove('is-hover');
       mac.style.transform = '';
       iphone.style.transform = '';
     });
