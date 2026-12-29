@@ -643,7 +643,7 @@ function initTour({project, device, picker, track, companion = null, screens, up
   select(0, false);
 })();
 
-// Emotes for Twitch: Option A Live Chat + Interactive Character Stage on /projects
+// Emotes for Twitch: Stream Stage, Channel Pill, Mood Switcher, Speech Bubbles & Live Chat
 (() => {
   const card = find('#twitch-emotes');
   if (!card) return;
@@ -651,34 +651,74 @@ function initTour({project, device, picker, track, companion = null, screens, up
   const feedEl = find('#em-feed');
   const trayEl = find('#em-tray');
   const floatsEl = find('#em-floats');
-  if (!castEl || !feedEl || !trayEl || !floatsEl) return;
+  const moodsEl = find('#em-moods');
+  const bubbleEl = find('#em-bubble');
+  const bImgEl = find('#em-bimg');
+  const bTxtEl = find('#em-btxt');
+  const comboEl = find('#em-combo');
+  if (!castEl || !feedEl || !trayEl || !floatsEl || !moodsEl || !bubbleEl) return;
 
   const motionOk = matchMedia('(prefers-reduced-motion: no-preference)');
   const charBtns = [...castEl.querySelectorAll('.em-char')];
-  const baseKeys = ['4-1', '1-4', '3-4', '2-1'];
+  const moodBtns = [...moodsEl.querySelectorAll('button[data-mood]')];
   const emoteSrc = key => 'IMG/web/emotes/' + key + '.webp';
 
-  const seedMessages = [
-    {user: 'shafaex', color: '#c8a2ff', text: 'Welcome in everyone!', key: '4-1'},
-    {user: 'riya_gg', color: '#7dd3fc', text: 'That clutch was unreal', key: '3-2'},
-    {user: 'nadim', color: '#fca5a5', text: 'Tea break?', key: '1-5'}
-  ];
+  const moods = {
+    default: {keys: ['4-1', '1-4', '3-4', '2-1'], text: 'GG well played!', key: '3-4', bx: 24},
+    hype:    {keys: ['4-2', '1-6', '3-2', '2-7'], text: 'Let’s gooo!', key: '3-2', bx: 22},
+    cozy:    {keys: ['4-3', '1-2', '3-6', '2-3'], text: 'Cozy stream vibes', key: '1-2', bx: -24},
+    gg:      {keys: ['4-5', '1-3a', '3-5', '2-6'], text: 'What a match!', key: '4-5', bx: -54}
+  };
 
   const trayItems = [
     {key: '3-4', label: 'GG', charIdx: 2, text: 'GG well played!'},
-    {key: '1-4', label: 'Nice', charIdx: 1, text: 'Nice one!'},
     {key: '4-2', label: 'Fired up', charIdx: 0, text: 'Fired up for round 2'},
+    {key: '1-5', label: 'Boba', charIdx: 1, text: 'Boba break?'},
     {key: '2-1', label: 'Love', charIdx: 3, text: 'Much love chat'},
-    {key: '1-5', label: 'Boba', charIdx: 1, text: 'Boba time'},
+    {key: '3-2', label: 'Hype', charIdx: 2, text: 'Let’s gooo!'},
     {key: '2-7', label: 'Crown', charIdx: 3, text: 'Crown earned'}
   ];
 
   const charReactions = [
     {key: '4-2', text: 'Fired up for round 2'},
-    {key: '1-5', text: 'Boba time'},
-    {key: '3-2', text: 'Let’s go!'},
+    {key: '1-5', text: 'Boba break?'},
+    {key: '3-2', text: 'Let’s gooo!'},
     {key: '2-7', text: 'Crown earned'}
   ];
+
+  const ambientFeed = [
+    {badge: 'broad', user: 'shafaex', color: '#c8a2ff', text: 'Welcome in everyone!', key: '4-1', charIdx: 0},
+    {badge: 'vip', user: 'riya_gg', color: '#7dd3fc', text: 'That clutch was unreal', key: '3-2', charIdx: 2},
+    {badge: 'sub', user: 'nadim', color: '#fca5a5', text: 'Tea break?', key: '1-5', charIdx: 1},
+    {badge: 'mod', user: 'taha_live', color: '#86efac', text: 'Popcorn ready', key: '1-3a', charIdx: 1},
+    {badge: 'sub', user: 'mira', color: '#fde68a', text: 'Crown earned easy', key: '2-7', charIdx: 3},
+    {badge: 'vip', user: 'zaid', color: '#f9a8d4', text: 'GG next round!', key: '4-5', charIdx: 0}
+  ];
+
+  const xMap = [-68, -22, 24, 68];
+  let activeMood = 'default';
+  let combo = 0;
+  let lastKey = '';
+  let comboTimer = 0;
+  let resetTimer = 0;
+  let ambientTimer = 0;
+  let userPauseUntil = 0;
+  let ambIdx = 3;
+  let inView = false;
+
+  function makeBadge(type) {
+    const b = document.createElement('i');
+    b.setAttribute('aria-hidden', 'true');
+    if (type === 'broad') { b.className = 'em-badge b-broad'; b.textContent = '★'; }
+    else if (type === 'mod') { b.className = 'em-badge b-mod'; b.textContent = '⚔'; }
+    else if (type === 'vip') { b.className = 'em-badge b-vip'; b.textContent = '◆'; }
+    else { b.className = 'em-badge b-sub'; b.textContent = '✦'; }
+    return b;
+  }
+
+  function maxRows() {
+    return card.getBoundingClientRect().width <= 665 ? 3 : 4;
+  }
 
   function pushChat(msg) {
     const row = document.createElement('div');
@@ -692,54 +732,112 @@ function initTour({project, device, picker, track, companion = null, screens, up
     img.src = emoteSrc(msg.key);
     img.alt = '';
     img.draggable = false;
-    row.append(user, text, img);
+    row.append(makeBadge(msg.badge || 'sub'), user, text, img);
     feedEl.append(row);
-    while (feedEl.children.length > 3) feedEl.firstElementChild.remove();
+    const limit = maxRows();
+    while (feedEl.children.length > limit) feedEl.firstElementChild.remove();
   }
 
-  function spawnFloaters(key) {
+  function spawnFloaters(key, count = 3) {
     if (!motionOk.matches) return;
-    for (let i = 0; i < 3; i++) {
-      const img = new Image(32, 32);
+    for (let i = 0; i < count; i++) {
+      const img = new Image(30, 30);
       img.src = emoteSrc(key);
       img.alt = '';
       img.className = 'em-floater';
-      img.style.left = (48 + (Math.random() - 0.5) * 44).toFixed(1) + '%';
+      img.style.left = (48 + (Math.random() - 0.5) * 48).toFixed(1) + '%';
       img.style.setProperty('--dx', ((Math.random() - 0.5) * 32).toFixed(0) + 'px');
-      img.style.animationDelay = (i * 80) + 'ms';
+      img.style.animationDelay = (i * 75) + 'ms';
       floatsEl.append(img);
-      setTimeout(() => img.remove(), 1250 + i * 80);
+      setTimeout(() => img.remove(), 1200 + i * 75);
     }
   }
 
-  let resetTimer = 0;
-  function triggerReaction(key, charIdx, text) {
-    pushChat({user: 'you', color: '#86efac', text, key});
-    spawnFloaters(key);
+  function setBubble(key, text, bx) {
+    if (bImgEl) bImgEl.src = emoteSrc(key);
+    if (bTxtEl) bTxtEl.textContent = text;
+    bubbleEl.style.setProperty('--bx', bx + 'px');
+  }
+
+  function applyMood(name, burst = false) {
+    const m = moods[name];
+    if (!m) return;
+    activeMood = name;
+    clearTimeout(resetTimer);
+    charBtns.forEach((btn, i) => {
+      btn.classList.remove('is-react');
+      const im = btn.querySelector('img');
+      if (im) im.src = emoteSrc(m.keys[i]);
+    });
+    setBubble(m.key, m.text, m.bx);
+    if (comboEl) comboEl.classList.remove('show');
+    moodBtns.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.mood === name)));
+    if (burst) {
+      userPauseUntil = Date.now() + 4500;
+      spawnFloaters(m.key, 2);
+    }
+  }
+
+  function triggerReaction(key, charIdx, text, meta = null) {
+    const isUser = !meta;
+    pushChat({
+      badge: meta ? meta.badge : 'sub',
+      user: meta ? meta.user : 'you',
+      color: meta ? meta.color : '#86efac',
+      text,
+      key
+    });
+    spawnFloaters(key, isUser ? 3 : 1);
+
+    if (isUser) {
+      userPauseUntil = Date.now() + 5000;
+      combo = lastKey === key ? combo + 1 : 1;
+      lastKey = key;
+      clearTimeout(comboTimer);
+      comboTimer = setTimeout(() => {
+        combo = 0;
+        if (comboEl) comboEl.classList.remove('show');
+      }, 2200);
+      if (comboEl) {
+        comboEl.textContent = '×' + combo;
+        comboEl.classList.toggle('show', combo >= 2);
+      }
+    } else if (comboEl && combo < 2) {
+      comboEl.classList.remove('show');
+    }
+
+    setBubble(key, text, xMap[charIdx] || 0);
     clearTimeout(resetTimer);
     charBtns.forEach((btn, i) => {
       const hit = i === charIdx;
       btn.classList.toggle('is-react', hit);
       const im = btn.querySelector('img');
-      if (im) im.src = emoteSrc(hit ? key : baseKeys[i]);
+      if (im) im.src = emoteSrc(hit ? key : moods[activeMood].keys[i]);
     });
     resetTimer = setTimeout(() => {
       charBtns.forEach((btn, i) => {
         btn.classList.remove('is-react');
         const im = btn.querySelector('img');
-        if (im) im.src = emoteSrc(baseKeys[i]);
+        if (im) im.src = emoteSrc(moods[activeMood].keys[i]);
       });
-    }, 1500);
+    }, 1450);
   }
 
-  seedMessages.forEach(pushChat);
+  applyMood('default', false);
+  const seedCount = maxRows();
+  ambientFeed.slice(0, seedCount).forEach(pushChat);
+  ambIdx = seedCount;
+
+  moodBtns.forEach(btn => {
+    btn.addEventListener('click', () => applyMood(btn.dataset.mood, true));
+  });
 
   trayItems.forEach(item => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'em-tray-btn';
     btn.setAttribute('aria-label', 'Send ' + item.label + ' emote');
-    const img = new Image(24, 24);
+    const img = new Image(25, 25);
     img.src = emoteSrc(item.key);
     img.alt = '';
     img.loading = 'lazy';
@@ -755,13 +853,44 @@ function initTour({project, device, picker, track, companion = null, screens, up
     btn.addEventListener('click', () => triggerReaction(r.key, idx, r.text));
   });
 
-  // Preload alternate reaction emotes when entering Projects so taps feel instant.
+  // Preload alternate mood & reaction emotes once Projects opens so every click is instant.
   let preloaded = false;
   function preloadExtras() {
     if (preloaded || card.closest('[hidden]')) return;
     preloaded = true;
-    ['3-2', '1-5', '4-2', '2-7'].forEach(k => { const im = new Image(); im.src = emoteSrc(k); });
+    ['4-2', '1-6', '3-2', '2-7', '4-3', '1-2', '3-6', '2-3', '4-5', '1-3a', '3-5', '2-6', '1-5']
+      .forEach(k => { const im = new Image(); im.src = emoteSrc(k); });
   }
-  window.addEventListener('portfolio:navigate', preloadExtras);
+
+  // Gentle ambient chat that runs strictly while visible on /projects and respects reduced motion.
+  function syncAmbient() {
+    clearInterval(ambientTimer);
+    ambientTimer = 0;
+    const active = motionOk.matches && !document.hidden && !card.closest('[hidden]') && inView;
+    if (!active) return;
+    ambientTimer = setInterval(() => {
+      if (document.hidden || card.closest('[hidden]') || !inView || Date.now() < userPauseUntil) return;
+      const m = ambientFeed[ambIdx % ambientFeed.length];
+      ambIdx++;
+      triggerReaction(m.key, m.charIdx, m.text, m);
+    }, 3600);
+  }
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      inView = !!entries[0]?.isIntersecting;
+      syncAmbient();
+    }, {rootMargin: '120px 0px'}).observe(card);
+  } else {
+    inView = true;
+  }
+
+  window.addEventListener('portfolio:navigate', () => {
+    preloadExtras();
+    syncAmbient();
+  });
+  document.addEventListener('visibilitychange', syncAmbient);
+  motionOk.addEventListener('change', syncAmbient);
   preloadExtras();
+  syncAmbient();
 })();

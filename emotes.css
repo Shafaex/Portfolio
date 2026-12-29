@@ -1,4 +1,4 @@
-/* Emotes for Twitch: Option A Live Chat + Interactive Character Stage (unified card on desktop & mobile) */
+/* Emotes for Twitch: Stream Stage, Channel Pill, Mood Switcher, Speech Bubbles & Live Chat */
 .emote-feature { display: flex; flex-direction: column; }
 .em-card {
   position: relative;
@@ -8,25 +8,25 @@
   border-radius: 20px;
   background: transparent;
   border: 1px solid rgb(255 255 255 / 10%);
-  box-shadow: 0 20px 44px -22px rgb(0 0 0 / 52%);
+  box-shadow: 0 22px 46px -22px rgb(0 0 0 / 54%);
   color: #ffffff;
   isolation: isolate;
 }
 :root[data-theme="light"] .em-card {
   border: 0;
-  box-shadow: 0 18px 38px -22px rgb(134 13 19 / 22%), 0 2px 8px -2px rgb(17 18 20 / 6%);
+  box-shadow: 0 20px 42px -22px rgb(134 13 19 / 24%), 0 2px 8px -2px rgb(17 18 20 / 6%);
 }
 
 .em-stage {
   position: relative;
   display: grid;
-  grid-template-columns: 1.12fr .88fr;
+  grid-template-columns: 1.18fr .82fr;
   gap: 18px;
-  padding: 18px 18px 0 22px;
-  min-height: clamp(238px, 26cqi, 272px);
+  padding: 18px 18px 0 20px;
+  min-height: clamp(276px, 30cqi, 302px);
   background:
-    radial-gradient(ellipse 68% 72% at 24% 18%, rgb(255 130 100 / 28%), transparent 62%),
-    linear-gradient(115deg, #8a0d13 4%, #be151a 50%, #ec3a28 100%);
+    radial-gradient(ellipse 72% 76% at 24% 16%, rgb(255 134 102 / 32%), transparent 62%),
+    linear-gradient(118deg, #7f0a10 4%, #ba141a 52%, #eb3a28 100%);
   isolation: isolate;
   overflow: hidden;
 }
@@ -36,8 +36,8 @@
   content: '';
   pointer-events: none;
   background: radial-gradient(var(--dots, rgb(255 255 255 / 24%)) .95px, transparent 1.1px) 0 0 / 14px 14px;
-  mask-image: linear-gradient(102deg, transparent 18%, black 84%);
-  -webkit-mask-image: linear-gradient(102deg, transparent 18%, black 84%);
+  mask-image: linear-gradient(108deg, rgb(0 0 0 / 35%) 0%, black 75%);
+  -webkit-mask-image: linear-gradient(108deg, rgb(0 0 0 / 35%) 0%, black 75%);
   z-index: 0;
 }
 .emote-stage::before { z-index: -1; }
@@ -47,79 +47,232 @@
   inset: 0;
   pointer-events: none;
   overflow: hidden;
-  z-index: 8;
+  z-index: 10;
 }
 .em-floater {
   position: absolute;
-  bottom: 22px;
-  width: 32px;
-  height: 32px;
+  bottom: 24px;
+  width: 30px;
+  height: 30px;
   object-fit: contain;
   animation: emFloatUp 1.05s cubic-bezier(.16, .84, .32, 1) forwards;
   will-change: transform, opacity;
 }
 @keyframes emFloatUp {
-  0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(.55) rotate(-8deg); }
-  18% { opacity: 1; transform: translate3d(var(--dx), -34px, 0) scale(1.08) rotate(5deg); }
-  100% { opacity: 0; transform: translate3d(calc(var(--dx) * 1.5), -160px, 0) scale(.88) rotate(-6deg); }
+  0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(.52) rotate(-8deg); }
+  18% { opacity: 1; transform: translate3d(var(--dx), -36px, 0) scale(1.08) rotate(5deg); }
+  100% { opacity: 0; transform: translate3d(calc(var(--dx) * 1.45), -166px, 0) scale(.86) rotate(-6deg); }
+}
+@keyframes emLivePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .45; transform: scale(.82); }
 }
 
 .em-left {
   position: relative;
+  z-index: 3;
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  min-height: 218px;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
 }
+
+/* Top-left Option 3 Channel Pill + Option 1 Mood Switcher */
+.em-hud {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.em-channel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 11px 4px 5px;
+  border-radius: 999px;
+  background: rgb(14 5 7 / 56%);
+  border: 1px solid rgb(255 255 255 / 16%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%);
+  min-width: 0;
+}
+.em-ch-av {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex: none;
+  background: radial-gradient(circle at 30% 25%, #e2f5ff, #7cb9fc);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px #ff3b4e;
+}
+.em-ch-av img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  display: block;
+}
+.em-ch-txt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 630;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+}
+.em-ch-tag {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #e91916;
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 750;
+  letter-spacing: .04em;
+  line-height: 1.15;
+}
+.em-ch-stat {
+  font-size: 11px;
+  font-weight: 500;
+  color: rgb(255 255 255 / 72%);
+}
+
+.em-moods {
+  display: inline-flex;
+  flex: none;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgb(14 5 7 / 48%);
+  border: 1px solid rgb(255 255 255 / 15%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 9%);
+}
+.em-moods button {
+  padding: 5px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 580;
+  line-height: 1.15;
+  color: rgb(255 255 255 / 74%);
+  transition: background .18s ease, color .18s ease;
+}
+.em-moods button:hover { color: #ffffff; }
+.em-moods button[aria-pressed="true"] {
+  background: #ffffff;
+  color: #210608;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 24%);
+}
+
+/* Floating speech bubble + combo badge */
+.em-bubble-row {
+  position: relative;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 8px;
+  z-index: 6;
+}
+.em-bubble {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px 6px 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 96%);
+  color: #16171a;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -.015em;
+  box-shadow: 0 14px 28px -10px rgb(48 3 6 / 52%);
+  transform: translate3d(var(--bx, 0px), 0, 0);
+  transition: transform .34s cubic-bezier(.22, 1.2, .36, 1);
+  max-width: calc(100% - 12px);
+}
+.em-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  background: rgb(255 255 255 / 96%);
+  transform: translateX(-50%) rotate(45deg);
+  border-radius: 2px;
+}
+.em-bubble img { width: 22px; height: 22px; object-fit: contain; flex: none; }
+.em-bubble #em-btxt {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.em-combo {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  flex: none;
+  display: none;
+}
+.em-combo.show { display: inline-block; }
+
 .em-cast {
   position: relative;
   width: 100%;
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  margin-top: auto;
+  padding-top: 6px;
   z-index: 2;
 }
 .em-char {
   position: relative;
-  flex: 0 0 27.5%;
-  margin-inline: -3%;
-  transform: translateY(9%) rotate(var(--ang));
-  transition: transform .36s cubic-bezier(.22, 1.24, .36, 1);
+  flex: 0 0 28%;
+  margin-inline: -2.8%;
+  transform: translateY(7%) rotate(var(--ang));
+  transition: transform .34s cubic-bezier(.22, 1.28, .36, 1);
   cursor: pointer;
-  z-index: 1;
+  z-index: 2;
 }
-.em-char:nth-child(1) { --ang: -10deg; }
-.em-char:nth-child(2) { --ang: -4deg; flex-basis: 32%; z-index: 2; }
-.em-char:nth-child(3) { --ang: 4deg; flex-basis: 30%; z-index: 2; }
-.em-char:nth-child(4) { --ang: 10deg; }
+.em-char:nth-child(1) { --ang: -8deg; }
+.em-char:nth-child(2) { --ang: -3deg; flex-basis: 32%; z-index: 3; }
+.em-char:nth-child(3) { --ang: 3deg; flex-basis: 30%; z-index: 3; }
+.em-char:nth-child(4) { --ang: 8deg; }
 .em-char img {
   width: 100%;
   height: auto;
   display: block;
-  filter: drop-shadow(0 10px 16px rgb(56 5 7 / 44%));
+  filter: drop-shadow(0 12px 18px rgb(56 5 7 / 46%));
   pointer-events: none;
 }
 @media (hover: hover) and (pointer: fine) {
   .em-char:hover {
-    transform: translateY(1%) rotate(0deg) scale(1.06);
-    z-index: 6;
+    transform: translateY(0%) rotate(0deg) scale(1.07);
+    z-index: 7;
   }
 }
 .em-char.is-react {
-  transform: translateY(-5%) rotate(0deg) scale(1.10);
-  z-index: 8;
+  transform: translateY(-6%) rotate(0deg) scale(1.11);
+  z-index: 9;
 }
 
-/* Interactive miniature Twitch Chat panel */
+/* Interactive Stream Chat panel */
 .em-chat-box {
   position: relative;
-  z-index: 4;
+  z-index: 5;
   align-self: stretch;
   margin-bottom: 18px;
-  border-radius: 15px;
-  background: rgb(16 16 20 / 88%);
+  border-radius: 16px;
+  background: rgb(15 15 20 / 90%);
   border: 1px solid rgb(255 255 255 / 13%);
-  box-shadow: 0 18px 34px -14px rgb(0 0 0 / 54%);
+  box-shadow: 0 20px 38px -14px rgb(0 0 0 / 58%);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -131,8 +284,8 @@
   padding: 9px 12px;
   border-bottom: 1px solid rgb(255 255 255 / 8%);
   font-size: 11px;
-  font-weight: 600;
-  color: rgb(255 255 255 / 84%);
+  font-weight: 620;
+  color: rgb(255 255 255 / 86%);
 }
 .em-live {
   display: inline-flex;
@@ -145,33 +298,54 @@
   border-radius: 50%;
   background: #ff3b4e;
   box-shadow: 0 0 8px #ff3b4e;
+  animation: emLivePulse 2.2s ease-in-out infinite;
 }
-.em-chat-head span:last-child { opacity: .52; font-weight: 500; }
+.em-chat-head span:last-child {
+  opacity: .55;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
 
 .em-feed {
   flex: 1;
-  padding: 10px 12px;
+  padding: 11px 12px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 7px;
+  gap: 9px;
   overflow: hidden;
-  min-height: 112px;
+  min-height: 146px;
 }
 .em-msg {
   display: flex;
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  line-height: 1.3;
-  color: rgb(255 255 255 / 88%);
+  line-height: 1.32;
+  color: rgb(255 255 255 / 90%);
   animation: emMsgIn .26s cubic-bezier(.22, 1, .36, 1);
 }
 @keyframes emMsgIn {
-  0% { opacity: 0; transform: translate3d(0, 7px, 0); }
+  0% { opacity: 0; transform: translate3d(0, 8px, 0); }
   100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
-.em-msg b { font-weight: 630; flex: none; }
+.em-badge {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1;
+}
+.em-badge.b-broad { background: #e91916; color: #ffffff; }
+.em-badge.b-mod { background: #00ad03; color: #ffffff; }
+.em-badge.b-sub { background: #9146ff; color: #ffffff; }
+.em-badge.b-vip { background: #e005b9; color: #ffffff; }
+.em-msg b { font-weight: 640; flex: none; }
 .em-msg span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .em-msg img { width: 22px; height: 22px; object-fit: contain; flex: none; }
 
@@ -184,7 +358,7 @@
   border-top: 1px solid rgb(255 255 255 / 8%);
 }
 .em-tray-btn {
-  height: 34px;
+  height: 36px;
   border-radius: 9px;
   background: rgb(255 255 255 / 7%);
   display: grid;
@@ -193,9 +367,9 @@
   padding: 3px;
   transition: transform .16s cubic-bezier(.22, 1.3, .36, 1), background .16s ease;
 }
-.em-tray-btn:hover { background: rgb(255 255 255 / 15%); transform: translateY(-2px) scale(1.06); }
-.em-tray-btn:active { transform: scale(.93); }
-.em-tray-btn img { width: 24px; height: 24px; object-fit: contain; display: block; pointer-events: none; }
+.em-tray-btn:hover { background: rgb(255 255 255 / 17%); transform: translateY(-2px) scale(1.06); }
+.em-tray-btn:active { transform: scale(.92); }
+.em-tray-btn img { width: 25px; height: 25px; object-fit: contain; display: block; pointer-events: none; }
 
 /* Integrated dark crimson footer matching VeggieVan & Corporate bi-fold pixel-for-pixel */
 .em-foot {
@@ -240,6 +414,13 @@
 .em-visit svg { width: 13px; height: 13px; }
 .em-visit:hover { transform: translateY(-1px); background: rgb(255 255 255 / 20%); color: #ffffff; }
 
+@container (max-width: 890px) {
+  .em-ch-packs { display: none; }
+}
+@container (max-width: 760px) {
+  .em-stage { grid-template-columns: 1.15fr .85fr; gap: 14px; padding: 16px 16px 0 16px; }
+  .em-moods button { padding: 4px 7px; font-size: 10.5px; }
+}
 @container (max-width: 665px) {
   .em-stage {
     grid-template-columns: 1fr;
@@ -247,9 +428,23 @@
     gap: 10px;
     min-height: 0;
   }
-  .em-left { min-height: 134px; margin-bottom: -8px; }
+  .em-hud {
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .em-ch-packs { display: inline; }
+  .em-channel { padding: 4px 12px 4px 5px; }
+  .em-moods button { padding: 5px 11px; font-size: 11px; }
+  .em-bubble-row { height: 36px; margin-top: 8px; }
+  .em-bubble {
+    font-size: 11.5px;
+    padding: 5px 11px 5px 7px;
+    transform: translate3d(calc(var(--bx, 0px) * .5), 0, 0);
+  }
+  .em-cast { margin-bottom: -10px; padding-top: 4px; }
   .em-chat-box { margin-bottom: 0; }
-  .em-feed { min-height: 76px; padding: 8px 10px; gap: 5px; }
+  .em-feed { min-height: 82px; padding: 8px 10px; gap: 5px; }
   .em-msg { font-size: 11.5px; }
   .em-tray-btn { height: 36px; }
   .em-foot { padding: 14px 15px 15px; }
@@ -260,7 +455,7 @@
   .em-visit-ext { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .em-char, .em-tray-btn, .em-msg { transition: none; animation: none; }
+  .em-char, .em-tray-btn, .em-msg, .em-bubble, .em-live i { transition: none; animation: none; }
   .em-floater { display: none; }
 }
 
