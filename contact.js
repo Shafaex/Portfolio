@@ -141,12 +141,12 @@
   const badgeFront = get('#ct-badge-front');
   const badgeBack = get('#ct-badge-back');
   const flipToBack = get('#ct-flip-to-back');
-  const flipToFront = get('#ct-flip-to-front');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   let angle = 0;
   let vel = 0;
   let dragging = false;
+  let dragMoved = false;
   let pointerId = null;
   let startX = 0;
   let startAngle = 0;
@@ -193,16 +193,21 @@
     if (!event.isPrimary || event.button !== 0) return;
     if (event.target.closest('button, a')) return;
     dragging = true;
+    dragMoved = false;
     pointerId = event.pointerId;
     startX = event.clientX;
     startAngle = angle;
-    pivot.setPointerCapture?.(event.pointerId);
     if (!rafId && !reducedMotion.matches) rafId = requestAnimationFrame(stepSpring);
   });
 
   pivot?.addEventListener('pointermove', event => {
     if (!dragging || event.pointerId !== pointerId) return;
     const dx = event.clientX - startX;
+    if (!dragMoved && Math.abs(dx) > 5) {
+      dragMoved = true;
+      pivot.setPointerCapture?.(event.pointerId);
+    }
+    if (!dragMoved) return;
     const next = Math.max(-32, Math.min(32, startAngle - dx * 0.19));
     vel = (next - angle) * 0.65;
     angle = next;
@@ -223,11 +228,18 @@
     flipper?.classList.toggle('is-flipped', toBack);
     if (badgeFront) badgeFront.inert = toBack;
     if (badgeBack) badgeBack.inert = !toBack;
-    (toBack ? flipToFront : flipToBack)?.focus({ preventScroll: true });
+    if (!toBack) flipToBack?.focus({ preventScroll: true });
   }
 
   flipToBack?.addEventListener('click', () => setFlipped(true));
-  flipToFront?.addEventListener('click', () => setFlipped(false));
+  badgeBack?.addEventListener('click', event => {
+    if (dragMoved) {
+      dragMoved = false;
+      return;
+    }
+    if (event.target.closest('a, button, .ct-badge-qr')) return;
+    setFlipped(false);
+  });
   page.addEventListener('keydown', event => {
     if (event.key === 'Escape' && flipper?.classList.contains('is-flipped')) {
       setFlipped(false);

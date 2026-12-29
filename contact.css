@@ -493,16 +493,17 @@
   transform: rotateY(180deg);
   background: #ffffff;
   color: #141518;
-  padding: 18px 16px;
+  padding: 15px 16px 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   text-align: center;
+  cursor: pointer;
 }
 .ct-back-head strong {
   display: block;
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 650;
   letter-spacing: -.02em;
 }
@@ -514,12 +515,13 @@
 }
 .ct-back-head a:hover { color: #0071e3; }
 .ct-badge-qr {
-  width: 144px;
-  height: 144px;
-  border-radius: 14px;
-  padding: 6px;
-  border: 1px solid rgb(15 23 42 / 10%);
+  width: 126px;
+  height: 126px;
+  border-radius: 13px;
+  padding: 5px;
+  border: 1px solid rgb(15 23 42 / 9%);
   background: #ffffff;
+  cursor: default;
 }
 .ct-badge-qr img {
   width: 100%;
@@ -528,46 +530,64 @@
   border-radius: 7px;
   image-rendering: pixelated;
 }
+.ct-back-socials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.ct-back-socials a {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #4b4f58;
+  transition: background-color .16s ease, color .16s ease, transform .15s ease;
+}
+.ct-back-socials a svg { width: 15px; height: 15px; }
+.ct-back-socials a[href*="linkedin.com"]:hover { color: #0a66c2; background: rgb(10 102 194 / 10%); transform: translateY(-1px); }
+.ct-back-socials a[href*="github.com"]:hover { color: #141518; background: rgb(20 21 24 / 10%); transform: translateY(-1px); }
+.ct-back-socials a[href*="instagram.com"]:hover { color: #e1306c; background: rgb(225 48 108 / 10%); transform: translateY(-1px); }
+.ct-back-socials a[href*="youtube.com"]:hover { color: #ff0000; background: rgb(255 0 0 / 10%); transform: translateY(-1px); }
 .ct-back-actions {
   display: flex;
-  gap: 6px;
+  gap: 7px;
   width: 100%;
 }
 .ct-bact {
   flex: 1;
-  height: 31px;
-  padding: 0 7px;
-  border-radius: 9px;
-  font-size: 11px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font-size: 11.5px;
   font-weight: 620;
   background: #f0f1f4;
   color: #141518;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 5px;
   white-space: nowrap;
   transition: background-color .15s ease;
 }
 .ct-bact:hover { background: #e4e6ec; }
 .ct-bact svg { width: 12px; height: 12px; }
 .ct-bact.is-primary {
-  flex: 1.35;
+  flex: 1.25;
   background: #141518;
   color: #ffffff;
 }
 .ct-bact.is-primary:hover { background: #262930; }
 
-/* ===== Bottom: Classic Borderless Social Links with Handle Slide-Up Reveal ===== */
+/* ===== Bottom: Quiet Centered Minimal Social Row ===== */
 .contact-profiles {
-  margin-top: 22px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
+  margin-top: 24px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   flex-wrap: wrap;
-  gap: 4px 24px;
+  gap: 6px 34px;
   --ease: cubic-bezier(.22, .8, .24, 1);
 }
 .contact-profiles a {
@@ -575,24 +595,28 @@
   isolation: isolate;
   display: inline-flex;
   align-items: center;
-  min-height: 54px;
+  min-height: 44px;
   text-align: left;
-  font-weight: 500;
-  letter-spacing: -.02em;
-  gap: var(--row-gap);
+  font-size: 14px;
+  font-weight: 520;
+  letter-spacing: -.018em;
+  color: var(--muted);
+  gap: 9px;
   transition: color .2s;
 }
 .contact-profiles a::before {
   content: "";
   position: absolute;
-  inset: 4px -12px;
+  inset: 2px -12px;
   z-index: -1;
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--halo);
   opacity: 0;
   transition: opacity .2s, background-color .2s;
 }
 .contact-profiles svg {
+  width: 17px;
+  height: 17px;
   color: var(--muted);
   transition: color .2s;
 }
@@ -600,13 +624,14 @@
 .contact-profiles a[href*="github.com"] { --brand: var(--accent); }
 .contact-profiles a[href*="instagram.com"] { --brand: #e44071; }
 .contact-profiles a[href*="youtube.com"] { --brand: #f22; }
+.contact-profiles a:is(:active, :focus-visible, .previewing) { color: var(--ink); }
 .contact-profiles a:is(:active, :focus-visible, .previewing)::before { opacity: 1; }
 .contact-profiles a:is(:active, :focus-visible, .previewing) svg { color: var(--brand, var(--ink)); }
 .profile-copy {
   display: grid;
   justify-items: start;
-  height: 1.8em;
-  line-height: 1.8;
+  height: 1.7em;
+  line-height: 1.7;
   overflow: hidden;
 }
 .profile-copy > * {
@@ -622,8 +647,8 @@
   .contact-profiles a:is(:active, .previewing)::before { opacity: 0; }
 }
 @media (hover: hover) {
+  .contact-profiles a:hover { color: var(--ink); --reveal: -100%; }
   .contact-profiles a:hover::before { opacity: 1; }
-  .contact-profiles a:hover { --reveal: -100%; }
   .contact-profiles a:hover svg { color: var(--brand, var(--ink)); }
 }
 
@@ -631,16 +656,12 @@
   .ct-grid { grid-template-columns: 1fr; }
   .ct-lanyard-stage { min-height: 444px; }
   .contact-profiles {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    padding-top: 10px;
+    gap: 4px 24px;
+    margin-top: 20px;
   }
-  .contact-profiles a { width: 100%; min-height: 56px; font-size: 15px; }
 }
 @media (max-width: 600px) {
   #view-contact { padding-top: calc(66px + env(safe-area-inset-top)); }
-  #view-contact .contact-intro p { font-size: 15px; }
   .ct-grid { margin-top: 22px; gap: 16px; }
   .ct-mw-row { padding: 10px 14px; gap: 8px; }
   .ct-mw-k { min-width: 42px; font-size: 12.5px; }
@@ -649,6 +670,14 @@
   .ct-mw-foot { padding: 12px 14px; }
   .ct-mw-status { font-size: 11.5px; }
   .ct-lanyard-stage { min-height: 438px; padding-bottom: 28px; }
+  .contact-profiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: start;
+    gap: 2px 16px;
+    margin-top: 18px;
+  }
+  .contact-profiles a { font-size: 13.5px; min-height: 42px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ct-mail-win,
