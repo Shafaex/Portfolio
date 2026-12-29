@@ -259,10 +259,7 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
    while padding only the written text (date, title, story, hint) inside the visible viewport edge. */
 .filmstrip.has-edge-bleed .snapshot:first-child :is(.snap-date, .snap-copy, .snap-foot) {
   padding-left: var(--edge-bleed);
-  text-align: right;
-}
-.filmstrip.has-edge-bleed .snapshot:first-child .snap-foot {
-  justify-content: flex-end;
+  text-align: left;
 }
 .filmstrip.has-edge-bleed .snapshot:last-child :is(.snap-date, .snap-copy, .snap-foot) {
   padding-right: var(--edge-bleed);
@@ -854,8 +851,8 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
 }
 @media (max-width: 760px) {
   .home-stack {
-    margin-top: 84px;
-    padding-top: 52px;
+    margin-top: 52px;
+    padding-top: 38px;
   }
   .home-stack-grid {
     grid-template-columns: 1fr;
@@ -3241,7 +3238,8 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
     padding-top: 0;
   }
   .header nav, .header .theme, .header::before, body:has(#view-home[hidden]) .home-link { display: none; }
-  .header .home-link { top: 139px; transform: none; box-shadow: none; }
+  .header .home-link { top: 113px; transform: none; box-shadow: none; }
+  .introduction { padding-top: 148px; }
 
   /* Leave the minimal mobile footer and keyboard focus clear of the floating controls. */
   html { scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
