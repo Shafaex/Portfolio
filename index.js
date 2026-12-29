@@ -846,11 +846,44 @@ gallery.forEach((photo, index) => {
   strip.append(card);
 });
 
+// Compute exact desktop edge bleed once on layout/resize so Photo 1 & Photo 5 stay 100% readable when flipped,
+// while keeping Mobile (<=1000px) and ultrawide screens completely symmetric.
+function syncGalleryEdgeBleed() {
+  if (!strip || !galleryWrap) return;
+  if (window.innerWidth <= 1000 || find('#view-home')?.hidden) {
+    strip.classList.remove('has-edge-bleed');
+    strip.style.setProperty('--edge-bleed', '0px');
+    return;
+  }
+  const first = snapCards[0]?.card;
+  const last = snapCards[snapCards.length - 1]?.card;
+  if (!first || !last) return;
+  const vw = galleryWrap.clientWidth || window.innerWidth;
+  // Measure symmetric strip overflow cleanly without being skewed by hover/drag transforms
+  const cardW = first.offsetWidth;
+  const gap = parseFloat(getComputedStyle(strip).columnGap || getComputedStyle(strip).gap) || 24;
+  const totalW = cardW * snapCards.length + gap * (snapCards.length - 1);
+  const rawBleed = Math.max(0, (totalW - vw) / 2);
+  if (rawBleed > 4) {
+    // Include ~6px safety for the 2deg card tilt, capped so text always has generous reading width
+    const safe = Math.min(Math.round(rawBleed + 6), Math.round(cardW * 0.34));
+    strip.style.setProperty('--edge-bleed', safe + 'px');
+    strip.classList.add('has-edge-bleed');
+  } else {
+    strip.classList.remove('has-edge-bleed');
+    strip.style.setProperty('--edge-bleed', '0px');
+  }
+}
+
+window.addEventListener('resize', syncGalleryEdgeBleed, {passive: true});
 window.addEventListener('portfolio:navigate', () => {
   if (find('#view-home')?.hidden) {
     snapCards.forEach(({setFlipped}) => setFlipped(false));
+  } else {
+    requestAnimationFrame(syncGalleryEdgeBleed);
   }
 });
+syncGalleryEdgeBleed();
 
 const caption = find('#caption');
 const [previous, next] = all('.slide-buttons button');
