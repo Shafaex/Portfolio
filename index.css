@@ -261,6 +261,10 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
   padding-left: var(--edge-bleed);
   text-align: left;
 }
+/* Compensate for Photo 1's +2deg clockwise tilt so the top date sits closer to the left edge cleanly. */
+.filmstrip.has-edge-bleed .snapshot:first-child .snap-date {
+  padding-left: max(0px, calc(var(--edge-bleed) - 7px));
+}
 .filmstrip.has-edge-bleed .snapshot:last-child :is(.snap-date, .snap-copy, .snap-foot) {
   padding-right: var(--edge-bleed);
   text-align: left;
