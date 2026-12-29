@@ -851,28 +851,37 @@ function initTour({project, device, picker, track, companion = null, screens, up
     return pool[Math.floor(Math.random() * pool.length)] || catalog[0];
   }
 
-  // Curated vibe-matched signature lines for iconic chatters so their messages and emotes always fit.
+  // Curated vibe-matched signature lines so iconic chatters and Tasnim always use matching emotes.
   const signatureLines = {
     'Cristiano Ronaldo': [
-      {key: '3-5', text: 'Siuuuu!!'},
-      {key: '2-7', text: 'Hala Madrid!'},
-      {key: '1-4', text: 'Factos 👍'},
-      {key: '4-2', text: 'Calma, calma'},
-      {key: '2-3', text: 'Agua! Drink water'},
+      {key: '4-2', text: 'Siuuuu!!'},
+      {key: '4-5', text: 'Hala Madrid!'},
+      {key: '4-6', text: 'Factos 👍'},
+      {key: '4-1', text: 'Calma, calma'},
+      {key: '4-3', text: 'Agua! Drink water'},
       {key: '4-4', text: 'Hard work beats talent'}
     ],
     'Bellingham': [
-      {key: '2-7', text: 'Hala Madrid!'},
-      {key: '3-5', text: 'Belligol!!'},
+      {key: '4-5', text: 'Hala Madrid!'},
+      {key: '4-2', text: 'Belligol!!'},
       {key: '4-1', text: 'Hey Jude!'},
       {key: '4-2', text: '90+5 winner, always'},
-      {key: '3-2', text: 'Arms wide open'}
+      {key: '4-4', text: 'Locked in for the win'}
     ],
     'Mbappe': [
-      {key: '3-2', text: 'Hala Madrid!'},
-      {key: '1-6', text: 'Too fast for them'},
+      {key: '4-4', text: 'Too fast for them'},
+      {key: '4-2', text: 'Hala Madrid!'},
       {key: '4-5', text: 'Allez! Job done'},
-      {key: '2-7', text: 'Eyes on the trophy'}
+      {key: '4-1', text: 'Let’s go!'}
+    ],
+    'Tasnim': [
+      {key: '2-1', text: 'Love how this turned out!'},
+      {key: '1-5', text: 'Boba break?'},
+      {key: '3-3', text: 'Always cheering for you'},
+      {key: '1-2', text: 'Cozy stream vibes'},
+      {key: '2-3', text: 'Tea time!'},
+      {key: '2-7', text: 'So clean!'},
+      {key: '1-4', text: 'Nice one!'}
     ]
   };
   const sigCursor = {};
@@ -887,14 +896,15 @@ function initTour({project, device, picker, track, companion = null, screens, up
 
   // Seed realistic initial Twitch chat rows immediately so chat feels alive on load.
   const initialFeed = [
-    {chatter: chatters[0], entry: byKey['4-1'], text: 'Hey everyone!'},
-    {chatter: chatters[1], entry: byKey['3-5'], text: 'Siuuuu!!'},
+    {chatter: chatters[0], entry: byKey['2-1'], text: 'Love how this turned out!'},
+    {chatter: chatters[1], entry: byKey['4-2'], text: 'Siuuuu!!'},
     {chatter: chatters[2], entry: byKey['1-3a'], text: 'Popcorn ready'},
-    {chatter: chatters[14], entry: byKey['1-6'], text: 'Too fast for them'},
-    {chatter: chatters[15], entry: byKey['2-7'], text: 'Hala Madrid!'}
+    {chatter: chatters[14], entry: byKey['4-4'], text: 'Too fast for them'},
+    {chatter: chatters[15], entry: byKey['4-5'], text: 'Hala Madrid!'}
   ];
+  sigCursor['Tasnim'] = 1;
   sigCursor['Cristiano Ronaldo'] = 1;
-  sigCursor['Mbappe'] = 2;
+  sigCursor['Mbappe'] = 1;
   sigCursor['Bellingham'] = 1;
   const seedCount = maxRows();
   initialFeed.slice(-seedCount).forEach(s => {
