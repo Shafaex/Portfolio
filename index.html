@@ -143,29 +143,42 @@
       <div class="gallery" aria-label="Photo gallery" role="group">
         <div class="filmstrip"></div>
       </div>
-      <section class="wrap home-stack" aria-labelledby="stack-title">
-        <div class="stack-copy">
-          <div class="stack-meta">Dhaka <span aria-hidden="true">·</span> <span id="home-clock"></span></div>
-          <h2 id="stack-title">Design, code, and videos in one place.</h2>
-          <p class="stack-lead">A quick look at the rest of the site. Flip through the cards, or jump straight to any page.</p>
-          <div class="stack-tabs" role="tablist" aria-label="Site highlights">
-            <button type="button" class="stack-tab is-on" role="tab" aria-selected="true" data-deck="0">Projects</button>
-            <button type="button" class="stack-tab" role="tab" aria-selected="false" data-deck="1">About</button>
-            <button type="button" class="stack-tab" role="tab" aria-selected="false" data-deck="2">Timeline</button>
-          </div>
-          <div class="stack-links">
-            <a class="stack-spotify" href="https://open.spotify.com/user/536nhli17odqcqwq11uozycpn?si=aJAhfWibQwasFByA4k3_5A&amp;utm_source=copy-link" target="_blank" rel="noopener noreferrer">
-              <span class="ios-eq" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span>Spotify</span>
-              <svg aria-hidden="true"><use href="#i-up"/></svg>
-            </a>
-            <span class="stack-sep" aria-hidden="true">·</span>
-            <button type="button" class="stack-copy-btn" id="home-copy-email" data-email="shafayat.slash@gmail.com">Copy email</button>
+      <section class="wrap home-stack" id="home-stack" aria-labelledby="stack-title">
+        <div class="stack-morph-wrap">
+          <div class="stack-morph" id="stack-morph">
+            <div class="stack-morph-left">
+              <svg class="stack-morph-ring" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle class="ring-track" cx="12" cy="12" r="9"/>
+                <circle class="ring-fill" id="stack-ring-fill" cx="12" cy="12" r="9"/>
+              </svg>
+              <span class="stack-morph-label" id="stack-morph-label">
+                <span class="stack-morph-eyebrow">Explore</span>
+                <span class="stack-morph-dot" aria-hidden="true">·</span>
+                <span id="stack-morph-chapter">Projects</span>
+              </span>
+            </div>
+            <div class="stack-morph-tabs" id="stack-morph-tabs" role="tablist" aria-label="Site highlights">
+              <span class="stack-morph-thumb" id="stack-morph-thumb" aria-hidden="true"></span>
+              <button type="button" class="stack-tab is-on" role="tab" aria-selected="true" data-deck="0">Projects</button>
+              <button type="button" class="stack-tab" role="tab" aria-selected="false" data-deck="1">About</button>
+              <button type="button" class="stack-tab" role="tab" aria-selected="false" data-deck="2">Timeline</button>
+            </div>
           </div>
         </div>
 
-        <div class="deck-stage">
-          <div class="deck-wrap" id="home-deck" tabindex="0" role="region" aria-label="Site highlight cards. Click or press arrow keys to cycle.">
+        <div class="home-stack-grid">
+          <div class="stack-copy">
+            <div class="stack-meta">Dhaka <span aria-hidden="true">·</span> <span id="home-clock"></span></div>
+            <h2 id="stack-title">
+              <span class="stack-mask"><span class="stack-mask-line" data-mask="1">Design, code and</span></span>
+              <span class="stack-mask"><span class="stack-mask-line" data-mask="2">videos in one place.</span></span>
+            </h2>
+            <p class="stack-lead">A quick look at the rest of the site. Flip through the cards, or jump straight to any page.</p>
+          </div>
+
+          <div class="deck-stage" id="deck-stage" data-active="0">
+            <div class="deck-aura" id="deck-aura" aria-hidden="true"></div>
+            <div class="deck-wrap" id="home-deck" tabindex="0" role="region" aria-label="Site highlight cards. Click or press arrow keys to cycle.">
             <article class="deck-card deck-projects" data-card="0" data-pos="0">
               <img class="deck-bg" src="IMG/web/saint-martin/horizon.jpg" width="2132" height="1206" alt="" decoding="async" draggable="false">
               <video class="deck-video" src="IMG/web/saint-martin/preview.mp4" muted playsinline loop preload="metadata" aria-hidden="true"></video>
@@ -227,6 +240,7 @@
                 <a class="deck-go" href="/timeline">Open <svg aria-hidden="true"><use href="#i-up"/></svg></a>
               </div>
             </article>
+          </div>
           </div>
         </div>
       </section>
