@@ -469,6 +469,17 @@
   letter-spacing: -.01em;
   color: rgb(255 255 255 / 58%);
 }
+.ct-badge-loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ct-badge-loc svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 1.9;
+  opacity: .8;
+}
 .ct-badge-nfc {
   width: 16px;
   height: 16px;
