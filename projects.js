@@ -656,6 +656,7 @@ function initTour({project, device, picker, track, companion = null, screens, up
   const comboEl = find('#em-combo');
   const formEl = find('#em-form');
   const inputEl = find('#em-input');
+  const viewsEl = find('#em-views');
   if (!castEl || !feedEl || !floatsEl || !bubbleEl) return;
 
   const motionOk = matchMedia('(prefers-reduced-motion: no-preference)');
@@ -739,8 +740,21 @@ function initTour({project, device, picker, track, companion = null, screens, up
   let comboTimer = 0;
   let reactTimer = 0;
   let ambientTimer = 0;
+  let viewsTimer = 0;
+  let viewers = 1714 + Math.floor(Math.random() * 58);
+  let viewerDrift = 1;
   let userPauseUntil = 0;
   let inView = false;
+
+  function paintViews() {
+    if (viewsEl) viewsEl.textContent = viewers.toLocaleString('en-US') + ' views';
+  }
+  function nudgeViews(minDelta, maxDelta) {
+    const step = minDelta + Math.floor(Math.random() * (maxDelta - minDelta + 1));
+    viewers = Math.max(1580, Math.min(1940, viewers + step));
+    paintViews();
+  }
+  paintViews();
 
   function makeBadge(type) {
     const b = document.createElement('i');
@@ -816,6 +830,7 @@ function initTour({project, device, picker, track, companion = null, screens, up
 
     if (isUser) {
       userPauseUntil = Date.now() + 5000;
+      nudgeViews(1, 4);
       combo = lastUserKey === entry.key ? combo + 1 : 1;
       lastUserKey = entry.key;
       clearTimeout(comboTimer);
@@ -1005,12 +1020,33 @@ function initTour({project, device, picker, track, companion = null, screens, up
 
   let ambientStep = 0;
 
-  // Gentle live randomization while visible on /projects (respects reduced motion and pauses when user interacts).
+  // Gentle live randomization + realistic fluctuating viewer count while visible on /projects.
+  function scheduleViewsTick() {
+    clearTimeout(viewsTimer);
+    viewsTimer = 0;
+    const active = motionOk.matches && !document.hidden && !card.closest('[hidden]') && inView;
+    if (!active) return;
+    viewsTimer = setTimeout(() => {
+      if (document.hidden || card.closest('[hidden]') || !inView) return;
+      if (Math.random() < 0.34) viewerDrift *= -1;
+      if (viewers < 1630) viewerDrift = 1;
+      else if (viewers > 1885) viewerDrift = -1;
+      const mag = 2 + Math.floor(Math.random() * 14);
+      const jitter = Math.floor((Math.random() - 0.5) * 8);
+      viewers = Math.max(1580, Math.min(1940, viewers + viewerDrift * mag + jitter));
+      paintViews();
+      scheduleViewsTick();
+    }, 2200 + Math.floor(Math.random() * 1700));
+  }
+
   function syncAmbient() {
     clearInterval(ambientTimer);
     ambientTimer = 0;
+    clearTimeout(viewsTimer);
+    viewsTimer = 0;
     const active = motionOk.matches && !document.hidden && !card.closest('[hidden]') && inView;
     if (!active) return;
+    scheduleViewsTick();
     ambientTimer = setInterval(() => {
       if (document.hidden || card.closest('[hidden]') || !inView || Date.now() < userPauseUntil) return;
       ambientStep++;

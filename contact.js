@@ -352,26 +352,8 @@
     }
   });
 
-  // ===== 4. Live Dhaka Time & Navigation Lifecycle =====
-  const dhakaTimeEl = get('#dhaka-time');
-  const clockFmt = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Asia/Dhaka',
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true
-  });
-  let clockTimer = 0;
-
-  function showTime() {
-    clearTimeout(clockTimer);
-    if (page.hidden || document.hidden) return;
-    const now = new Date();
-    if (dhakaTimeEl) dhakaTimeEl.textContent = clockFmt.format(now);
-    clockTimer = setTimeout(showTime, 60000 - (now.getTime() % 60000));
-  }
-
+  // ===== 4. Navigation Lifecycle =====
   window.addEventListener('portfolio:navigate', () => {
-    showTime();
     if (!page.hidden) {
       kickSwing(6.5);
     } else if (rafId) {
@@ -382,7 +364,5 @@
       renderSwing();
     }
   });
-  document.addEventListener('visibilitychange', showTime);
-  showTime();
   if (!page.hidden) kickSwing(6.5);
 })();
