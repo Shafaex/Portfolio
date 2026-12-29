@@ -851,14 +851,51 @@ function initTour({project, device, picker, track, companion = null, screens, up
     return pool[Math.floor(Math.random() * pool.length)] || catalog[0];
   }
 
+  // Curated vibe-matched signature lines for iconic chatters so their messages and emotes always fit.
+  const signatureLines = {
+    'Cristiano Ronaldo': [
+      {key: '3-5', text: 'Siuuuu!!'},
+      {key: '2-7', text: 'Hala Madrid!'},
+      {key: '1-4', text: 'Factos 👍'},
+      {key: '4-2', text: 'Calma, calma'},
+      {key: '2-3', text: 'Agua! Drink water'},
+      {key: '4-4', text: 'Hard work beats talent'}
+    ],
+    'Bellingham': [
+      {key: '2-7', text: 'Hala Madrid!'},
+      {key: '3-5', text: 'Belligol!!'},
+      {key: '4-1', text: 'Hey Jude!'},
+      {key: '4-2', text: '90+5 winner, always'},
+      {key: '3-2', text: 'Arms wide open'}
+    ],
+    'Mbappe': [
+      {key: '3-2', text: 'Hala Madrid!'},
+      {key: '1-6', text: 'Too fast for them'},
+      {key: '4-5', text: 'Allez! Job done'},
+      {key: '2-7', text: 'Eyes on the trophy'}
+    ]
+  };
+  const sigCursor = {};
+
+  function nextSignature(name) {
+    const list = signatureLines[name];
+    if (!list) return null;
+    const i = sigCursor[name] || 0;
+    sigCursor[name] = (i + 1) % list.length;
+    return list[i];
+  }
+
   // Seed realistic initial Twitch chat rows immediately so chat feels alive on load.
   const initialFeed = [
     {chatter: chatters[0], entry: byKey['4-1'], text: 'Hey everyone!'},
-    {chatter: chatters[1], entry: byKey['3-2'], text: 'That clutch was unreal'},
+    {chatter: chatters[1], entry: byKey['3-5'], text: 'Siuuuu!!'},
     {chatter: chatters[2], entry: byKey['1-3a'], text: 'Popcorn ready'},
-    {chatter: chatters[14], entry: byKey['1-5'], text: 'Tea break?'},
-    {chatter: chatters[15], entry: byKey['2-7'], text: 'Crown earned easy'}
+    {chatter: chatters[14], entry: byKey['1-6'], text: 'Too fast for them'},
+    {chatter: chatters[15], entry: byKey['2-7'], text: 'Hala Madrid!'}
   ];
+  sigCursor['Cristiano Ronaldo'] = 1;
+  sigCursor['Mbappe'] = 2;
+  sigCursor['Bellingham'] = 1;
   const seedCount = maxRows();
   initialFeed.slice(-seedCount).forEach(s => {
     pushChat({badge: s.chatter.badge, user: s.chatter.user, color: s.chatter.color, text: s.text, key: s.entry.key});
@@ -893,8 +930,13 @@ function initTour({project, device, picker, track, companion = null, screens, up
     if (!active) return;
     ambientTimer = setInterval(() => {
       if (document.hidden || card.closest('[hidden]') || !inView || Date.now() < userPauseUntil) return;
-      const entry = pickRandomAny();
-      triggerEmote(entry, {isUser: false, chatter: pickRandomChatter()});
+      const chatter = pickRandomChatter();
+      const sig = nextSignature(chatter.user);
+      if (sig && byKey[sig.key]) {
+        triggerEmote(byKey[sig.key], {isUser: false, chatter, customText: sig.text});
+      } else {
+        triggerEmote(pickRandomAny(), {isUser: false, chatter});
+      }
     }, 3100);
   }
 
