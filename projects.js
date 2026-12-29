@@ -643,7 +643,7 @@ function initTour({project, device, picker, track, companion = null, screens, up
   select(0, false);
 })();
 
-// Emotes for Twitch: Stream Stage, Channel Pill, Mood Switcher, Speech Bubbles & Live Chat
+// Emotes for Twitch: Live Randomized Character Stage & Realistic Twitch Stream Chat
 (() => {
   const card = find('#twitch-emotes');
   if (!card) return;
@@ -651,73 +651,98 @@ function initTour({project, device, picker, track, companion = null, screens, up
   const feedEl = find('#em-feed');
   const trayEl = find('#em-tray');
   const floatsEl = find('#em-floats');
-  const moodsEl = find('#em-moods');
   const bubbleEl = find('#em-bubble');
   const bImgEl = find('#em-bimg');
   const bTxtEl = find('#em-btxt');
   const comboEl = find('#em-combo');
-  if (!castEl || !feedEl || !trayEl || !floatsEl || !moodsEl || !bubbleEl) return;
+  const formEl = find('#em-form');
+  const inputEl = find('#em-input');
+  if (!castEl || !feedEl || !trayEl || !floatsEl || !bubbleEl) return;
 
   const motionOk = matchMedia('(prefers-reduced-motion: no-preference)');
   const charBtns = [...castEl.querySelectorAll('.em-char')];
-  const moodBtns = [...moodsEl.querySelectorAll('button[data-mood]')];
   const emoteSrc = key => 'IMG/web/emotes/' + key + '.webp';
 
-  const moods = {
-    default: {keys: ['4-1', '1-4', '3-4', '2-1'], text: 'GG well played!', key: '3-4', bx: 24},
-    hype:    {keys: ['4-2', '1-6', '3-2', '2-7'], text: 'Let’s gooo!', key: '3-2', bx: 22},
-    cozy:    {keys: ['4-3', '1-2', '3-6', '2-3'], text: 'Cozy stream vibes', key: '1-2', bx: -24},
-    gg:      {keys: ['4-5', '1-3a', '3-5', '2-6'], text: 'What a match!', key: '4-5', bx: -54}
+  // Full catalog across all 4 characters so every emote randomizes naturally and describes what it's doing.
+  const catalog = [
+    // Character 0 (Pack 4)
+    {key: '4-1', charIdx: 0, action: 'Saying hey to chat', chat: 'Hey everyone!'},
+    {key: '4-2', charIdx: 0, action: 'Fired up for round 2', chat: 'Time for a rematch'},
+    {key: '4-3', charIdx: 0, action: 'Sipping purple boba', chat: 'Back in a minute'},
+    {key: '4-4', charIdx: 0, action: 'Locked in on the game', chat: 'Final round focus'},
+    {key: '4-5', charIdx: 0, action: 'Calling GG', chat: 'GG well played!'},
+    {key: '4-6', charIdx: 0, action: 'Taking quick notes', chat: 'Saving that tip'},
+    // Character 1 (Pack 1)
+    {key: '1-1', charIdx: 1, action: 'Waving hello', chat: 'Hey chat!'},
+    {key: '1-2', charIdx: 1, action: 'Getting cozy', chat: 'Ready for a cozy stream'},
+    {key: '1-3', charIdx: 1, action: '3D movie mode', chat: 'This is gonna be good'},
+    {key: '1-4', charIdx: 1, action: 'Giving a thumbs up', chat: 'Nice one!'},
+    {key: '1-5', charIdx: 1, action: 'Sipping bubble tea', chat: 'Tea break?'},
+    {key: '1-6', charIdx: 1, action: 'Powered up!', chat: 'One more try!'},
+    {key: '1-7', charIdx: 1, action: 'Jotting down tips', chat: 'Writing that down'},
+    {key: '1-3a', charIdx: 1, action: 'Grabbing popcorn', chat: 'Popcorn ready'},
+    {key: '1-7a', charIdx: 1, action: 'Watching on mobile', chat: 'Lurking from phone'},
+    // Character 2 (Pack 3)
+    {key: '3-1', charIdx: 2, action: 'Waving hi', chat: 'Hi from Dhaka!'},
+    {key: '3-2', charIdx: 2, action: 'Cheering with glow sticks', chat: 'Let’s gooo!'},
+    {key: '3-3', charIdx: 2, action: 'Sending love', chat: 'Much love chat'},
+    {key: '3-4', charIdx: 2, action: 'Holding up GG', chat: 'What a game'},
+    {key: '3-5', charIdx: 2, action: 'Celebrating the win', chat: 'We did it!'},
+    {key: '3-6', charIdx: 2, action: 'Taking a quick nap', chat: 'Goodnight everyone'},
+    // Character 3 (Pack 2)
+    {key: '2-1', charIdx: 3, action: 'Hugging a heart', chat: 'Thanks for the support'},
+    {key: '2-2', charIdx: 3, action: 'Wait, what happened?', chat: 'Wait what just happened'},
+    {key: '2-3', charIdx: 3, action: 'Sipping warm tea', chat: 'Morning chat!'},
+    {key: '2-4', charIdx: 3, action: 'Brain still loading', chat: 'Still processing that'},
+    {key: '2-5', charIdx: 3, action: 'Peeking into chat', chat: 'Is it safe yet?'},
+    {key: '2-6', charIdx: 3, action: 'Welcoming chat back', chat: 'Welcome back!'},
+    {key: '2-7', charIdx: 3, action: 'Wearing the crown', chat: 'Crown earned easy'}
+  ];
+
+  const byChar = [0, 1, 2, 3].map(i => catalog.filter(c => c.charIdx === i));
+  const byKey = Object.fromEntries(catalog.map(c => [c.key, c]));
+
+  const chatters = [
+    {badge: 'broad', user: 'shafaex', color: '#bf94ff'},
+    {badge: 'vip', user: 'riya_gg', color: '#56ccf2'},
+    {badge: 'mod', user: 'taha_live', color: '#00d26a'},
+    {badge: 'sub', user: 'nadim', color: '#ff7b89'},
+    {badge: 'sub', user: 'mira', color: '#ffd166'},
+    {badge: 'vip', user: 'zaid_k', color: '#f472b6'},
+    {badge: 'sub', user: 'araf', color: '#7dd3fc'}
+  ];
+
+  const trayKeys = ['3-4', '4-2', '1-5', '2-1', '3-2', '2-7'];
+  const xMap = [-66, -22, 24, 66];
+  const currentKeys = ['4-1', '1-4', '3-4', '2-1'];
+
+  const badgeSvg = {
+    broad: '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 4.5A1.5 1.5 0 0 1 3.5 3h6A1.5 1.5 0 0 1 11 4.5v1.6l2.4-1.5a.6.6 0 0 1 .9.5v5.8a.6.6 0 0 1-.9.5L11 9.9v1.6A1.5 1.5 0 0 1 9.5 13h-6A1.5 1.5 0 0 1 2 11.5v-7Z"/></svg>',
+    mod: '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M12.8 2.2 13.8 3.2 7.4 9.6 9 11.2 7.8 12.4 6.2 10.8 4.4 12.6 3.4 11.6 5.2 9.8 3.6 8.2 4.8 7 6.4 8.6 12.8 2.2Z"/></svg>',
+    vip: '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 2 13.5 7.5 8 14 2.5 7.5 8 2Z"/></svg>',
+    sub: '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="m8 1.8 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.5 4.2 13.6l.7-4.3-3.1-3 4.3-.6L8 1.8Z"/></svg>'
   };
 
-  const trayItems = [
-    {key: '3-4', label: 'GG', charIdx: 2, text: 'GG well played!'},
-    {key: '4-2', label: 'Fired up', charIdx: 0, text: 'Fired up for round 2'},
-    {key: '1-5', label: 'Boba', charIdx: 1, text: 'Boba break?'},
-    {key: '2-1', label: 'Love', charIdx: 3, text: 'Much love chat'},
-    {key: '3-2', label: 'Hype', charIdx: 2, text: 'Let’s gooo!'},
-    {key: '2-7', label: 'Crown', charIdx: 3, text: 'Crown earned'}
-  ];
-
-  const charReactions = [
-    {key: '4-2', text: 'Fired up for round 2'},
-    {key: '1-5', text: 'Boba break?'},
-    {key: '3-2', text: 'Let’s gooo!'},
-    {key: '2-7', text: 'Crown earned'}
-  ];
-
-  const ambientFeed = [
-    {badge: 'broad', user: 'shafaex', color: '#c8a2ff', text: 'Welcome in everyone!', key: '4-1', charIdx: 0},
-    {badge: 'vip', user: 'riya_gg', color: '#7dd3fc', text: 'That clutch was unreal', key: '3-2', charIdx: 2},
-    {badge: 'sub', user: 'nadim', color: '#fca5a5', text: 'Tea break?', key: '1-5', charIdx: 1},
-    {badge: 'mod', user: 'taha_live', color: '#86efac', text: 'Popcorn ready', key: '1-3a', charIdx: 1},
-    {badge: 'sub', user: 'mira', color: '#fde68a', text: 'Crown earned easy', key: '2-7', charIdx: 3},
-    {badge: 'vip', user: 'zaid', color: '#f9a8d4', text: 'GG next round!', key: '4-5', charIdx: 0}
-  ];
-
-  const xMap = [-68, -22, 24, 68];
-  let activeMood = 'default';
+  let lastEmote = byKey['3-4'];
+  let lastChatter = 0;
   let combo = 0;
-  let lastKey = '';
+  let lastUserKey = '';
   let comboTimer = 0;
-  let resetTimer = 0;
+  let reactTimer = 0;
   let ambientTimer = 0;
   let userPauseUntil = 0;
-  let ambIdx = 3;
   let inView = false;
 
   function makeBadge(type) {
     const b = document.createElement('i');
-    b.setAttribute('aria-hidden', 'true');
-    if (type === 'broad') { b.className = 'em-badge b-broad'; b.textContent = '★'; }
-    else if (type === 'mod') { b.className = 'em-badge b-mod'; b.textContent = '⚔'; }
-    else if (type === 'vip') { b.className = 'em-badge b-vip'; b.textContent = '◆'; }
-    else { b.className = 'em-badge b-sub'; b.textContent = '✦'; }
+    b.className = 'em-badge b-' + type;
+    b.innerHTML = badgeSvg[type] || badgeSvg.sub;
     return b;
   }
 
   function maxRows() {
-    return card.getBoundingClientRect().width <= 665 ? 3 : 4;
+    const w = card.getBoundingClientRect().width || Math.min(innerWidth - 32, 1024);
+    return w <= 665 ? 3 : 5;
   }
 
   function pushChat(msg) {
@@ -753,46 +778,37 @@ function initTour({project, device, picker, track, companion = null, screens, up
     }
   }
 
-  function setBubble(key, text, bx) {
-    if (bImgEl) bImgEl.src = emoteSrc(key);
-    if (bTxtEl) bTxtEl.textContent = text;
-    bubbleEl.style.setProperty('--bx', bx + 'px');
+  function swapCharImage(charIdx, key) {
+    currentKeys[charIdx] = key;
+    const btn = charBtns[charIdx];
+    const im = btn?.querySelector('img');
+    if (!im) return;
+    const src = emoteSrc(key);
+    if (im.getAttribute('src') === src) return;
+    const pre = new Image();
+    pre.src = src;
+    const apply = () => { if (currentKeys[charIdx] === key) im.src = src; };
+    if (pre.complete && pre.naturalWidth) apply();
+    else pre.onload = apply;
   }
 
-  function applyMood(name, burst = false) {
-    const m = moods[name];
-    if (!m) return;
-    activeMood = name;
-    clearTimeout(resetTimer);
-    charBtns.forEach((btn, i) => {
-      btn.classList.remove('is-react');
-      const im = btn.querySelector('img');
-      if (im) im.src = emoteSrc(m.keys[i]);
-    });
-    setBubble(m.key, m.text, m.bx);
-    if (comboEl) comboEl.classList.remove('show');
-    moodBtns.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.mood === name)));
-    if (burst) {
-      userPauseUntil = Date.now() + 4500;
-      spawnFloaters(m.key, 2);
-    }
-  }
-
-  function triggerReaction(key, charIdx, text, meta = null) {
-    const isUser = !meta;
+  function triggerEmote(entry, {isUser = true, customText = '', chatter = null} = {}) {
+    if (!entry) return;
+    lastEmote = entry;
+    const who = isUser ? {badge: 'sub', user: 'you', color: '#4ade80'} : chatter;
     pushChat({
-      badge: meta ? meta.badge : 'sub',
-      user: meta ? meta.user : 'you',
-      color: meta ? meta.color : '#86efac',
-      text,
-      key
+      badge: who.badge,
+      user: who.user,
+      color: who.color,
+      text: customText || entry.chat,
+      key: entry.key
     });
-    spawnFloaters(key, isUser ? 3 : 1);
+    spawnFloaters(entry.key, isUser ? 3 : 1);
 
     if (isUser) {
       userPauseUntil = Date.now() + 5000;
-      combo = lastKey === key ? combo + 1 : 1;
-      lastKey = key;
+      combo = lastUserKey === entry.key ? combo + 1 : 1;
+      lastUserKey = entry.key;
       clearTimeout(comboTimer);
       comboTimer = setTimeout(() => {
         combo = 0;
@@ -806,63 +822,74 @@ function initTour({project, device, picker, track, companion = null, screens, up
       comboEl.classList.remove('show');
     }
 
-    setBubble(key, text, xMap[charIdx] || 0);
-    clearTimeout(resetTimer);
-    charBtns.forEach((btn, i) => {
-      const hit = i === charIdx;
-      btn.classList.toggle('is-react', hit);
-      const im = btn.querySelector('img');
-      if (im) im.src = emoteSrc(hit ? key : moods[activeMood].keys[i]);
-    });
-    resetTimer = setTimeout(() => {
-      charBtns.forEach((btn, i) => {
-        btn.classList.remove('is-react');
-        const im = btn.querySelector('img');
-        if (im) im.src = emoteSrc(moods[activeMood].keys[i]);
-      });
-    }, 1450);
+    if (bImgEl) bImgEl.src = emoteSrc(entry.key);
+    if (bTxtEl) bTxtEl.textContent = entry.action;
+    bubbleEl.style.setProperty('--bx', (xMap[entry.charIdx] || 0) + 'px');
+
+    swapCharImage(entry.charIdx, entry.key);
+    clearTimeout(reactTimer);
+    charBtns.forEach((btn, i) => btn.classList.toggle('is-react', i === entry.charIdx));
+    reactTimer = setTimeout(() => {
+      charBtns.forEach(btn => btn.classList.remove('is-react'));
+    }, 1250);
   }
 
-  applyMood('default', false);
-  const seedCount = maxRows();
-  ambientFeed.slice(0, seedCount).forEach(pushChat);
-  ambIdx = seedCount;
+  function pickRandomForChar(charIdx) {
+    const pool = byChar[charIdx].filter(c => c.key !== currentKeys[charIdx]);
+    return pool[Math.floor(Math.random() * pool.length)] || byChar[charIdx][0];
+  }
 
-  moodBtns.forEach(btn => {
-    btn.addEventListener('click', () => applyMood(btn.dataset.mood, true));
+  function pickRandomAny() {
+    const pool = catalog.filter(c => c.key !== lastEmote.key);
+    return pool[Math.floor(Math.random() * pool.length)] || catalog[0];
+  }
+
+  // Seed realistic initial Twitch chat rows immediately so chat feels alive on load.
+  const initialFeed = [
+    {chatter: chatters[0], entry: byKey['4-1'], text: 'Welcome in everyone!'},
+    {chatter: chatters[1], entry: byKey['3-2'], text: 'That clutch was unreal'},
+    {chatter: chatters[2], entry: byKey['1-3a'], text: 'Popcorn ready for this match'},
+    {chatter: chatters[3], entry: byKey['1-5'], text: 'Tea break?'},
+    {chatter: chatters[4], entry: byKey['2-7'], text: 'Crown earned easy'}
+  ];
+  const seedCount = maxRows();
+  initialFeed.slice(-seedCount).forEach(s => {
+    pushChat({badge: s.chatter.badge, user: s.chatter.user, color: s.chatter.color, text: s.text, key: s.entry.key});
   });
 
-  trayItems.forEach(item => {
+  // Build quick emote picker buttons.
+  trayKeys.forEach(key => {
+    const entry = byKey[key];
+    if (!entry) return;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'em-tray-btn';
-    btn.setAttribute('aria-label', 'Send ' + item.label + ' emote');
-    const img = new Image(25, 25);
-    img.src = emoteSrc(item.key);
+    btn.setAttribute('aria-label', 'Send ' + entry.action + ' emote');
+    const img = new Image(24, 24);
+    img.src = emoteSrc(entry.key);
     img.alt = '';
     img.loading = 'lazy';
     img.draggable = false;
     btn.append(img);
-    btn.addEventListener('click', () => triggerReaction(item.key, item.charIdx, item.text));
+    btn.addEventListener('click', () => triggerEmote(entry, {isUser: true}));
     trayEl.append(btn);
   });
 
+  // Clicking any character randomizes their expression from their full pack.
   charBtns.forEach((btn, idx) => {
-    const r = charReactions[idx];
-    if (!r) return;
-    btn.addEventListener('click', () => triggerReaction(r.key, idx, r.text));
+    btn.addEventListener('click', () => triggerEmote(pickRandomForChar(idx), {isUser: true}));
   });
 
-  // Preload alternate mood & reaction emotes once Projects opens so every click is instant.
-  let preloaded = false;
-  function preloadExtras() {
-    if (preloaded || card.closest('[hidden]')) return;
-    preloaded = true;
-    ['4-2', '1-6', '3-2', '2-7', '4-3', '1-2', '3-6', '2-3', '4-5', '1-3a', '3-5', '2-6', '1-5']
-      .forEach(k => { const im = new Image(); im.src = emoteSrc(k); });
-  }
+  // Real chat input form submission.
+  formEl?.addEventListener('submit', e => {
+    e.preventDefault();
+    const typed = inputEl ? inputEl.value.trim() : '';
+    const entry = typed ? lastEmote : pickRandomAny();
+    triggerEmote(entry, {isUser: true, customText: typed || entry.chat});
+    if (inputEl) inputEl.value = '';
+  });
 
-  // Gentle ambient chat that runs strictly while visible on /projects and respects reduced motion.
+  // Gentle live randomization while visible on /projects (respects reduced motion and pauses when user interacts).
   function syncAmbient() {
     clearInterval(ambientTimer);
     ambientTimer = 0;
@@ -870,10 +897,10 @@ function initTour({project, device, picker, track, companion = null, screens, up
     if (!active) return;
     ambientTimer = setInterval(() => {
       if (document.hidden || card.closest('[hidden]') || !inView || Date.now() < userPauseUntil) return;
-      const m = ambientFeed[ambIdx % ambientFeed.length];
-      ambIdx++;
-      triggerReaction(m.key, m.charIdx, m.text, m);
-    }, 3600);
+      const entry = pickRandomAny();
+      lastChatter = (lastChatter + 1 + Math.floor(Math.random() * 2)) % chatters.length;
+      triggerEmote(entry, {isUser: false, chatter: chatters[lastChatter]});
+    }, 3100);
   }
 
   if ('IntersectionObserver' in window) {
@@ -885,12 +912,8 @@ function initTour({project, device, picker, track, companion = null, screens, up
     inView = true;
   }
 
-  window.addEventListener('portfolio:navigate', () => {
-    preloadExtras();
-    syncAmbient();
-  });
+  window.addEventListener('portfolio:navigate', syncAmbient);
   document.addEventListener('visibilitychange', syncAmbient);
   motionOk.addEventListener('change', syncAmbient);
-  preloadExtras();
   syncAmbient();
 })();

@@ -1,4 +1,4 @@
-/* Emotes for Twitch: Stream Stage, Channel Pill, Mood Switcher, Speech Bubbles & Live Chat */
+/* Emotes for Twitch: Live Randomized Character Stage & Realistic Twitch Stream Chat */
 .emote-feature { display: flex; flex-direction: column; }
 .em-card {
   position: relative;
@@ -20,10 +20,10 @@
 .em-stage {
   position: relative;
   display: grid;
-  grid-template-columns: 1.18fr .82fr;
+  grid-template-columns: 1.12fr .88fr;
   gap: 18px;
-  padding: 18px 18px 0 20px;
-  min-height: clamp(276px, 30cqi, 302px);
+  padding: 16px 16px 0 20px;
+  min-height: clamp(292px, 31cqi, 318px);
   background:
     radial-gradient(ellipse 72% 76% at 24% 16%, rgb(255 134 102 / 32%), transparent 62%),
     linear-gradient(118deg, #7f0a10 4%, #ba141a 52%, #eb3a28 100%);
@@ -61,11 +61,7 @@
 @keyframes emFloatUp {
   0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(.52) rotate(-8deg); }
   18% { opacity: 1; transform: translate3d(var(--dx), -36px, 0) scale(1.08) rotate(5deg); }
-  100% { opacity: 0; transform: translate3d(calc(var(--dx) * 1.45), -166px, 0) scale(.86) rotate(-6deg); }
-}
-@keyframes emLivePulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: .45; transform: scale(.82); }
+  100% { opacity: 0; transform: translate3d(calc(var(--dx) * 1.45), -168px, 0) scale(.86) rotate(-6deg); }
 }
 
 .em-left {
@@ -77,25 +73,22 @@
   min-width: 0;
 }
 
-/* Top-left Option 3 Channel Pill + Option 1 Mood Switcher */
+/* Clean top-left Channel Pill */
 .em-hud {
   position: relative;
   z-index: 6;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
 }
 .em-channel {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 11px 4px 5px;
+  padding: 4px 10px 4px 5px;
   border-radius: 999px;
   background: rgb(14 5 7 / 56%);
   border: 1px solid rgb(255 255 255 / 16%);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%);
-  min-width: 0;
 }
 .em-ch-av {
   width: 24px;
@@ -117,9 +110,9 @@
 .em-ch-txt {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 11.5px;
-  font-weight: 630;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 640;
   letter-spacing: -.01em;
   white-space: nowrap;
 }
@@ -129,49 +122,19 @@
   background: #e91916;
   color: #ffffff;
   font-size: 9.5px;
-  font-weight: 750;
+  font-weight: 760;
   letter-spacing: .04em;
   line-height: 1.15;
 }
-.em-ch-stat {
-  font-size: 11px;
-  font-weight: 500;
-  color: rgb(255 255 255 / 72%);
-}
 
-.em-moods {
-  display: inline-flex;
-  flex: none;
-  padding: 3px;
-  border-radius: 999px;
-  background: rgb(14 5 7 / 48%);
-  border: 1px solid rgb(255 255 255 / 15%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 9%);
-}
-.em-moods button {
-  padding: 5px 9px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 580;
-  line-height: 1.15;
-  color: rgb(255 255 255 / 74%);
-  transition: background .18s ease, color .18s ease;
-}
-.em-moods button:hover { color: #ffffff; }
-.em-moods button[aria-pressed="true"] {
-  background: #ffffff;
-  color: #210608;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 24%);
-}
-
-/* Floating speech bubble + combo badge */
+/* Floating live action bubble + combo counter */
 .em-bubble-row {
   position: relative;
   height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 8px;
+  margin-top: 6px;
   z-index: 6;
 }
 .em-bubble {
@@ -229,21 +192,21 @@
   align-items: flex-end;
   justify-content: center;
   margin-top: auto;
-  padding-top: 6px;
+  padding-top: 2px;
   z-index: 2;
 }
 .em-char {
   position: relative;
-  flex: 0 0 28%;
+  flex: 0 0 28.5%;
   margin-inline: -2.8%;
-  transform: translateY(7%) rotate(var(--ang));
+  transform: translateY(6%) rotate(var(--ang));
   transition: transform .34s cubic-bezier(.22, 1.28, .36, 1);
   cursor: pointer;
   z-index: 2;
 }
 .em-char:nth-child(1) { --ang: -8deg; }
-.em-char:nth-child(2) { --ang: -3deg; flex-basis: 32%; z-index: 3; }
-.em-char:nth-child(3) { --ang: 3deg; flex-basis: 30%; z-index: 3; }
+.em-char:nth-child(2) { --ang: -3deg; flex-basis: 32.5%; z-index: 3; }
+.em-char:nth-child(3) { --ang: 3deg; flex-basis: 30.5%; z-index: 3; }
 .em-char:nth-child(4) { --ang: 8deg; }
 .em-char img {
   width: 100%;
@@ -254,25 +217,25 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .em-char:hover {
-    transform: translateY(0%) rotate(0deg) scale(1.07);
+    transform: translateY(-1%) rotate(0deg) scale(1.07);
     z-index: 7;
   }
 }
 .em-char.is-react {
-  transform: translateY(-6%) rotate(0deg) scale(1.11);
+  transform: translateY(-6%) rotate(0deg) scale(1.10);
   z-index: 9;
 }
 
-/* Interactive Stream Chat panel */
+/* Realistic Twitch Stream Chat Panel (#18181b dark UI) */
 .em-chat-box {
   position: relative;
   z-index: 5;
   align-self: stretch;
-  margin-bottom: 18px;
-  border-radius: 16px;
-  background: rgb(15 15 20 / 90%);
-  border: 1px solid rgb(255 255 255 / 13%);
-  box-shadow: 0 20px 38px -14px rgb(0 0 0 / 58%);
+  margin-bottom: 16px;
+  border-radius: 14px;
+  background: #18181b;
+  border: 1px solid rgb(255 255 255 / 12%);
+  box-shadow: 0 20px 40px -14px rgb(0 0 0 / 62%);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -282,94 +245,153 @@
   align-items: center;
   justify-content: space-between;
   padding: 9px 12px;
+  background: #1f1f23;
   border-bottom: 1px solid rgb(255 255 255 / 8%);
-  font-size: 11px;
-  font-weight: 620;
-  color: rgb(255 255 255 / 86%);
 }
-.em-live {
+.em-chat-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: #efeff1;
+}
+.em-viewers {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-}
-.em-live i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #ff3b4e;
-  box-shadow: 0 0 8px #ff3b4e;
-  animation: emLivePulse 2.2s ease-in-out infinite;
-}
-.em-chat-head span:last-child {
-  opacity: .55;
-  font-weight: 500;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #ff6b72;
   font-variant-numeric: tabular-nums;
 }
+.em-viewers svg { width: 12px; height: 12px; }
 
 .em-feed {
   flex: 1;
-  padding: 11px 12px;
+  padding: 10px 12px 8px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 9px;
+  gap: 6px;
   overflow: hidden;
-  min-height: 146px;
+  min-height: 148px;
+  mask-image: linear-gradient(180deg, rgb(0 0 0 / 32%) 0%, black 22%);
+  -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0 / 32%) 0%, black 22%);
 }
 .em-msg {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   font-size: 12px;
-  line-height: 1.32;
-  color: rgb(255 255 255 / 90%);
-  animation: emMsgIn .26s cubic-bezier(.22, 1, .36, 1);
+  line-height: 1.3;
+  color: #efeff1;
+  animation: emMsgIn .24s cubic-bezier(.22, 1, .36, 1);
 }
 @keyframes emMsgIn {
-  0% { opacity: 0; transform: translate3d(0, 8px, 0); }
+  0% { opacity: 0; transform: translate3d(0, 7px, 0); }
   100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 .em-badge {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
   border-radius: 3px;
   display: inline-grid;
   place-items: center;
   flex: none;
-  font-size: 9px;
-  font-style: normal;
-  font-weight: 800;
-  line-height: 1;
 }
+.em-badge svg { width: 10px; height: 10px; display: block; }
 .em-badge.b-broad { background: #e91916; color: #ffffff; }
 .em-badge.b-mod { background: #00ad03; color: #ffffff; }
 .em-badge.b-sub { background: #9146ff; color: #ffffff; }
 .em-badge.b-vip { background: #e005b9; color: #ffffff; }
-.em-msg b { font-weight: 640; flex: none; }
-.em-msg span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.em-msg img { width: 22px; height: 22px; object-fit: contain; flex: none; }
+.em-msg b {
+  font-weight: 680;
+  flex: none;
+}
+.em-msg b::after {
+  content: ':';
+  color: #adadb8;
+  font-weight: 500;
+  margin-left: 1px;
+}
+.em-msg span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #dedee3;
+}
+.em-msg img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex: none;
+  margin-left: 1px;
+}
 
+/* Quick Twitch emote picker row */
 .em-tray {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 4px;
-  padding: 7px 8px;
-  background: rgb(255 255 255 / 4%);
-  border-top: 1px solid rgb(255 255 255 / 8%);
+  padding: 6px 9px;
+  background: #1f1f23;
+  border-top: 1px solid rgb(255 255 255 / 7%);
 }
 .em-tray-btn {
-  height: 36px;
-  border-radius: 9px;
-  background: rgb(255 255 255 / 7%);
+  height: 32px;
+  border-radius: 7px;
+  background: rgb(255 255 255 / 5%);
   display: grid;
   place-items: center;
   cursor: pointer;
-  padding: 3px;
+  padding: 2px;
   transition: transform .16s cubic-bezier(.22, 1.3, .36, 1), background .16s ease;
 }
-.em-tray-btn:hover { background: rgb(255 255 255 / 17%); transform: translateY(-2px) scale(1.06); }
+.em-tray-btn:hover { background: rgb(145 70 255 / 26%); transform: translateY(-2px) scale(1.06); }
 .em-tray-btn:active { transform: scale(.92); }
-.em-tray-btn img { width: 25px; height: 25px; object-fit: contain; display: block; pointer-events: none; }
+.em-tray-btn img { width: 24px; height: 24px; object-fit: contain; display: block; pointer-events: none; }
+
+/* Authentic Twitch message composer */
+.em-composer {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px 8px;
+  background: #18181b;
+  border-top: 1px solid rgb(255 255 255 / 6%);
+}
+.em-composer input {
+  flex: 1;
+  min-width: 0;
+  height: 31px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: #26262c;
+  color: #efeff1;
+  font-size: 12px;
+  outline: none;
+  transition: border-color .16s ease, background .16s ease;
+}
+.em-composer input::placeholder { color: #8c8c99; }
+.em-composer input:focus {
+  border-color: #9146ff;
+  background: #18181b;
+}
+.em-send {
+  flex: none;
+  height: 31px;
+  padding: 0 12px;
+  border-radius: 6px;
+  background: #9146ff;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 660;
+  letter-spacing: -.01em;
+  transition: background .16s ease, transform .14s ease;
+}
+.em-send:hover { background: #a970ff; }
+.em-send:active { transform: scale(.95); }
 
 /* Integrated dark crimson footer matching VeggieVan & Corporate bi-fold pixel-for-pixel */
 .em-foot {
@@ -414,48 +436,36 @@
 .em-visit svg { width: 13px; height: 13px; }
 .em-visit:hover { transform: translateY(-1px); background: rgb(255 255 255 / 20%); color: #ffffff; }
 
-@container (max-width: 890px) {
-  .em-ch-packs { display: none; }
-}
 @container (max-width: 760px) {
-  .em-stage { grid-template-columns: 1.15fr .85fr; gap: 14px; padding: 16px 16px 0 16px; }
-  .em-moods button { padding: 4px 7px; font-size: 10.5px; }
+  .em-stage { grid-template-columns: 1.1fr .9fr; gap: 14px; padding: 15px 15px 0 16px; }
 }
 @container (max-width: 665px) {
   .em-stage {
     grid-template-columns: 1fr;
-    padding: 14px 14px 14px;
+    padding: 14px;
     gap: 10px;
     min-height: 0;
   }
-  .em-hud {
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-  }
-  .em-ch-packs { display: inline; }
-  .em-channel { padding: 4px 12px 4px 5px; }
-  .em-moods button { padding: 5px 11px; font-size: 11px; }
-  .em-bubble-row { height: 36px; margin-top: 8px; }
+  .em-hud { justify-content: flex-start; }
+  .em-bubble-row { height: 36px; margin-top: 6px; }
   .em-bubble {
     font-size: 11.5px;
     padding: 5px 11px 5px 7px;
-    transform: translate3d(calc(var(--bx, 0px) * .5), 0, 0);
+    transform: translate3d(calc(var(--bx, 0px) * .48), 0, 0);
   }
-  .em-cast { margin-bottom: -10px; padding-top: 4px; }
+  .em-cast { margin-bottom: -10px; padding-top: 2px; }
   .em-chat-box { margin-bottom: 0; }
-  .em-feed { min-height: 82px; padding: 8px 10px; gap: 5px; }
+  .em-feed { min-height: 86px; padding: 8px 10px 6px; gap: 5px; }
   .em-msg { font-size: 11.5px; }
-  .em-tray-btn { height: 36px; }
+  .em-tray-btn { height: 34px; }
+  .em-composer input { font-size: 16px; height: 34px; }
+  .em-send { height: 34px; }
   .em-foot { padding: 14px 15px 15px; }
   .em-meta h2 { font-size: 17px; }
   .em-meta p { font-size: 13px; }
 }
-@container (max-width: 460px) {
-  .em-visit-ext { display: none; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .em-char, .em-tray-btn, .em-msg, .em-bubble, .em-live i { transition: none; animation: none; }
+  .em-char, .em-tray-btn, .em-msg, .em-bubble { transition: none; animation: none; }
   .em-floater { display: none; }
 }
 
