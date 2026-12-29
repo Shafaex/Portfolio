@@ -1712,18 +1712,27 @@ for (const stage of printStages) {
 }
 
 // Preload all 4 brochure spreads when entering Projects or Brochure so color switching is instant.
+// Always default the Projects card brochure to Open (straight) whenever entering Projects.
 let printsPreloaded = false;
-function preloadPrints() {
-  if (printsPreloaded) return;
-  if (printCardStage?.closest('[hidden]') && printDetail?.closest('[hidden]')) return;
-  printsPreloaded = true;
-  prints.forEach(p => { const im = new Image(); im.src = p.src; });
+function syncPrintsOnNavigate() {
+  const onProjects = printCardStage && !printCardStage.closest('[hidden]');
+  const onBrochure = printDetail && !printDetail.closest('[hidden]');
+  if (!onProjects && !onBrochure) return;
+  if (!printsPreloaded) {
+    printsPreloaded = true;
+    prints.forEach(p => { const im = new Image(); im.src = p.src; });
+  }
+  if (onProjects) {
+    printCardStage.classList.remove('dragging', 'is-hover');
+    printCardStage.style.setProperty('--ry', '0deg');
+    applyPrintFold(printCardStage, 1);
+  }
 }
-window.addEventListener('portfolio:navigate', preloadPrints);
-preloadPrints();
+window.addEventListener('portfolio:navigate', syncPrintsOnNavigate);
 
 selectPrint(prints[0], false);
-if (printCardStage) applyPrintFold(printCardStage, 0.57);
+if (printCardStage) applyPrintFold(printCardStage, 1);
+syncPrintsOnNavigate();
 
 printFoldBtns.forEach(btn => {
   btn.addEventListener('click', () => {

@@ -865,8 +865,8 @@ footer { margin-top: clamp(128px, 15vw, 208px); }
   isolation: isolate;
 }
 :root[data-theme="light"] .veggie-card {
-  border-color: rgb(13 36 23 / 10%);
-  box-shadow: 0 18px 38px -22px rgb(13 36 23 / 24%);
+  border: 0;
+  box-shadow: 0 18px 38px -22px rgb(13 36 23 / 22%), 0 2px 8px -2px rgb(13 36 23 / 6%);
 }
 .veggie-stage {
   position: relative;
@@ -1716,30 +1716,29 @@ footer { margin-top: clamp(128px, 15vw, 208px); }
   flex: 1;
   overflow: hidden;
   border-radius: 20px;
-  background: var(--foot-bg);
+  background: transparent;
   border: 1px solid rgb(255 255 255 / 10%);
   box-shadow: 0 20px 44px -22px rgb(0 0 0 / 50%);
   color: #f5f7f5;
   isolation: isolate;
-  transition: background-color .42s ease;
 }
 :root[data-theme="light"] .print-card-shell {
-  border-color: rgb(17 24 18 / 10%);
-  box-shadow: 0 18px 38px -22px rgb(17 24 18 / 22%);
+  border: 0;
+  box-shadow: 0 18px 38px -22px rgb(17 24 18 / 20%), 0 2px 8px -2px rgb(17 24 18 / 6%);
 }
 .print-stage {
   --stock-a: #2b95ff;
   --stock-b: #0660d6;
-  --fold: -47.4deg;
-  --tx: -8.6%;
-  --rx: 5.8deg;
+  --fold: 0deg;
+  --tx: 0%;
+  --rx: 0deg;
   --ry: 0deg;
-  --rz: -2.3deg;
-  --shade: .34;
-  --crease-op: .72;
+  --rz: 0deg;
+  --shade: .08;
+  --crease-op: 1;
   --spine-op: 0;
   --edge-op: 0;
-  --sh-scale: .94;
+  --sh-scale: 1;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -2044,7 +2043,7 @@ footer { margin-top: clamp(128px, 15vw, 208px); }
   width: calc((100% - 6px) / 3);
   border-radius: 999px;
   background: #ffffff;
-  transform: translate3d(calc(var(--step, 1) * 100%), 0, 0);
+  transform: translate3d(calc(var(--step, 2) * 100%), 0, 0);
   transition: transform .34s cubic-bezier(.22, 1, .36, 1);
   z-index: -1;
   pointer-events: none;
@@ -2084,7 +2083,8 @@ footer { margin-top: clamp(128px, 15vw, 208px); }
   gap: 12px;
   padding: clamp(13px, 3.2cqi, 16px) var(--pc-pad);
   border-top: 1px solid rgb(255 255 255 / 9%);
-  background: rgb(0 0 0 / 26%);
+  background: var(--foot-bg);
+  transition: background-color .42s ease;
 }
 .print-meta { min-width: 0; }
 .print-meta h2 {
