@@ -350,11 +350,18 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
 }
 .picture { position: relative; display: block; overflow: hidden; width: 100%; }
 @media (max-width: 600px) {
-  .snap-back { padding: 9px; gap: 5px; }
+  .snap-back { padding: 8px 9px; gap: 4px; }
   .snap-date { font-size: 9px; }
-  .snap-proof { min-height: 50px; }
-  .snap-copy strong { font-size: 11.5px; }
-  .snap-copy p { font-size: 9.5px; line-height: 1.32; }
+  .snap-proof { min-height: 60px; }
+  .snap-tones { height: 3px; }
+  .snap-copy strong { font-size: 11px; line-height: 1.18; }
+  .snap-copy p {
+    margin-top: 2px;
+    font-size: 9px;
+    line-height: 1.28;
+    letter-spacing: -.01em;
+    text-wrap: wrap;
+  }
   .snap-hint { font-size: 8.5px; }
 }
 @media (prefers-reduced-motion: reduce) {
