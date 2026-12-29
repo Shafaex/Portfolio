@@ -122,7 +122,7 @@
     topicBtns.forEach(b => { b.disabled = true; });
     sendBtn.disabled = messageInput.readOnly = emailInput.readOnly = true;
     if (sendLabel) sendLabel.textContent = 'Sending…';
-    setStatus('Sending to Dhaka…');
+    setStatus('Sending…');
 
     try {
       const response = await fetch(composer.action, {
