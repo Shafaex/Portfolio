@@ -1123,6 +1123,57 @@
       </div>
 
       <div class="ct-grid">
+        <div class="ct-lanyard-stage" id="ct-lanyard-stage">
+          <div class="ct-lanyard-pivot" id="ct-lanyard-pivot">
+            <div class="ct-lanyard-strap" aria-hidden="true"></div>
+            <div class="ct-lanyard-clip" aria-hidden="true"></div>
+            <div class="ct-badge-scene">
+              <div class="ct-badge-flipper" id="ct-badge-flipper">
+                <div class="ct-badge-face ct-badge-front" id="ct-badge-front">
+                  <div class="ct-badge-holo" id="ct-badge-holo" aria-hidden="true"></div>
+                  <div class="ct-badge-slot" aria-hidden="true"></div>
+                  <div class="ct-badge-head">
+                    <div class="ct-badge-photo">
+                      <img src="IMG/web/profile.webp" width="176" height="176" alt="Shafayat Uddin" draggable="false">
+                    </div>
+                    <div class="ct-badge-name">Shafayat Uddin</div>
+                    <div class="ct-badge-role">Marketing · Design · Code</div>
+                    <div class="ct-badge-status"><i aria-hidden="true"></i>Open for projects</div>
+                  </div>
+                  <div class="ct-badge-foot">
+                    <span class="ct-badge-time">DHAKA · <time id="dhaka-time">11:49 PM</time></span>
+                    <button type="button" class="ct-badge-flip-btn" id="ct-flip-to-back" aria-label="Flip badge to see QR code and vCard">
+                      Flip <svg aria-hidden="true"><use href="#i-flip"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="ct-badge-face ct-badge-back" id="ct-badge-back" inert>
+                  <div class="ct-badge-slot is-light" aria-hidden="true"></div>
+                  <div class="ct-back-head">
+                    <strong>Scan to connect</strong>
+                    <a href="mailto:shafayat.slash@gmail.com">shafayat.slash@gmail.com</a>
+                  </div>
+                  <div class="ct-badge-qr">
+                    <img src="IMG/web/contact-qr.png" width="468" height="468" loading="lazy" alt="Scan to open Shafayat’s Contact page" draggable="false">
+                  </div>
+                  <div class="ct-back-actions">
+                    <a class="ct-bact is-primary save-card" download="Shafayat-Uddin.vcf">
+                      <svg aria-hidden="true"><use href="#i-save"/></svg>Save vCard
+                    </a>
+                    <button type="button" class="ct-bact share-card" aria-label="Share contact card">
+                      <span>Share</span>
+                    </button>
+                    <button type="button" class="ct-bact" id="ct-flip-to-front" aria-label="Flip back to front">
+                      Front
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="ct-mail-stage" id="ct-mail-stage">
           <form class="ct-mail-win" id="composer" name="contact" method="post" action="/" data-netlify="true" netlify-honeypot="bot-field">
             <input type="hidden" name="topic" value="Project inquiry">
@@ -1176,89 +1227,13 @@
             <button type="button" class="ct-again" id="ct-again">Write another</button>
           </div>
         </div>
-
-        <div class="ct-lanyard-stage" id="ct-lanyard-stage">
-          <div class="ct-lanyard-pivot" id="ct-lanyard-pivot">
-            <div class="ct-lanyard-strap" aria-hidden="true"></div>
-            <div class="ct-lanyard-clip" aria-hidden="true"></div>
-            <div class="ct-badge-scene">
-              <div class="ct-badge-flipper" id="ct-badge-flipper">
-                <div class="ct-badge-face ct-badge-front" id="ct-badge-front">
-                  <div class="ct-badge-holo" id="ct-badge-holo" aria-hidden="true"></div>
-                  <div class="ct-badge-slot" aria-hidden="true"></div>
-                  <div class="ct-badge-head">
-                    <div class="ct-badge-photo">
-                      <img src="IMG/web/profile.webp" width="176" height="176" alt="Shafayat Uddin" draggable="false">
-                    </div>
-                    <div class="ct-badge-name">Shafayat Uddin</div>
-                    <div class="ct-badge-role">Marketing · Design · Code</div>
-                    <div class="ct-badge-status"><i aria-hidden="true"></i>Open for projects</div>
-                  </div>
-                  <div class="ct-badge-foot">
-                    <span class="ct-badge-time">DHAKA · <time id="dhaka-time">11:49 PM</time></span>
-                    <button type="button" class="ct-badge-flip-btn" id="ct-flip-to-back" aria-label="Flip badge to see QR code and vCard">
-                      Flip <svg aria-hidden="true"><use href="#i-flip"/></svg>
-                    </button>
-                  </div>
-                </div>
-
-                <div class="ct-badge-face ct-badge-back" id="ct-badge-back" inert>
-                  <div class="ct-badge-slot is-light" aria-hidden="true"></div>
-                  <div class="ct-back-head">
-                    <strong>Scan to connect</strong>
-                    <a href="mailto:shafayat.slash@gmail.com">shafayat.slash@gmail.com</a>
-                  </div>
-                  <div class="ct-badge-qr">
-                    <img src="IMG/web/contact-qr.png" width="468" height="468" loading="lazy" alt="Scan to open Shafayat’s Contact page" draggable="false">
-                  </div>
-                  <div class="ct-back-actions">
-                    <a class="ct-bact is-primary save-card" download="Shafayat-Uddin.vcf">
-                      <svg aria-hidden="true"><use href="#i-save"/></svg>Save vCard
-                    </a>
-                    <button type="button" class="ct-bact share-card" aria-label="Share contact card">
-                      <span>Share</span>
-                    </button>
-                    <button type="button" class="ct-bact" id="ct-flip-to-front" aria-label="Flip back to front">
-                      Front
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="ct-lanyard-hint" aria-hidden="true">Drag &amp; flick the badge · Tap Flip for QR</div>
-        </div>
       </div>
 
-      <div class="ct-socials" role="group" aria-label="Social profiles">
-        <a class="ct-soc" href="https://www.linkedin.com/in/shafaex/" target="_blank" rel="noopener noreferrer">
-          <span class="ct-soc-l">
-            <span class="ct-soc-i"><svg aria-hidden="true"><use href="#i-linkedin"/></svg></span>
-            <span class="ct-soc-t"><b>LinkedIn</b><small>Shafayat Uddin</small></span>
-          </span>
-          <svg class="ct-soc-up" aria-hidden="true"><use href="#i-up"/></svg>
-        </a>
-        <a class="ct-soc" href="https://github.com/Shafaex" target="_blank" rel="noopener noreferrer">
-          <span class="ct-soc-l">
-            <span class="ct-soc-i"><svg aria-hidden="true"><use href="#i-github"/></svg></span>
-            <span class="ct-soc-t"><b>GitHub</b><small>@Shafaex</small></span>
-          </span>
-          <svg class="ct-soc-up" aria-hidden="true"><use href="#i-up"/></svg>
-        </a>
-        <a class="ct-soc" href="https://www.instagram.com/shafaex_/" target="_blank" rel="noopener noreferrer">
-          <span class="ct-soc-l">
-            <span class="ct-soc-i"><svg aria-hidden="true"><use href="#i-instagram"/></svg></span>
-            <span class="ct-soc-t"><b>Instagram</b><small>@shafaex_</small></span>
-          </span>
-          <svg class="ct-soc-up" aria-hidden="true"><use href="#i-up"/></svg>
-        </a>
-        <a class="ct-soc" href="https://www.youtube.com/@shafaex" target="_blank" rel="noopener noreferrer">
-          <span class="ct-soc-l">
-            <span class="ct-soc-i"><svg aria-hidden="true"><use href="#i-youtube"/></svg></span>
-            <span class="ct-soc-t"><b>YouTube</b><small>@shafaex</small></span>
-          </span>
-          <svg class="ct-soc-up" aria-hidden="true"><use href="#i-up"/></svg>
-        </a>
+      <div class="contact-profiles" role="group" aria-label="Social profiles">
+        <a href="https://www.linkedin.com/in/shafaex/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-linkedin"/></svg><span class="profile-copy"><span>Connect on LinkedIn</span> <small>Shafayat Uddin</small></span></a>
+        <a href="https://github.com/Shafaex" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-github"/></svg><span class="profile-copy"><span>Follow on GitHub</span> <small>@Shafaex</small></span></a>
+        <a href="https://www.instagram.com/shafaex_/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-instagram"/></svg><span class="profile-copy"><span>Follow on Instagram</span> <small>@shafaex_</small></span></a>
+        <a href="https://www.youtube.com/@shafaex" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-youtube"/></svg><span class="profile-copy"><span>Subscribe on YouTube</span> <small>@shafaex</small></span></a>
       </div>
     </section>
   </main>

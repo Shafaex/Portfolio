@@ -234,8 +234,42 @@
     }
   });
 
-  // ===== 3. vCard Download & Share Card =====
-  const socialLinks = all('.ct-socials a');
+  // ===== 3. Classic Social Touch Preview, vCard Download & Share Card =====
+  const socialLinks = all('.contact-profiles a');
+  const profilesWrap = get('.contact-profiles');
+  let preview;
+  let firstTouch;
+  function dismissPreview() {
+    preview?.classList.remove('previewing');
+    preview = firstTouch = null;
+  }
+  document.addEventListener('pointerdown', event => {
+    if (!event.isPrimary) return;
+    const profile = event.target.closest('.contact-profiles a');
+    firstTouch = null;
+    if (profile === preview) return;
+    dismissPreview();
+    if (profile && event.pointerType === 'touch') {
+      preview = firstTouch = profile;
+      profile.classList.add('previewing');
+    }
+  });
+  profilesWrap?.addEventListener('pointercancel', dismissPreview);
+  window.addEventListener('portfolio:navigate', dismissPreview);
+  for (const profile of socialLinks) {
+    profile.addEventListener('click', event => {
+      if (firstTouch === profile && event.detail) {
+        event.preventDefault();
+        firstTouch = null;
+      } else {
+        dismissPreview();
+      }
+    });
+    profile.addEventListener('blur', () => {
+      if (preview === profile) dismissPreview();
+    });
+  }
+
   const vcard = [
     'BEGIN:VCARD',
     'VERSION:3.0',
