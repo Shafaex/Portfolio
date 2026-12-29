@@ -672,7 +672,7 @@ const gallery = [
   {
     date: 'Jan 18, 2026',
     title: 'Off the wishlist',
-    note: "I'd wanted these two for the longest time. Finally buying them with my own money felt pretty good.",
+    note: "I'd wanted these two for the longest time. Finally picking them up myself felt pretty good.",
     alt: 'White keyboard and mouse on a black patterned desk mat',
     position: '50% 85%',
     rotateProof: true,
