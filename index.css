@@ -1038,7 +1038,7 @@ footer { margin-top: clamp(128px, 15vw, 208px); }
   overflow: hidden;
   border-radius: 20px;
   background: linear-gradient(165deg, #1b432e 0%, #112a1d 54%, #0b1c13 100%);
-  border: 1px solid rgb(255 255 255 / 10%);
+  border: 0;
   box-shadow: 0 20px 44px -22px rgb(0 0 0 / 50%);
   color: #f5f7f5;
   isolation: isolate;
@@ -1896,7 +1896,7 @@ footer { margin-top: clamp(128px, 15vw, 208px); }
   overflow: hidden;
   border-radius: 20px;
   background: transparent;
-  border: 1px solid rgb(255 255 255 / 10%);
+  border: 0;
   box-shadow: 0 20px 44px -22px rgb(0 0 0 / 50%);
   color: #f5f7f5;
   isolation: isolate;
