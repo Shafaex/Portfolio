@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="contact.css">
   <script src="index.js" defer></script>
   <script src="emotes.js" defer></script>
-  <script src="projects.js" defer></script>
+  <script src="projects.js?v=2" defer></script>
   <script src="contact.js" defer></script>
 </head>
 <body>
@@ -609,25 +609,53 @@
           <p>An iOS app I <span data-collaborator>co-developed</span> for private and corporate transportation in Riyadh, Saudi Arabia.</p>
         </article>
         <article class="veggie" id="veggievan" tabindex="-1" aria-labelledby="veggie-title">
-          <div class="veggie-tour">
-            <button class="veggie-preview" type="button" aria-label="Show next VeggieVan page">
-              <span class="veggie-track">
-                <img src="IMG/web/veggievan/home.webp" width="1350" height="840" loading="lazy" alt="VeggieVan homepage with its green delivery van">
-                <img src="IMG/web/veggievan/shop.webp" width="1350" height="840" loading="lazy" alt="Vegetable catalog with filters for price and quantity" aria-hidden="true">
-                <img src="IMG/web/veggievan/basket.webp" width="1350" height="840" loading="lazy" alt="Everyday Essentials Basket with contents and price" aria-hidden="true">
-              </span>
-            </button>
-            <div class="veggie-picker" role="group" aria-label="Preview VeggieVan pages">
-              <button aria-pressed="true">Home</button>
-              <button aria-pressed="false">Shop</button>
-              <button aria-pressed="false">Basket</button>
+          <div class="veggie-card">
+            <div class="veggie-stage" id="veggie-stage">
+              <div class="vv-mac" id="vv-mac">
+                <div class="vv-mac-bar" aria-hidden="true">
+                  <div class="vv-mac-dots"><i></i><i></i><i></i></div>
+                  <span class="vv-mac-url">
+                    <svg viewBox="0 0 24 24" width="8" height="8"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                    <span id="vv-url">orderveggievan.netlify.app</span>
+                  </span>
+                  <span class="vv-mac-spacer"></span>
+                </div>
+                <button class="veggie-preview" type="button" aria-label="Show next VeggieVan page">
+                  <span class="veggie-track">
+                    <img src="IMG/web/veggievan/home.webp" width="1350" height="840" loading="lazy" decoding="async" alt="VeggieVan homepage with its green delivery van">
+                    <img src="IMG/web/veggievan/shop.webp" width="1350" height="840" loading="lazy" decoding="async" alt="Vegetable catalog with filters for price and quantity" aria-hidden="true">
+                    <img src="IMG/web/veggievan/basket.webp" width="1350" height="840" loading="lazy" decoding="async" alt="Everyday Essentials Basket with contents and price" aria-hidden="true">
+                  </span>
+                </button>
+              </div>
+
+              <div class="vv-iphone" id="vv-iphone" aria-hidden="true">
+                <div class="vv-iphone-scr">
+                  <div class="vv-iphone-top"><span class="vv-island"></span></div>
+                  <div class="vv-iphone-view">
+                    <img class="vv-m-shot is-on" src="IMG/web/veggievan/mobile-home.jpg" width="454" height="1024" loading="lazy" decoding="async" alt="" draggable="false">
+                    <img class="vv-m-shot" src="IMG/web/veggievan/mobile-shop.jpg" width="454" height="1024" loading="lazy" decoding="async" alt="" draggable="false">
+                    <img class="vv-m-shot" src="IMG/web/veggievan/mobile-basket.jpg" width="454" height="1024" loading="lazy" decoding="async" alt="" draggable="false">
+                  </div>
+                  <span class="vv-iphone-bar"></span>
+                </div>
+              </div>
+
+              <div class="veggie-picker" role="group" aria-label="Preview VeggieVan pages">
+                <button type="button" aria-pressed="true">Home</button>
+                <button type="button" aria-pressed="false">Shop</button>
+                <button type="button" aria-pressed="false">Basket</button>
+              </div>
+            </div>
+
+            <div class="veggie-foot">
+              <div class="veggie-meta">
+                <h2 id="veggie-title">VeggieVan</h2>
+                <p>An online vegetable storefront built for my university project.</p>
+              </div>
+              <a class="veggie-visit" href="https://orderveggievan.netlify.app/" target="_blank" rel="noopener noreferrer">Visit <svg aria-hidden="true"><use href="#i-up"/></svg></a>
             </div>
           </div>
-          <div class="project-heading">
-            <h2 id="veggie-title">VeggieVan</h2>
-            <a href="https://orderveggievan.netlify.app/" target="_blank" rel="noopener noreferrer">Visit website <svg aria-hidden="true"><use href="#i-up"/></svg></a>
-          </div>
-          <p>An online vegetable storefront built for a university project.</p>
         </article>
         <article class="print-card">
           <div class="print-stage">

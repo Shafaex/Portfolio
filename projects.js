@@ -49,16 +49,57 @@
 
 (() => {
   const project = find('.veggie');
+  const stage = find('#veggie-stage');
+  const mac = find('#vv-mac');
+  const iphone = find('#vv-iphone');
+  const urlEl = find('#vv-url');
   const device = find('.veggie-preview');
   const picker = find('.veggie-picker');
   const track = find('.veggie-track');
+  if (!project || !device || !picker || !track) return;
+
+  const mobileShots = [...project.querySelectorAll('.vv-m-shot')];
+  const urls = [
+    'orderveggievan.netlify.app',
+    'orderveggievan.netlify.app/products',
+    'orderveggievan.netlify.app/basket'
+  ];
   const screens = [...track.children].map((image, index) => {
     image.draggable = false;
     return {image, button:picker.children[index], src:image.src};
   });
+
+  // Preload mobile companion screenshots when Projects view opens so switching is instant.
+  function preloadMobile() {
+    if (project.closest('[hidden]')) return;
+    mobileShots.forEach(img => { img.loading = 'eager'; });
+  }
+  window.addEventListener('portfolio:navigate', preloadMobile);
+  preloadMobile();
+
   initTour({project, device, picker, track, screens, update(screen, index) {
     picker.style.setProperty('--step', index);
+    if (urlEl) urlEl.textContent = urls[index] || urls[0];
+    mobileShots.forEach((img, i) => img.classList.toggle('is-on', i === index));
   }});
+
+  // Subtle GPU-only cursor parallax on desktop hover pointers.
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+  const motionOk = matchMedia('(prefers-reduced-motion: no-preference)');
+  if (stage && mac && iphone) {
+    stage.addEventListener('pointermove', e => {
+      if (!finePointer.matches || !motionOk.matches) return;
+      const r = stage.getBoundingClientRect();
+      const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+      const ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+      mac.style.transform = `translate3d(${(-nx * 5).toFixed(1)}px, ${(-ny * 4).toFixed(1)}px, 0)`;
+      iphone.style.transform = `translate3d(${(nx * 9).toFixed(1)}px, ${(ny * 7).toFixed(1)}px, 0)`;
+    });
+    stage.addEventListener('pointerleave', () => {
+      mac.style.transform = '';
+      iphone.style.transform = '';
+    });
+  }
 })();
 
 // Both tours share one gesture model. The phone and the browser are
