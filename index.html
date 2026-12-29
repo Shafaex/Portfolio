@@ -940,45 +940,47 @@
       <h1>Corporate bi-fold.</h1>
       <p class="lead">Four samples built around a single fold. Drag the brochure or toggle print guides to see how photographs, shapes and margins line up across the crease.</p>
 
-      <div class="print-stage br-stage">
-        <div class="br-top-bar">
-          <div class="br-surf-dots" id="br-surf" role="group" aria-label="Studio lighting">
-            <button type="button" class="br-sdot brand" data-surf="brand" aria-pressed="true" aria-label="Brand backdrop"></button>
-            <button type="button" class="br-sdot dark" data-surf="dark" aria-pressed="false" aria-label="Dark studio"></button>
-            <button type="button" class="br-sdot light" data-surf="light" aria-pressed="false" aria-label="Gallery white"></button>
+      <div class="br-workspace">
+        <div class="print-stage br-stage">
+          <div class="br-top-bar">
+            <div class="br-surf-dots" id="br-surf" role="group" aria-label="Studio lighting">
+              <button type="button" class="br-sdot brand" data-surf="brand" aria-pressed="true" aria-label="Brand backdrop"></button>
+              <button type="button" class="br-sdot dark" data-surf="dark" aria-pressed="false" aria-label="Dark studio"></button>
+              <button type="button" class="br-sdot light" data-surf="light" aria-pressed="false" aria-label="Gallery white"></button>
+            </div>
+            <button type="button" class="br-gbtn" id="br-guides" aria-pressed="false">Guides</button>
+            <button type="button" class="print-zoom br-zbtn" aria-label="Enlarge Sample 1 brochure"><svg aria-hidden="true"><use href="#i-expand"/></svg></button>
           </div>
-          <button type="button" class="br-gbtn" id="br-guides" aria-pressed="false">Guides</button>
-          <button type="button" class="print-zoom br-zbtn" aria-label="Enlarge Sample 1 brochure"><svg aria-hidden="true"><use href="#i-expand"/></svg></button>
+
+          <div class="br-scene-host"></div>
+
+          <div class="br-dock">
+            <div class="br-presets" id="br-presets" role="group" aria-label="Fold preset">
+              <button type="button" data-fold="0" aria-pressed="false">Fold</button>
+              <button type="button" data-fold="57" aria-pressed="true">Stand</button>
+              <button type="button" data-fold="100" aria-pressed="false">Open</button>
+            </div>
+            <div class="br-scrub">
+              <input type="range" class="br-slider" id="br-slider" min="0" max="100" value="57" aria-label="Open brochure" aria-valuetext="57% open">
+              <span class="br-pct" id="br-pct">57% open</span>
+            </div>
+          </div>
         </div>
 
-        <div class="br-scene-host"></div>
-
-        <div class="br-dock">
-          <div class="br-presets" id="br-presets" role="group" aria-label="Fold preset">
-            <button type="button" data-fold="0" aria-pressed="false">Fold</button>
-            <button type="button" data-fold="57" aria-pressed="true">Stand</button>
-            <button type="button" data-fold="100" aria-pressed="false">Open</button>
+        <aside class="br-side">
+          <div class="br-deck" id="br-deck" role="group" aria-label="Brochure samples"></div>
+          <div class="br-spec">
+            <div class="br-spec-top">
+              <span>Print Palette</span>
+              <span id="br-ed-name">Sample 1</span>
+            </div>
+            <div class="br-swatches" id="br-swatches"></div>
+            <div class="br-meta-row">
+              <span>Format</span>
+              <b>2-Panel Bi-fold · 300gsm</b>
+            </div>
           </div>
-          <div class="br-scrub">
-            <input type="range" class="br-slider" id="br-slider" min="0" max="100" value="57" aria-label="Open brochure" aria-valuetext="57% open">
-            <span class="br-pct" id="br-pct">57% open</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="br-below">
-        <div class="br-deck" id="br-deck" role="group" aria-label="Brochure samples"></div>
-        <div class="br-spec">
-          <div class="br-spec-top">
-            <span>Print Palette</span>
-            <span id="br-ed-name">Sample 1</span>
-          </div>
-          <div class="br-swatches" id="br-swatches"></div>
-          <div class="br-meta-row">
-            <span>Format</span>
-            <b>2-Panel Bi-fold · 300gsm</b>
-          </div>
-        </div>
+        </aside>
       </div>
 
       <template id="print-preview">
