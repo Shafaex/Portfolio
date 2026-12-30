@@ -31,7 +31,7 @@
     description.append(heading, detail);
     description.setAttribute('aria-hidden', 'true');
     caption.append(description);
-    return {image, button, description, src:'IMG/web/rydeksa/' + file + '.webp'};
+    return {image, button, description, src:'assets/img/rydeksa/' + file + '.webp'};
   });
   const progress = document.createElement('div');
   progress.className = 'ryde-progress';
@@ -661,7 +661,7 @@ function initTour({project, device, picker, track, companion = null, screens, up
 
   const motionOk = matchMedia('(prefers-reduced-motion: no-preference)');
   const charBtns = [...castEl.querySelectorAll('.em-char')];
-  const emoteSrc = key => 'IMG/web/emotes/' + key + '.webp';
+  const emoteSrc = key => 'assets/img/emotes/' + key + '.webp';
 
   // Full catalog across all 4 characters so every emote randomizes naturally and describes what it's doing.
   const catalog = [

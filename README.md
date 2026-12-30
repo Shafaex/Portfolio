@@ -1,30 +1,41 @@
-# Shafayat Uddin · Portfolio
+# Shafayat Uddin
 
-[Live site](https://shafaex.netlify.app/) · [Projects](https://shafaex.netlify.app/projects)
+Personal portfolio built with plain HTML, CSS and JavaScript.
 
-Personal portfolio built with HTML, CSS and JavaScript. The homepage highlights three selections from Projects.
+Live site: [shafaex.netlify.app](https://shafaex.netlify.app/)
 
-## Preview
+## Structure
 
-Open `index.html` in a browser for a local preview. The site uses query parameters for local navigation. The [live site](https://shafaex.netlify.app/) supports direct page URLs, inline YouTube playback and Netlify Forms.
-
-## Edit
-
-- **Pages and navigation** — `index.html`, `index.css` and `index.js`.
-- **Project previews** — `projects.js` handles the RydeKSA and VeggieVan tours and the shared SHafaex and SpecBuff player. RydeKSA styles live in `rydeksa.css`.
-- **Emotes and contact** — Each has a matching JavaScript and CSS file.
-- **Assets** — `IMG/web/` holds optimized images by project. Brochure images live in `IMG/Brochure/`. Shared fonts and transitions live in `assets/`.
-
-Edit the homepage selections in `.work-list` in `index.html`. Each link pairs its own artwork and caption. To open a project within the Projects page, set `data-project` to its article ID. Add videos to the appropriate channel in `.playlist` with a YouTube video ID and a local thumbnail.
-
-## Publish
-
-Each push to `main` triggers a Netlify build. Netlify runs `node scripts/prepare-site.mjs --netlify` and publishes `dist/` as configured in `netlify.toml`.
-
-To preview the public files locally before pushing, run the following from the repository root with Node.js installed.
-
-```sh
-node scripts/prepare-site.mjs
+```
+.
+├── index.html          # All routes and shared SVG icons
+├── css/
+│   ├── index.css       # Layout, theme tokens, About, Timeline, Projects and Brochure
+│   ├── transitions.css # View transitions
+│   ├── rydeksa.css     # RydeKSA interactive phone preview
+│   ├── emotes.css      # Twitch emotes showcase and detail gallery
+│   └── contact.css     # Contact Mail composer and business card
+├── js/
+│   ├── index.js        # Router, theme toggle, homepage gallery, Essentials and Brochure
+│   ├── projects.js     # RydeKSA tour, VeggieVan preview, Twitch chat and YouTube player
+│   ├── emotes.js       # Emote pack picker, stage preview and lightbox
+│   └── contact.js      # Netlify form submission, card flip, vCard and Dhaka clock
+├── assets/
+│   ├── fonts/          # Self-hosted Inter variable font
+│   └── img/            # Optimized WebP, JPG, PNG, SVG and video assets by section
+├── scripts/
+│   └── prepare-site.mjs # Stages public files and Netlify _redirects into dist/
+└── netlify.toml
 ```
 
-The script prints the path to a temporary folder containing the public files and Netlify redirects. This local command does not publish anything. When adding assets, check that the script includes them.
+## Local preview
+
+Run any static server from the repository root, or stage a production build into `dist/` and serve that:
+
+```sh
+node scripts/prepare-site.mjs --netlify
+```
+
+## Deployment
+
+Pushing to `main` triggers Netlify to run `node scripts/prepare-site.mjs --netlify` and publish `dist/`.

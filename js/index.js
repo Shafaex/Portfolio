@@ -680,8 +680,8 @@ const gallery = [
   }
 ].map((photo, index) => ({
   ...photo,
-  src: 'IMG/web/home/' + (index + 1) + '.webp',
-  preview: 'IMG/web/home/' + (index + 1) + '-preview.webp'
+  src: 'assets/img/home/' + (index + 1) + '.webp',
+  preview: 'assets/img/home/' + (index + 1) + '-preview.webp'
 }));
 
 function picture(item) {
@@ -1722,7 +1722,7 @@ const prints = [
   ...print,
   title: 'Brochure Designs',
   note: print.label + ' · Back and front covers',
-  src: 'IMG/Brochure/project-brochure-' + print.file + '.jpg?v=2'
+  src: 'assets/img/brochure/project-brochure-' + print.file + '.jpg'
 }));
 
 const printCardShell = find('.print-card-shell');

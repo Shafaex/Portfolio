@@ -40,7 +40,7 @@
       ['6', 'Noted', 'Writing with a green pen', 'Saving that tip']
     ]
   ].map((pack, i) => pack.map(([file, title, alt, example]) => ({
-    src: 'IMG/web/emotes/' + (i + 1) + '-' + file + '.webp', title, alt, example
+    src: 'assets/img/emotes/' + (i + 1) + '-' + file + '.webp', title, alt, example
   })));
 
   const page = find('#view-emotes');

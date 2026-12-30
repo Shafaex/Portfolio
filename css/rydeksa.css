@@ -20,7 +20,7 @@
   justify-items: center;
   padding: 17px 6%;
   background: linear-gradient(90deg, transparent 25%, #141311b3 66%),
-    url("IMG/web/rydeksa/dunes.svg") center / cover no-repeat,
+    url("../assets/img/rydeksa/dunes.svg") center / cover no-repeat,
     radial-gradient(ellipse at 22% 60%, #574127, transparent 58%), #141311;
 }
 .ryde-stage :focus-visible { outline-color: var(--gold); }
@@ -110,7 +110,7 @@
     isolation: isolate;
     color: #faf8f3;
     background: linear-gradient(90deg,#141311 14%,transparent 46% 54%,#141311 86%),
-      url("IMG/web/rydeksa/dunes.svg") center / 85% auto no-repeat,
+      url("../assets/img/rydeksa/dunes.svg") center / 85% auto no-repeat,
       radial-gradient(ellipse 32% 66% at 51% 49%,#735534,transparent), #141311;
     box-shadow: inset 0 0 0 1px #ffe8b51c;
   }
