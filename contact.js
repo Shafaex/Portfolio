@@ -162,32 +162,20 @@
   const back = get('.card-back');
   const flipBack = get('.card-back .flip-hint');
 
-  function flip(toBack) {
+  function flip(toBack, focusTarget = false) {
     card?.classList.toggle('flipped', toBack);
     if (front) front.inert = toBack;
     if (back) back.inert = !toBack;
-    (toBack ? flipBack : front)?.focus({ preventScroll: true });
+    if (focusTarget) (toBack ? flipBack : front)?.focus({ preventScroll: true });
   }
-  front?.addEventListener('click', () => flip(true));
+  front?.addEventListener('click', event => flip(true, event.detail === 0));
   back?.addEventListener('click', event => {
     if (event.target.closest('a, .card-mail, .card-qr-wrap')) return;
-    flip(false);
+    flip(false, event.detail === 0);
   });
   page.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && back && !back.inert) flip(false);
+    if (event.key === 'Escape' && back && !back.inert) flip(false, true);
   });
-
-  // Engraved metallic wave curves across the front face
-  const waves = get('.card-waves');
-  if (waves && !waves.childElementCount) {
-    for (let i = 0; i < 52; i++) {
-      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      const t = i / 51;
-      path.setAttribute('d', `M-10 ${78 + 70 * t} C160 ${245 - 190 * t} 193 ${-155 + 350 * t} 320 ${40 + 62 * t} S441 ${186 - 197 * t} 500 10`);
-      path.setAttribute('opacity', (.1 + .46 * t).toFixed(3));
-      waves.append(path);
-    }
-  }
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let tiltFrame = 0;
