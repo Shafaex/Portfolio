@@ -14,7 +14,7 @@
     hello: 'Hello!'
   };
 
-  // ===== 1. Native macOS Mail Composer (real Netlify Form POST + swoop animation) =====
+  // ===== 1. Native macOS Mail Composer (Netlify Form POST + swoop confirmation) =====
   const mailStage = get('#ct-mail-stage');
   const composer = get('#composer');
   const emailInput = get('#ct-email');
@@ -66,16 +66,17 @@
     });
   }
 
-  // Direct email buttons copy address cleanly instead of opening external mail apps
+  // Copy-only email buttons (never open external mail apps)
   all('[data-copy-email]').forEach(btn => {
     let timer = 0;
     const orig = btn.textContent;
-    btn.addEventListener('click', async () => {
+    btn.addEventListener('click', async event => {
+      event.stopPropagation();
       const val = btn.dataset.copyEmail || address;
       try {
         await navigator.clipboard.writeText(val);
         btn.classList.add('is-copied');
-        btn.textContent = 'Copied!';
+        btn.textContent = 'Email copied!';
       } catch {
         setStatus(val, false);
       }
@@ -95,7 +96,6 @@
     if (statusEl?.classList.contains('is-err')) setStatus(defaultStatus);
   });
 
-  // Cmd/Ctrl + Enter sends from inside the Mail composer
   composer?.addEventListener('keydown', event => {
     if ((event.metaKey || event.ctrlKey) && event.key === 'Enter' && !sendBtn?.disabled) {
       event.preventDefault();
@@ -155,132 +155,91 @@
     messageInput?.focus({ preventScroll: true });
   });
 
-  // ===== 2. 3D Spring-Physics Swinging Studio Lanyard Badge =====
-  const pivot = get('#ct-lanyard-pivot');
-  const holo = get('#ct-badge-holo');
-  const flipper = get('#ct-badge-flipper');
-  const badgeFront = get('#ct-badge-front');
-  const badgeBack = get('#ct-badge-back');
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  // ===== 2. Refined Classic 3D Tilt & Flip Business Card =====
+  const scene = get('.card-scene');
+  const card = get('.namecard');
+  const front = get('.card-front');
+  const back = get('.card-back');
+  const flipBack = get('.card-back .flip-hint');
 
-  let angle = 0;
-  let vel = 0;
-  let dragging = false;
-  let dragMoved = false;
-  let pointerId = null;
-  let startX = 0;
-  let startAngle = 0;
-  let rafId = 0;
-
-  function renderSwing() {
-    if (!pivot) return;
-    pivot.style.transform = `rotate(${angle.toFixed(2)}deg)`;
-    holo?.style.setProperty('--holo', (angle * 2.2).toFixed(1) + '%');
+  function flip(toBack) {
+    card?.classList.toggle('flipped', toBack);
+    if (front) front.inert = toBack;
+    if (back) back.inert = !toBack;
+    (toBack ? flipBack : front)?.focus({ preventScroll: true });
   }
-
-  function stepSpring() {
-    if (page.hidden || document.hidden || reducedMotion.matches) {
-      angle = 0;
-      vel = 0;
-      renderSwing();
-      rafId = 0;
-      return;
-    }
-    if (!dragging) {
-      const force = -0.055 * angle;
-      vel = (vel + force) * 0.92;
-      angle += vel;
-      if (Math.abs(angle) < 0.04 && Math.abs(vel) < 0.04) {
-        angle = 0;
-        vel = 0;
-        renderSwing();
-        rafId = 0;
-        return;
-      }
-    }
-    renderSwing();
-    rafId = requestAnimationFrame(stepSpring);
-  }
-
-  function kickSwing(initialAngle = 6.5) {
-    if (reducedMotion.matches || page.hidden) return;
-    angle = initialAngle;
-    vel = 0;
-    if (!rafId) rafId = requestAnimationFrame(stepSpring);
-  }
-
-  pivot?.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0) return;
-    if (event.target.closest('button, a')) return;
-    dragging = true;
-    dragMoved = false;
-    pointerId = event.pointerId;
-    startX = event.clientX;
-    startAngle = angle;
-    if (!rafId && !reducedMotion.matches) rafId = requestAnimationFrame(stepSpring);
-  });
-
-  pivot?.addEventListener('pointermove', event => {
-    if (!dragging || event.pointerId !== pointerId) return;
-    const dx = event.clientX - startX;
-    if (!dragMoved && Math.abs(dx) > 5) {
-      dragMoved = true;
-      pivot.setPointerCapture?.(event.pointerId);
-    }
-    if (!dragMoved) return;
-    const next = Math.max(-32, Math.min(32, startAngle - dx * 0.19));
-    vel = (next - angle) * 0.65;
-    angle = next;
-    if (reducedMotion.matches) renderSwing();
-  });
-
-  function stopDrag(event) {
-    if (!dragging || (event && event.pointerId !== pointerId)) return;
-    dragging = false;
-    pointerId = null;
-    if (!rafId && !reducedMotion.matches) rafId = requestAnimationFrame(stepSpring);
-  }
-  pivot?.addEventListener('pointerup', stopDrag);
-  pivot?.addEventListener('pointercancel', stopDrag);
-  pivot?.addEventListener('lostpointercapture', stopDrag);
-
-  function setFlipped(toBack) {
-    flipper?.classList.toggle('is-flipped', toBack);
-    if (badgeFront) badgeFront.inert = toBack;
-    if (badgeBack) badgeBack.inert = !toBack;
-    if (!toBack) badgeFront?.focus({ preventScroll: true });
-  }
-
-  badgeFront?.addEventListener('click', () => {
-    if (dragMoved) {
-      dragMoved = false;
-      return;
-    }
-    setFlipped(true);
-  });
-  badgeFront?.addEventListener('keydown', event => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      setFlipped(true);
-    }
-  });
-  badgeBack?.addEventListener('click', event => {
-    if (dragMoved) {
-      dragMoved = false;
-      return;
-    }
-    if (event.target.closest('a, button, .ct-badge-qr')) return;
-    setFlipped(false);
+  front?.addEventListener('click', () => flip(true));
+  back?.addEventListener('click', event => {
+    if (event.target.closest('a, .card-mail, .card-qr-wrap')) return;
+    flip(false);
   });
   page.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && flipper?.classList.contains('is-flipped')) {
-      setFlipped(false);
+    if (event.key === 'Escape' && back && !back.inert) flip(false);
+  });
+
+  // Engraved metallic wave curves across the front face
+  const waves = get('.card-waves');
+  if (waves && !waves.childElementCount) {
+    for (let i = 0; i < 52; i++) {
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      const t = i / 51;
+      path.setAttribute('d', `M-10 ${78 + 70 * t} C160 ${245 - 190 * t} 193 ${-155 + 350 * t} 320 ${40 + 62 * t} S441 ${186 - 197 * t} 500 10`);
+      path.setAttribute('opacity', (.1 + .46 * t).toFixed(3));
+      waves.append(path);
+    }
+  }
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let tiltFrame = 0;
+  function resetTilt() {
+    cancelAnimationFrame(tiltFrame);
+    card?.removeAttribute('style');
+  }
+  scene?.addEventListener('pointermove', event => {
+    if (reduced.matches || event.pointerType !== 'mouse') return;
+    cancelAnimationFrame(tiltFrame);
+    tiltFrame = requestAnimationFrame(() => {
+      const bounds = scene.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width;
+      const y = (event.clientY - bounds.top) / bounds.height;
+      card.style.setProperty('--rx', ((0.5 - y) * 9).toFixed(2) + 'deg');
+      card.style.setProperty('--ry', ((x - 0.5) * 11).toFixed(2) + 'deg');
+      card.style.setProperty('--x', (x * 100).toFixed(1) + '%');
+      card.style.setProperty('--y', (y * 100).toFixed(1) + '%');
+    });
+  });
+  scene?.addEventListener('pointerleave', resetTilt);
+  scene?.addEventListener('pointercancel', resetTilt);
+  window.addEventListener('portfolio:navigate', resetTilt);
+  reduced.addEventListener('change', resetTilt);
+
+  // ===== 3. Share Card, Social Links Touch Preview, Card Back Icons & vCard =====
+  const share = get('.share-card');
+  const shareLabel = share?.querySelector('span');
+  let shareTimer = 0;
+  share?.addEventListener('click', async () => {
+    const url = 'https://shafaex.com/contact';
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'Shafayat Uddin', url });
+        return;
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      if (shareLabel) shareLabel.textContent = 'Link copied!';
+      clearTimeout(shareTimer);
+      shareTimer = setTimeout(() => { if (shareLabel) shareLabel.textContent = 'Share card'; }, 1800);
+    } catch {
+      window.prompt('Copy the link to this card', url);
     }
   });
 
-  // ===== 3. Classic Social Touch Preview, vCard Download & Share Card =====
-  const socialLinks = all('.contact-profiles a');
+  const profiles = all('.contact-profiles a');
   const profilesWrap = get('.contact-profiles');
+  const cardProfiles = get('.card-profiles');
   let preview;
   let firstTouch;
   function dismissPreview() {
@@ -300,7 +259,8 @@
   });
   profilesWrap?.addEventListener('pointercancel', dismissPreview);
   window.addEventListener('portfolio:navigate', dismissPreview);
-  for (const profile of socialLinks) {
+
+  for (const profile of profiles) {
     profile.addEventListener('click', event => {
       if (firstTouch === profile && event.detail) {
         event.preventDefault();
@@ -312,6 +272,12 @@
     profile.addEventListener('blur', () => {
       if (preview === profile) dismissPreview();
     });
+    if (cardProfiles) {
+      const link = profile.cloneNode(false);
+      link.setAttribute('aria-label', profile.querySelector('.profile-copy span')?.textContent || '');
+      link.append(profile.firstElementChild.cloneNode(true));
+      cardProfiles.append(link);
+    }
   }
 
   const vcard = [
@@ -321,7 +287,7 @@
     'FN:Shafayat Uddin',
     'EMAIL;TYPE=INTERNET:' + address,
     'URL:https://shafaex.com/',
-    ...socialLinks.map(link => 'URL:' + link.href),
+    ...profiles.map(link => 'URL:' + link.href),
     'END:VCARD',
     ''
   ].join('\r\n');
@@ -329,40 +295,28 @@
     save.href = 'data:text/vcard;charset=utf-8,' + encodeURIComponent(vcard);
   }
 
-  const shareBtn = get('.share-card');
-  const shareLabel = shareBtn?.querySelector('span');
-  let shareTimer = 0;
-  shareBtn?.addEventListener('click', async () => {
-    const url = 'https://shafaex.com/contact';
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: 'Shafayat Uddin', url });
-        return;
-      } catch (err) {
-        if (err.name === 'AbortError') return;
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      if (shareLabel) shareLabel.textContent = 'Copied';
-      clearTimeout(shareTimer);
-      shareTimer = setTimeout(() => { if (shareLabel) shareLabel.textContent = 'Share'; }, 1600);
-    } catch {
-      window.prompt('Copy the link to this card', url);
-    }
+  // ===== 4. Live Dhaka Clock (pauses cleanly when off-screen or hidden) =====
+  const timeEl = get('#dhaka-time');
+  const hoursEl = get('#hours');
+  const minutesEl = get('#minutes');
+  const clock = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Dhaka',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true
   });
-
-  // ===== 4. Navigation Lifecycle =====
-  window.addEventListener('portfolio:navigate', () => {
-    if (!page.hidden) {
-      kickSwing(6.5);
-    } else if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = 0;
-      angle = 0;
-      vel = 0;
-      renderSwing();
-    }
-  });
-  if (!page.hidden) kickSwing(6.5);
+  let tick = 0;
+  function showTime() {
+    clearTimeout(tick);
+    if (page.hidden || document.hidden || !timeEl) return;
+    const now = new Date();
+    const parts = Object.fromEntries(clock.formatToParts(now).map(p => [p.type, p.value]));
+    timeEl.textContent = clock.format(now);
+    hoursEl?.setAttribute('transform', 'rotate(' + (30 * Number(parts.hour) + 0.5 * Number(parts.minute)) + ' 12 12)');
+    minutesEl?.setAttribute('transform', 'rotate(' + (6 * Number(parts.minute)) + ' 12 12)');
+    tick = setTimeout(showTime, 60000 - (now.getTime() % 60000));
+  }
+  window.addEventListener('portfolio:navigate', showTime);
+  document.addEventListener('visibilitychange', showTime);
+  showTime();
 })();
