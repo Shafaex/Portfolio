@@ -722,7 +722,6 @@ function initTour({project, device, picker, track, companion = null, screens, up
     {badge: 'vip', user: 'Bellingham', color: '#fde047'}
   ];
 
-  const xMap = [-66, -22, 24, 66];
   const currentKeys = ['4-1', '1-4', '3-4', '2-1'];
 
   const badgeSvg = {
@@ -801,18 +800,31 @@ function initTour({project, device, picker, track, companion = null, screens, up
     }
   }
 
+  function positionBubble(charIdx) {
+    const btn = charBtns[charIdx];
+    const row = bubbleEl.parentElement;
+    if (!btn || !row) return;
+    const rowRect = row.getBoundingClientRect();
+    const castRect = castEl.getBoundingClientRect();
+    const bubWidth = bubbleEl.offsetWidth;
+    if (!rowRect.width || !bubWidth) return;
+    // Use untransformed layout center of the character button so hover/scale/rotation never skews the pointer.
+    const charCenterX = (castRect.left - rowRect.left) + btn.offsetLeft + btn.offsetWidth * 0.5;
+    const pad = 6;
+    const maxX = Math.max(pad, rowRect.width - bubWidth - pad);
+    const bx = Math.max(pad, Math.min(maxX, charCenterX - bubWidth * 0.5));
+    const tx = Math.max(20, Math.min(bubWidth - 20, charCenterX - bx));
+    bubbleEl.style.setProperty('--bx', bx.toFixed(1) + 'px');
+    bubbleEl.style.setProperty('--tx', tx.toFixed(1) + 'px');
+  }
+
   function swapCharImage(charIdx, key) {
     currentKeys[charIdx] = key;
     const btn = charBtns[charIdx];
     const im = btn?.querySelector('img');
     if (!im) return;
     const src = emoteSrc(key);
-    if (im.getAttribute('src') === src) return;
-    const pre = new Image();
-    pre.src = src;
-    const apply = () => { if (currentKeys[charIdx] === key) im.src = src; };
-    if (pre.complete && pre.naturalWidth) apply();
-    else pre.onload = apply;
+    if (im.getAttribute('src') !== src) im.src = src;
   }
 
   function triggerEmote(entry, {isUser = true, customText = '', chatter = null} = {}) {
@@ -837,6 +849,7 @@ function initTour({project, device, picker, track, companion = null, screens, up
       comboTimer = setTimeout(() => {
         combo = 0;
         if (comboEl) comboEl.classList.remove('show');
+        requestAnimationFrame(() => positionBubble(lastEmote.charIdx));
       }, 2200);
       if (comboEl) {
         comboEl.textContent = '×' + combo;
@@ -846,11 +859,11 @@ function initTour({project, device, picker, track, companion = null, screens, up
       comboEl.classList.remove('show');
     }
 
+    swapCharImage(entry.charIdx, entry.key);
     if (bImgEl) bImgEl.src = emoteSrc(entry.key);
     if (bTxtEl) bTxtEl.textContent = entry.action;
-    bubbleEl.style.setProperty('--bx', (xMap[entry.charIdx] || 0) + 'px');
+    requestAnimationFrame(() => positionBubble(entry.charIdx));
 
-    swapCharImage(entry.charIdx, entry.key);
     clearTimeout(reactTimer);
     charBtns.forEach((btn, i) => btn.classList.toggle('is-react', i === entry.charIdx));
     reactTimer = setTimeout(() => {
@@ -1057,10 +1070,10 @@ function initTour({project, device, picker, track, companion = null, screens, up
       } else {
         triggerEmote(pickRandomAny(), {isUser: false, chatter});
       }
-      // Quietly refresh one idle character on the stage so all 4 packs stay lively.
+      // Quietly refresh one idle character on the stage so all 4 packs stay lively without ever clobbering the speaker.
       if (ambientStep % 2 === 0) {
-        const idleIdx = 1 + (ambientStep / 2) % 3;
-        if (idleIdx !== (byKey[sig?.key]?.charIdx ?? -1)) {
+        const idleIdx = (ambientStep / 2) % 4;
+        if (idleIdx !== lastEmote.charIdx) {
           swapCharImage(idleIdx, pickRandomForChar(idleIdx).key);
         }
       }
@@ -1070,14 +1083,24 @@ function initTour({project, device, picker, track, companion = null, screens, up
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(entries => {
       inView = !!entries[0]?.isIntersecting;
+      if (inView) requestAnimationFrame(() => positionBubble(lastEmote.charIdx));
       syncAmbient();
     }, {rootMargin: '120px 0px'}).observe(card);
   } else {
     inView = true;
   }
 
-  window.addEventListener('portfolio:navigate', syncAmbient);
+  if ('ResizeObserver' in window && bubbleEl.parentElement) {
+    new ResizeObserver(() => positionBubble(lastEmote.charIdx)).observe(bubbleEl.parentElement);
+  }
+  window.addEventListener('resize', () => positionBubble(lastEmote.charIdx), {passive: true});
+  window.addEventListener('portfolio:navigate', () => {
+    requestAnimationFrame(() => positionBubble(lastEmote.charIdx));
+    syncAmbient();
+  });
   document.addEventListener('visibilitychange', syncAmbient);
   motionOk.addEventListener('change', syncAmbient);
+  document.fonts?.ready?.then(() => positionBubble(lastEmote.charIdx));
+  requestAnimationFrame(() => positionBubble(lastEmote.charIdx));
   syncAmbient();
 })();

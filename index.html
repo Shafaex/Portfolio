@@ -862,77 +862,54 @@
     <section id="view-emotes" class="wrap page inner" hidden>
       <a class="back" href="/projects"><svg><use href="#i-left"/></svg>Projects</a>
       <h1>Emotes for Twitch</h1>
-      <p class="lead">Custom illustrations drawn for Twitch channels. Glide through each pack and inspect legibility on dark and light chat.</p>
-
-      <div class="ec-stage" id="ec-stage" role="region" aria-label="Emote carousel showcase">
-        <div class="ec-top">
-          <div class="ec-pack-bar" id="ec-packs" role="group" aria-label="Emote packs"></div>
-          <div class="ec-top-right">
-            <div class="ec-bg-dots" id="ec-dots" role="group" aria-label="Stage background">
-              <button type="button" class="ec-dot d-pack" data-bg="pack" aria-pressed="true" aria-label="Pack color background"></button>
-              <button type="button" class="ec-dot d-dark" data-bg="dark" aria-pressed="false" aria-label="Dark background"></button>
-              <button type="button" class="ec-dot d-light" data-bg="light" aria-pressed="false" aria-label="Light background"></button>
-              <button type="button" class="ec-dot d-grid" data-bg="grid" aria-pressed="false" aria-label="Transparency grid background"></button>
+      <p class="lead">I drew these for Twitch channels. Pick an emote to see it up close and in chat.</p>
+      <div class="emote-gallery">
+        <div class="pack-picker" role="group" aria-label="Emote packs"></div>
+        <div class="emote-display">
+          <div class="emote-stage" role="group" aria-label="Emote preview">
+            <div class="emote-bg-dots" role="group" aria-label="Stage background">
+              <button type="button" class="emote-dot d-pack" data-bg="pack" aria-pressed="true" aria-label="Pack color background"></button>
+              <button type="button" class="emote-dot d-dark" data-bg="dark" aria-pressed="false" aria-label="Dark background"></button>
+              <button type="button" class="emote-dot d-light" data-bg="light" aria-pressed="false" aria-label="Light background"></button>
+              <button type="button" class="emote-dot d-grid" data-bg="grid" aria-pressed="false" aria-label="Transparency grid background"></button>
             </div>
-            <button type="button" class="ec-expand" id="ec-zoom" aria-label="Enlarge emote">
-              <svg aria-hidden="true"><use href="#i-expand"/></svg>
+            <button type="button" class="emote-zoom" aria-label="Enlarge emote">
+              <img class="emote-art" alt="" draggable="false">
+              <span><svg aria-hidden="true"><use href="#i-expand"/></svg></span>
             </button>
+            <button type="button" class="emote-prev" aria-label="Previous emote"><svg aria-hidden="true"><use href="#i-left"/></svg></button>
+            <button type="button" class="emote-next" aria-label="Next emote"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
+            <div class="emote-caption" aria-live="polite" aria-atomic="true">
+              <strong></strong><span></span>
+            </div>
           </div>
-        </div>
-
-        <div class="ec-carousel-wrap">
-          <button type="button" class="ec-arrow prev" id="ec-prev" aria-label="Previous emote"><svg aria-hidden="true"><use href="#i-left"/></svg></button>
-          <div class="ec-carousel" id="ec-carousel" role="group" aria-label="Emotes"></div>
-          <button type="button" class="ec-arrow next" id="ec-next" aria-label="Next emote"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
-        </div>
-
-        <div class="ec-bot">
-          <div class="ec-caption" aria-live="polite" aria-atomic="true">
-            <strong id="ec-title">Hello</strong>
-            <span id="ec-ex">Hey everyone!</span>
-          </div>
-          <div class="ec-strip" id="ec-strip" role="group" aria-label="Jump to emote"></div>
-        </div>
-      </div>
-
-      <div class="ec-below">
-        <div class="ec-compare">
-          <div class="ec-comp-head">
-            <span>Twitch Legibility</span>
-            <span>112 · 56 · 28px</span>
-          </div>
-          <div class="ec-comp-split">
-            <div class="ec-half dark">
-              <span class="ec-half-lbl">Dark Chat</span>
-              <div class="ec-half-row" id="ec-dark-sizes">
-                <img width="36" height="36" alt="" draggable="false"><img width="24" height="24" alt="" draggable="false"><img width="16" height="16" alt="" draggable="false">
+          <div class="chat-demo">
+            <div class="chat-title">
+              <svg aria-hidden="true"><use href="#i-chat"/></svg>Chat preview
+              <div class="chat-controls">
+                <button class="chat-theme-btn" type="button" aria-pressed="false" aria-label="Switch chat preview surface">Light chat</button>
+                <button class="edit-chat" type="button"><svg aria-hidden="true"><use href="#i-edit"/></svg>Edit message</button>
               </div>
-              <div class="ec-half-line"><span class="ec-u-dark">shafaex:</span><img id="ec-dl-img" width="22" height="22" alt="" draggable="false"></div>
             </div>
-            <div class="ec-half light">
-              <span class="ec-half-lbl">Light Chat</span>
-              <div class="ec-half-row" id="ec-light-sizes">
-                <img width="36" height="36" alt="" draggable="false"><img width="24" height="24" alt="" draggable="false"><img width="16" height="16" alt="" draggable="false">
+            <div class="chat-card" data-chat-surface="dark">
+              <div class="chat-line"><b>shafaex</b> <span></span> <img width="28" height="28" alt="" draggable="false"></div>
+              <div class="chat-scales" aria-label="Twitch emote sizes">
+                <span class="chat-scales-lbl">Twitch sizes</span>
+                <div class="chat-scales-row">
+                  <span class="chat-scale"><img width="36" height="36" alt="" draggable="false"><small>112</small></span>
+                  <span class="chat-scale"><img width="24" height="24" alt="" draggable="false"><small>56</small></span>
+                  <span class="chat-scale"><img width="16" height="16" alt="" draggable="false"><small>28px</small></span>
+                </div>
               </div>
-              <div class="ec-half-line"><span class="ec-u-light">shafaex:</span><img id="ec-ll-img" width="22" height="22" alt="" draggable="false"></div>
             </div>
+            <form class="edit-line" hidden>
+              <input aria-label="Chat preview message" placeholder="Try a message" maxlength="60" autocomplete="off">
+              <button type="button" class="reset-chat">Reset</button>
+              <button type="submit">Done</button>
+            </form>
           </div>
         </div>
-
-        <div class="ec-chat" id="ec-chat" data-chat-theme="dark">
-          <div class="ec-chat-head">
-            <span>STREAM CHAT</span>
-            <div class="ec-chat-tools">
-              <button type="button" class="ec-cbtn" id="ec-combo" aria-label="Send emote three times">×3</button>
-              <button type="button" class="ec-cbtn" id="ec-theme">Light</button>
-            </div>
-          </div>
-          <div class="ec-feed" id="ec-feed" aria-live="polite"></div>
-          <form class="ec-form" id="ec-form" autocomplete="off">
-            <input id="ec-input" type="text" maxlength="56" placeholder="Send a message" aria-label="Send a message in chat preview">
-            <button type="submit" class="ec-send">Chat</button>
-          </form>
-        </div>
+        <div class="emote-grid" role="group" aria-label="Emotes"></div>
       </div>
     </section>
     <section id="view-brochure" class="wrap page inner detail" hidden>
