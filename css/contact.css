@@ -920,7 +920,7 @@
   .contact-sidebar { display: contents; }
   .card-area { order: 1; min-width: 0; width: 100%; }
   .ct-mail-stage { order: 2; }
-  .contact-profiles { order: 3; margin-top: 0; padding-top: 10px; }
+  .contact-profiles { order: 3; margin-top: 30px; padding-top: 16px; }
 }
 @media (max-width: 600px) {
   #view-contact { padding-top: calc(66px + env(safe-area-inset-top)); }
