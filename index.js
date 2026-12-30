@@ -596,9 +596,9 @@ function showPage() {
   navigate()?.focus({preventScroll:true});
   if (!animate) return;
   pageMotion = pageSurfaces.map(element => element.animate([
-    {opacity: 0, transform: 'translateY(7px)'},
+    {opacity: .12, transform: 'translateY(5px)'},
     {opacity: 1, transform: 'none'}
-  ], {duration: 290, easing: 'cubic-bezier(.22,.76,.26,1)'}));
+  ], {duration: 240, easing: 'cubic-bezier(.22,.76,.26,1)'}));
 }
 
 function changePage() {
@@ -610,8 +610,8 @@ function changePage() {
   const transform = getComputedStyle(pageSurfaces[0]).transform;
   pageMotion.forEach(animation => animation.cancel());
   pageMotion = pageSurfaces.map(element => element.animate([
-    {opacity, transform}, {opacity: 0, transform: 'translateY(-3px)'}
-  ], {duration: 105, easing: 'ease-in', fill: 'forwards'}));
+    {opacity, transform}, {opacity: .08, transform: 'translateY(-3px)'}
+  ], {duration: 80, easing: 'ease-in', fill: 'forwards'}));
   const exit = pageMotion[0];
   exit.onfinish = () => { if (exit === pageMotion[0]) showPage(); };
 }
