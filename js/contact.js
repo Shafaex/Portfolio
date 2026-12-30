@@ -25,6 +25,7 @@
   const donePanel = get('#ct-mail-done');
   const doneTopicEl = get('#ct-done-topic');
   const againBtn = get('#ct-again');
+  const topicsWrap = get('#ct-topics');
   const topicBtns = all('#ct-topics .ct-tp');
   const copyChip = get('#ct-copy-mail');
   const copyChipTxt = copyChip?.querySelector('.ct-mw-chip-txt');
@@ -36,10 +37,11 @@
     statusEl.classList.toggle('is-err', isError);
   }
 
-  topicBtns.forEach(btn => {
+  topicBtns.forEach((btn, index) => {
     btn.addEventListener('click', () => {
       const key = btn.dataset.topic || 'hello';
       const meta = topicMeta[key] || topicMeta.hello;
+      topicsWrap?.style.setProperty('--tp-index', String(index));
       topicBtns.forEach(b => {
         const on = b === btn;
         b.classList.toggle('is-on', on);

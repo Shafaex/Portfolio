@@ -149,43 +149,77 @@
   display: block;
 }
 
-/* Native macOS Segmented Topic Control */
+/* Native Apple Pill Segmented Topic Control */
 .ct-topics {
+  --tp-index: 0;
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  max-width: 312px;
   display: inline-grid;
-  grid-template-columns: repeat(4, minmax(0, auto));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: center;
-  gap: 2px;
   padding: 3px;
-  border-radius: 10px;
-  background: rgb(255 255 255 / 5.5%);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 6%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 6%);
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 32%),
+    inset 0 0 0 .5px rgb(255 255 255 / 8%);
+}
+.ct-topics::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 4);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #3a3d47 0%, #2c2e36 100%);
+  box-shadow:
+    0 2px 8px -2px rgb(0 0 0 / 48%),
+    0 1px 2px rgb(0 0 0 / 28%),
+    inset 0 .75px 0 rgb(255 255 255 / 20%),
+    inset 0 0 0 .5px rgb(255 255 255 / 10%);
+  transform: translate3d(calc(var(--tp-index) * 100%), 0, 0);
+  transition: transform .34s cubic-bezier(.22, 1.08, .36, 1);
+  pointer-events: none;
+  z-index: 0;
 }
 :root[data-theme="light"] .ct-topics {
-  background: rgb(15 23 42 / 5.5%);
-  box-shadow: inset 0 0 0 1px rgb(15 23 42 / 6%);
+  background: rgb(118 118 128 / 12%);
+  box-shadow:
+    inset 0 1px 2px rgb(15 23 42 / 6%),
+    inset 0 0 0 .5px rgb(15 23 42 / 5%);
+}
+:root[data-theme="light"] .ct-topics::before {
+  background: #ffffff;
+  box-shadow:
+    0 2px 6px -1px rgb(15 23 42 / 13%),
+    0 1px 2px rgb(15 23 42 / 8%),
+    0 0 0 .5px rgb(15 23 42 / 5%);
 }
 .ct-tp {
-  height: 27px;
-  padding: 0 12px;
-  border-radius: 7.5px;
+  position: relative;
+  z-index: 1;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
   background: transparent;
   font-size: 12.5px;
   font-weight: 560;
   letter-spacing: -.012em;
   color: var(--muted);
   white-space: nowrap;
-  transition: background-color .18s var(--ease), color .18s var(--ease), box-shadow .18s var(--ease);
+  touch-action: manipulation;
+  transition: color .2s var(--ease);
 }
 .ct-tp:hover { color: var(--ink); }
 .ct-tp.is-on {
-  background: #2c2e36;
   color: #ffffff;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 34%), inset 0 1px 0 rgb(255 255 255 / 11%);
+  font-weight: 590;
 }
 :root[data-theme="light"] .ct-tp.is-on {
-  background: #ffffff;
   color: #1d1d1f;
-  box-shadow: 0 1px 3px rgb(15 23 42 / 14%), 0 0 0 .5px rgb(15 23 42 / 6%);
 }
 .ct-tp:disabled { opacity: .55; cursor: default; }
 
@@ -879,19 +913,22 @@
 @media (max-width: 860px) {
   #view-contact { max-width: 540px; }
   .ct-grid {
-    margin-top: 24px;
+    margin-top: 36px;
     grid-template-columns: 1fr;
-    gap: 28px;
+    gap: 26px;
   }
-  .contact-profiles { margin-top: 12px; }
+  .contact-sidebar { display: contents; }
+  .card-area { order: 1; min-width: 0; width: 100%; }
+  .ct-mail-stage { order: 2; }
+  .contact-profiles { order: 3; margin-top: 0; padding-top: 10px; }
 }
 @media (max-width: 600px) {
   #view-contact { padding-top: calc(66px + env(safe-area-inset-top)); }
-  .ct-grid { margin-top: 22px; gap: 24px; }
+  .ct-grid { margin-top: 36px; gap: 24px; }
   .ct-mw-row { padding: 10px 14px; gap: 8px; }
   .ct-mw-k { min-width: 40px; font-size: 12.5px; }
-  .ct-topics { flex: 1; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .ct-tp { padding: 0 6px; font-size: 11.5px; }
+  .ct-topics { max-width: none; }
+  .ct-tp { height: 28px; padding: 0 6px; font-size: 11.5px; }
   .ct-mw-ta { min-height: 142px; padding: 14px; font-size: 15px; }
   .ct-mw-foot { padding: 12px 14px; }
   .ct-mw-status { font-size: 11.5px; }
@@ -903,6 +940,7 @@
 @media (prefers-reduced-motion: reduce) {
   .ct-mail-win,
   .ct-mail-done,
+  .ct-topics::before,
   .namecard,
   .card-face { transition-duration: .01ms; }
 }
