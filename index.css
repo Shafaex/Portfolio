@@ -915,9 +915,9 @@ footer { margin-top: clamp(128px, 15vw, 208px); }
 }
 .footer-nav { gap: 22px; font-size: 14px; font-weight: 540; }
 .base small { color: var(--muted); font-size: 13px; }
-.inner { padding-top: clamp(70px,8vw,112px); min-height: 54vh; }
+.inner { padding-top: clamp(64px, 6.2vw, 84px); min-height: 54vh; }
 .bio { display: grid; grid-template-columns: 1.45fr 1fr; gap: 11%; align-items: start; }
-.about-profile { min-width: 0; padding-top: 10px; }
+.about-profile { min-width: 0; }
 .bio .page-title span { display: block; }
 .bio p {
   max-width: 540px;

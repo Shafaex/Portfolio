@@ -705,7 +705,7 @@ function initTour({project, device, picker, track, companion = null, screens, up
   const chatters = [
     {badge: 'vip', user: 'Tasnim', color: '#f472b6'},
     {badge: 'vip', user: 'Cristiano Ronaldo', color: '#ffd166'},
-    {badge: 'apple', user: 'Apple', color: '#f5f5f7'},
+    {badge: 'verified', user: 'Hiring Manager', color: '#7dd3fc'},
     {badge: 'mod', user: 'Anonto', color: '#00d26a'},
     {badge: 'mod', user: 'Kishor', color: '#56ccf2'},
     {badge: 'sub', user: 'Zarif', color: '#bf94ff'},
@@ -729,7 +729,7 @@ function initTour({project, device, picker, track, companion = null, screens, up
     mod: '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M12.8 2.2 13.8 3.2 7.4 9.6 9 11.2 7.8 12.4 6.2 10.8 4.4 12.6 3.4 11.6 5.2 9.8 3.6 8.2 4.8 7 6.4 8.6 12.8 2.2Z"/></svg>',
     vip: '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 2 13.5 7.5 8 14 2.5 7.5 8 2Z"/></svg>',
     sub: '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="m8 1.8 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.5 4.2 13.6l.7-4.3-3.1-3 4.3-.6L8 1.8Z"/></svg>',
-    apple: '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.4 11.8 3.1 8.5l1.2-1.2 2.1 2.1 5.3-5.3 1.2 1.2-6.5 6.5Z"/></svg>'
+    verified: '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.4 11.8 3.1 8.5l1.2-1.2 2.1 2.1 5.3-5.3 1.2 1.2-6.5 6.5Z"/></svg>'
   };
 
   let lastEmote = byKey['3-4'];
@@ -881,105 +881,122 @@ function initTour({project, device, picker, track, companion = null, screens, up
     return pool[Math.floor(Math.random() * pool.length)] || catalog[0];
   }
 
-  // Personalized, natural lines for every person in chat (strict gender & relationship matching, no hype/praise cringe).
+  // Personalized, natural lines for every person in chat (minimum 4-8 tailored lines each, strict gender & vibe matching).
   const signatureLines = {
     'Tasnim': [
-      {key: '1-2', text: 'Cozy vibes in here'},
-      {key: '1-5', text: 'Boba break soon?'},
-      {key: '2-3', text: 'Tea time!'},
-      {key: '2-1', text: 'Just hanging out in chat'},
-      {key: '2-6', text: 'Hey everyone'},
-      {key: '3-3', text: 'Good energy today'}
+      {key: '1-5', text: 'Boba run after this?'},
+      {key: '2-3', text: 'Did you even eat yet today?'},
+      {key: '1-2', text: 'Rainy evening tea weather'},
+      {key: '2-1', text: 'Still watching from the corner'},
+      {key: '3-3', text: 'Save me an iced latte later'},
+      {key: '1-4', text: 'Okay this stream is actually chill'}
     ],
-    'Apple': [
-      {key: '4-6', text: 'Where is your CV?'},
-      {key: '4-1', text: 'How do we hire you?'},
-      {key: '4-5', text: 'Drop the resume link'},
-      {key: '4-4', text: 'Check your email 👀'}
+    'Hiring Manager': [
+      {key: '4-6', text: 'Drop the CV link please'},
+      {key: '4-1', text: 'Free for a quick intro call?'},
+      {key: '4-5', text: 'Just bookmarked this portfolio'},
+      {key: '4-4', text: 'Check your inbox soon 👀'},
+      {key: '4-3', text: 'Coffee chat sometime this week?'}
     ],
     'Cristiano Ronaldo': [
       {key: '4-2', text: 'Siuuuu!!'},
-      {key: '4-5', text: 'Hala Madrid!'},
-      {key: '4-6', text: 'Factos 👍'},
-      {key: '4-1', text: 'Calma, calma'},
-      {key: '4-3', text: 'Agua! Drink water'},
-      {key: '4-4', text: 'Hard work beats talent'}
+      {key: '4-5', text: 'Hala Madrid y nada más!'},
+      {key: '4-3', text: 'Agua! Put the soda down'},
+      {key: '4-6', text: 'Factos 👍👀'},
+      {key: '4-1', text: 'Calma, calma, I am here'},
+      {key: '4-4', text: 'In my mind I am always the best'},
+      {key: '4-2', text: 'The king plays on Sunday'},
+      {key: '4-5', text: '900+ goals and still counting'}
     ],
     'Bellingham': [
       {key: '4-5', text: 'Hala Madrid!'},
-      {key: '4-2', text: 'Belligol!!'},
-      {key: '4-1', text: 'Hey Jude!'},
-      {key: '4-2', text: '90+5 winner, always'},
-      {key: '4-4', text: 'Locked in'}
+      {key: '4-2', text: 'Belligol, Belligol!'},
+      {key: '4-1', text: 'Arms wide at the Bernabéu'},
+      {key: '4-2', text: '90+5 winner, every single time'},
+      {key: '4-4', text: 'Midfield locked down tonight'}
     ],
     'Mbappe': [
-      {key: '4-4', text: 'Too fast for them'},
-      {key: '4-2', text: 'Hala Madrid!'},
-      {key: '4-5', text: 'Allez! Let’s go'},
-      {key: '4-1', text: 'Hey chat!'}
+      {key: '4-2', text: 'Hala Madrid! Vamos!'},
+      {key: '4-4', text: 'Nobody catching that counterattack'},
+      {key: '4-5', text: 'Allez, onto the next round'},
+      {key: '4-1', text: 'Crossed arms celebration ready'},
+      {key: '4-6', text: 'Checking the offside line again'}
     ],
     'Murtaza Qizilbash': [
-      {key: '4-4', text: 'Just wrapped a vocal take'},
-      {key: '4-1', text: 'Acoustic session tonight?'},
-      {key: '4-3', text: 'Tea before soundcheck'},
-      {key: '4-6', text: 'Working on a new melody'}
+      {key: '4-4', text: 'Just wrapped a late vocal take'},
+      {key: '4-3', text: 'Warm chai before soundcheck'},
+      {key: '4-1', text: 'Unplugged acoustic night soon?'},
+      {key: '4-6', text: 'Writing a new chorus right now'},
+      {key: '4-5', text: 'Mic check sounded clean today'}
     ],
     'Kaavish': [
-      {key: '1-2', text: 'Late night acoustic mood'},
-      {key: '2-3', text: 'Chai and Nindiya Re vibes'},
-      {key: '2-6', text: 'Good evening everyone'}
+      {key: '4-3', text: 'Late night chai and Nindiya Re'},
+      {key: '4-4', text: 'Tuning the acoustic for tonight'},
+      {key: '4-6', text: 'Drafting melodies at 2 AM'},
+      {key: '4-1', text: 'Bachpan hits different in rain'}
     ],
     'Anonto': [
-      {key: '4-1', text: 'Yo bro what’s the plan tonight?'},
-      {key: '4-2', text: 'One more match then dinner'},
-      {key: '3-4', text: 'GG, next round'},
-      {key: '1-3a', text: 'Popcorn ready'}
+      {key: '4-1', text: 'Bro what’s the dinner plan tonight?'},
+      {key: '4-4', text: 'Hop on Discord in 10 mins'},
+      {key: '4-2', text: 'One more ranked match then out'},
+      {key: '4-3', text: 'Tong tea session after class?'},
+      {key: '4-5', text: 'Don’t ghost the group chat bro'}
     ],
     'Kishor': [
-      {key: '4-1', text: 'Bro when are we hanging out?'},
-      {key: '4-3', text: 'Save me a seat for tea'},
-      {key: '4-4', text: 'Hop on voice chat'},
-      {key: '4-5', text: 'GG bro'}
+      {key: '4-1', text: 'Bro when are we actually meeting?'},
+      {key: '4-3', text: 'Save me a cup of cha'},
+      {key: '4-4', text: 'Queue up, I’m already in lobby'},
+      {key: '4-6', text: 'Still waiting on that playlist link'},
+      {key: '4-5', text: 'Weekend hangout is overdue'}
     ],
     'Zarif': [
       {key: '4-1', text: 'Saint Martin trip part 2 when?'},
-      {key: '4-3', text: 'Still miss those Saint Martin sunsets'},
-      {key: '1-2', text: 'Good times with the squad'}
+      {key: '4-3', text: 'Still miss those beach sunsets'},
+      {key: '4-6', text: 'Count me in for the next road trip'},
+      {key: '4-5', text: 'Old gang reunion is long overdue'}
     ],
     'Rohan': [
       {key: '4-5', text: 'That Saint Martin boat ride was wild'},
-      {key: '4-1', text: 'Long time no see bro!'},
-      {key: '1-3a', text: 'Grabbing snacks for the stream'}
+      {key: '4-1', text: 'Still remember that midnight beach walk'},
+      {key: '4-3', text: 'Tea and adda this weekend?'},
+      {key: '4-4', text: 'Tell Rabby I’m waiting on the Sylhet edit too'}
     ],
     'Rabby': [
-      {key: '4-2', text: 'We need another Saint Martin trip'},
-      {key: '3-5', text: 'Squad is all here today'},
-      {key: '4-4', text: 'Locked in for this game'}
+      {key: '4-6', text: 'Where is the Sylhet tour video? Still not edited haha'},
+      {key: '4-2', text: 'We need another Saint Martin trip soon'},
+      {key: '4-3', text: 'Missing that Sylhet tea garden morning'},
+      {key: '4-1', text: 'Drop the raw trip photos at least bro'},
+      {key: '4-4', text: 'Bro promised the Sylhet vlog last year 😂'}
     ],
     'Tahmid': [
-      {key: '4-1', text: 'Yo bhai what are we playing?'},
-      {key: '4-2', text: 'Next family meetup is on you'},
-      {key: '4-3', text: 'Treat pending bro'}
+      {key: '4-2', text: 'Next family dawat treat is on you'},
+      {key: '4-1', text: 'Bhai what game are we running tonight?'},
+      {key: '4-3', text: 'Still owe me biryani from last month'},
+      {key: '4-5', text: 'Cousin squad meetup this Friday?'}
     ],
     'Azleen': [
-      {key: '4-1', text: 'Wait I just saw this live'},
-      {key: '4-3', text: 'Bhai tea break?'},
-      {key: '4-5', text: 'GG, see you at dinner'}
+      {key: '4-1', text: 'Wait I literally just caught this live'},
+      {key: '4-3', text: 'Bhai cold coffee break soon?'},
+      {key: '4-4', text: 'Don’t skip dinner again tonight'},
+      {key: '4-6', text: 'Tell Tahmid I’m bringing the controller'}
     ],
     'Taseen': [
-      {key: '4-1', text: 'Yo what’s up chat'},
-      {key: '4-4', text: 'Locked in as always'},
-      {key: '4-5', text: 'GG well played'}
+      {key: '4-4', text: 'Late night Valorant queue tonight?'},
+      {key: '4-1', text: 'Bro you’re actually awake early today'},
+      {key: '4-3', text: 'Grabbing cha near Bashundhara later?'},
+      {key: '4-5', text: 'That last round comeback was clutch'}
     ],
     'Sadid': [
-      {key: '4-1', text: 'Hey everyone!'},
-      {key: '3-4', text: 'GG, close round'},
-      {key: '1-4', text: 'Nice one!'}
+      {key: '4-4', text: 'When’s the next FIFA rematch?'},
+      {key: '4-3', text: 'Evening tong adda still on?'},
+      {key: '4-6', text: 'Send me that editing preset later'},
+      {key: '4-2', text: 'Clutching the last round as usual'}
     ],
     'Mahi': [
-      {key: '2-6', text: 'What’s up everyone'},
-      {key: '1-5', text: 'Boba break?'},
-      {key: '3-2', text: 'Let’s gooo'}
+      {key: '1-5', text: 'Iced caramel coffee run soon?'},
+      {key: '1-2', text: 'Late night chill playlist hits right'},
+      {key: '2-3', text: 'Always here for the tea breaks'},
+      {key: '3-2', text: 'Weekend hangout plans locked in?'}
     ]
   };
   const sigCursor = {};
@@ -994,16 +1011,16 @@ function initTour({project, device, picker, track, companion = null, screens, up
 
   // Seed realistic initial Twitch chat rows immediately so chat feels alive on load.
   const initialFeed = [
-    {chatter: chatters[0], entry: byKey['1-2'], text: 'Cozy vibes in here'},
+    {chatter: chatters[0], entry: byKey['1-5'], text: 'Boba run after this?'},
     {chatter: chatters[1], entry: byKey['4-2'], text: 'Siuuuu!!'},
-    {chatter: chatters[2], entry: byKey['4-6'], text: 'Where is your CV?'},
-    {chatter: chatters[5], entry: byKey['4-1'], text: 'Saint Martin trip part 2 when?'},
+    {chatter: chatters[2], entry: byKey['4-6'], text: 'Drop the CV link please'},
+    {chatter: chatters[7], entry: byKey['4-6'], text: 'Where is the Sylhet tour video? Still not edited haha'},
     {chatter: chatters[16], entry: byKey['4-5'], text: 'Hala Madrid!'}
   ];
   sigCursor['Tasnim'] = 1;
   sigCursor['Cristiano Ronaldo'] = 1;
-  sigCursor['Apple'] = 1;
-  sigCursor['Zarif'] = 1;
+  sigCursor['Hiring Manager'] = 1;
+  sigCursor['Rabby'] = 1;
   sigCursor['Bellingham'] = 1;
   const seedCount = maxRows();
   initialFeed.slice(-seedCount).forEach(s => {

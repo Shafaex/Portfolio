@@ -11,7 +11,7 @@
     hello: { label: 'Hello', formValue: 'Hello', placeholder: 'Hey Shafayat,\n\nJust wanted to say hello...' },
     project: { label: 'Project', formValue: 'Project inquiry', placeholder: 'Hey Shafayat,\n\nI have a project in mind...' },
     hiring: { label: 'Hiring', formValue: 'Hiring opportunity', placeholder: 'Hey Shafayat,\n\nWanted to reach out about a role...' },
-    collab: { label: 'Collab', formValue: 'Collaboration idea', placeholder: 'Hey Shafayat,\n\nWould love to collaborate on...' }
+    idea: { label: 'Idea', formValue: 'New idea', placeholder: 'Hey Shafayat,\n\nI’ve got an idea I’d love to run by you...' }
   };
 
   // ===== 1. Native macOS Mail Composer (Netlify Form POST + receipt confirmation) =====

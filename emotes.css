@@ -306,7 +306,7 @@
 .em-badge.b-mod { background: #00ad03; color: #ffffff; }
 .em-badge.b-sub { background: #9146ff; color: #ffffff; }
 .em-badge.b-vip { background: #e005b9; color: #ffffff; }
-.em-badge.b-apple { background: #f5f5f7; color: #111214; }
+.em-badge.b-verified { background: #38bdf8; color: #09131c; }
 .em-msg b {
   font-weight: 680;
   flex: none;

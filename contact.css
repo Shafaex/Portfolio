@@ -5,7 +5,6 @@
   --ct-line: rgb(255 255 255 / 9%);
   --ct-shadow: 0 28px 60px -28px rgb(0 0 0 / 76%);
   --ease: cubic-bezier(.22, .8, .24, 1);
-  padding-top: clamp(38px, 4.2vw, 56px);
 }
 :root[data-theme="light"] #view-contact {
   --ct-surface: #ffffff;
