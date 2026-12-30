@@ -7,14 +7,14 @@
   const all = selector => [...page.querySelectorAll(selector)];
 
   const address = 'shafayat.slash@gmail.com';
-  const topicLabels = {
-    project: 'Project inquiry',
-    career: 'Career opportunity',
-    collab: 'Collaboration idea',
-    hello: 'Hello!'
+  const topicMeta = {
+    hello: { label: 'Hello', formValue: 'Hello', placeholder: 'Hey Shafayat,\n\nJust wanted to say hello...' },
+    project: { label: 'Project', formValue: 'Project inquiry', placeholder: 'Hey Shafayat,\n\nI have a project in mind...' },
+    hiring: { label: 'Hiring', formValue: 'Hiring opportunity', placeholder: 'Hey Shafayat,\n\nWanted to reach out about a role...' },
+    collab: { label: 'Collab', formValue: 'Collaboration idea', placeholder: 'Hey Shafayat,\n\nWould love to collaborate on...' }
   };
 
-  // ===== 1. Native macOS Mail Composer (Netlify Form POST + swoop confirmation) =====
+  // ===== 1. Native macOS Mail Composer (Netlify Form POST + receipt confirmation) =====
   const mailStage = get('#ct-mail-stage');
   const composer = get('#composer');
   const emailInput = get('#ct-email');
@@ -23,6 +23,7 @@
   const sendBtn = get('#ct-send');
   const sendLabel = sendBtn?.querySelector('span');
   const donePanel = get('#ct-mail-done');
+  const doneTopicEl = get('#ct-done-topic');
   const againBtn = get('#ct-again');
   const topicBtns = all('#ct-topics .ct-tp');
   const copyChip = get('#ct-copy-mail');
@@ -37,14 +38,15 @@
 
   topicBtns.forEach(btn => {
     btn.addEventListener('click', () => {
+      const key = btn.dataset.topic || 'hello';
+      const meta = topicMeta[key] || topicMeta.hello;
       topicBtns.forEach(b => {
         const on = b === btn;
         b.classList.toggle('is-on', on);
         b.setAttribute('aria-pressed', String(on));
       });
-      if (composer?.elements.topic) {
-        composer.elements.topic.value = topicLabels[btn.dataset.topic] || 'Project inquiry';
-      }
+      if (composer?.elements.topic) composer.elements.topic.value = meta.formValue;
+      if (messageInput) messageInput.placeholder = meta.placeholder;
     });
   });
 
@@ -132,13 +134,14 @@
         signal: controller.signal
       });
       if (!response.ok) throw new Error('Form submission failed');
+      const activeKey = page.querySelector('#ct-topics .ct-tp.is-on')?.dataset.topic || 'hello';
+      const activeMeta = topicMeta[activeKey] || topicMeta.hello;
       composer.reset();
-      const activeTopic = page.querySelector('#ct-topics .ct-tp.is-on')?.dataset.topic || 'project';
-      if (composer.elements.topic) composer.elements.topic.value = topicLabels[activeTopic];
+      if (composer.elements.topic) composer.elements.topic.value = activeMeta.formValue;
+      if (doneTopicEl) doneTopicEl.textContent = activeMeta.label;
       setStatus(defaultStatus);
       mailStage.classList.add('is-sent');
       if (donePanel) donePanel.inert = false;
-      againBtn?.focus({ preventScroll: true });
     } catch {
       setStatus('Couldn’t confirm delivery. Try again or copy ' + address, true);
     } finally {

@@ -150,27 +150,43 @@
   display: block;
 }
 
+/* Native macOS Segmented Topic Control */
 .ct-topics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: inline-grid;
+  grid-template-columns: repeat(4, minmax(0, auto));
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 5.5%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 6%);
+}
+:root[data-theme="light"] .ct-topics {
+  background: rgb(15 23 42 / 5.5%);
+  box-shadow: inset 0 0 0 1px rgb(15 23 42 / 6%);
 }
 .ct-tp {
-  height: 29px;
+  height: 27px;
   padding: 0 12px;
-  border-radius: 999px;
-  background: var(--ct-surface-2);
-  border: 1px solid var(--ct-line);
-  font-size: 12px;
-  font-weight: 600;
+  border-radius: 7.5px;
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 560;
+  letter-spacing: -.012em;
   color: var(--muted);
-  transition: background-color .16s ease, color .16s ease, border-color .16s ease;
+  white-space: nowrap;
+  transition: background-color .18s var(--ease), color .18s var(--ease), box-shadow .18s var(--ease);
 }
 .ct-tp:hover { color: var(--ink); }
 .ct-tp.is-on {
-  background: var(--ink);
-  color: var(--paper);
-  border-color: transparent;
+  background: #2c2e36;
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 34%), inset 0 1px 0 rgb(255 255 255 / 11%);
+}
+:root[data-theme="light"] .ct-tp.is-on {
+  background: #ffffff;
+  color: #1d1d1f;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 14%), 0 0 0 .5px rgb(15 23 42 / 6%);
 }
 .ct-tp:disabled { opacity: .55; cursor: default; }
 
@@ -239,7 +255,7 @@
 .ct-send:active:not(:disabled) { transform: scale(.97); }
 .ct-send:disabled { opacity: .65; cursor: default; }
 
-/* Sent confirmation overlay */
+/* Native macOS Mail Sent Confirmation Window */
 .ct-mail-done {
   position: absolute;
   inset: 0;
@@ -247,16 +263,12 @@
   background: var(--ct-surface);
   border: 1px solid var(--ct-line);
   box-shadow: var(--ct-shadow);
-  padding: 28px;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 10px;
   opacity: 0;
   pointer-events: none;
-  transform: scale(.95);
+  transform: scale(.96);
   transition: opacity .34s .22s ease, transform .4s .22s cubic-bezier(.22, 1.18, .36, 1);
 }
 .ct-mail-stage.is-sent .ct-mail-done {
@@ -264,41 +276,119 @@
   pointer-events: auto;
   transform: none;
 }
+.ct-done-body {
+  position: relative;
+  flex: 1;
+  padding: 26px 24px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: radial-gradient(ellipse 68% 52% at 50% 18%, rgb(48 209 88 / 9%), transparent 70%);
+}
+:root[data-theme="light"] .ct-done-body {
+  background: radial-gradient(ellipse 68% 52% at 50% 18%, rgb(36 138 61 / 7%), transparent 70%);
+}
 .ct-done-check {
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
-  background: color-mix(in srgb, #30d158 16%, transparent);
-  color: #30d158;
+  background: linear-gradient(160deg, #34d363 0%, #24a84a 100%);
+  color: #ffffff;
   display: grid;
   place-items: center;
-  margin-bottom: 4px;
+  margin-bottom: 14px;
+  box-shadow: 0 0 0 7px rgb(48 209 88 / 14%), 0 10px 24px -8px rgb(48 209 88 / 48%);
 }
-:root[data-theme="light"] .ct-done-check { color: #198737; }
-.ct-done-check svg { width: 22px; height: 22px; stroke-width: 2.3; }
+:root[data-theme="light"] .ct-done-check {
+  background: linear-gradient(160deg, #2ec25b 0%, #1f8f40 100%);
+  box-shadow: 0 0 0 7px rgb(36 138 61 / 12%), 0 10px 22px -8px rgb(36 138 61 / 38%);
+}
+.ct-done-check svg { width: 22px; height: 22px; stroke-width: 2.5; }
 .ct-mail-done strong {
   font-size: 20px;
-  font-weight: 640;
-  letter-spacing: -.028em;
+  font-weight: 650;
+  letter-spacing: -.03em;
+  line-height: 1.2;
 }
 .ct-mail-done p {
-  font-size: 14px;
+  margin-top: 6px;
+  font-size: 13.5px;
+  line-height: 1.5;
   color: var(--muted);
-  max-width: 34ch;
+  max-width: 44ch;
+  text-align: center;
 }
+.ct-done-receipt {
+  margin-top: 20px;
+  width: 100%;
+  max-width: 340px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ct-surface-2) 72%, var(--ct-surface));
+  border: 1px solid var(--ct-line);
+  overflow: hidden;
+  text-align: left;
+}
+.ct-rc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 14px;
+  font-size: 12.5px;
+}
+.ct-rc-row + .ct-rc-row {
+  border-top: 1px solid var(--ct-line);
+}
+.ct-rc-row > span:first-child {
+  color: var(--muted);
+  font-weight: 520;
+}
+.ct-rc-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 560;
+  color: var(--ink);
+}
+.ct-rc-val img {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+.ct-rc-tag {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.ct-rc-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #30d158;
+  display: block;
+}
+:root[data-theme="light"] .ct-rc-dot { background: #248a3d; }
+
 .ct-again {
-  margin-top: 8px;
+  flex: none;
   height: 36px;
   padding: 0 16px;
   border-radius: 999px;
-  background: var(--ct-surface-2);
-  border: 1px solid var(--ct-line);
+  background: var(--ink);
+  color: var(--paper);
   font-size: 12.5px;
-  font-weight: 600;
-  color: var(--ink);
-  transition: border-color .16s ease, transform .15s ease;
+  font-weight: 620;
+  transition: transform .15s ease, opacity .16s ease;
 }
-.ct-again:hover { border-color: var(--accent); transform: translateY(-1px); }
+.ct-again:hover { transform: translateY(-1px); opacity: .9; }
+.ct-again:active { transform: scale(.97); }
 
 /* ===== Right: Apple Card Titanium Business Card + Meta + Classic Vertical Social Links ===== */
 .card-area {
@@ -353,16 +443,17 @@
 }
 .card-face > * { z-index: 1; }
 
-/* Front: Dark Mode = Space Black Anodized Aluminum | Light Mode = Satin Ceramic White */
+/* Front: Dark Mode = Space Black Spatial Glass | Light Mode = Frosted Pearl Ceramic */
 .card-front {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: stretch;
   background:
-    radial-gradient(ellipse 76% 70% at 96% 0%, rgb(68 156 255 / 16%), transparent 64%),
-    radial-gradient(ellipse 84% 72% at 12% 0%, rgb(255 255 255 / 5.5%), transparent 60%),
-    linear-gradient(150deg, #1f2228 0%, #14161b 54%, #0d0f13 100%);
+    radial-gradient(ellipse 78% 72% at 92% 4%, rgb(64 156 255 / 24%), transparent 62%),
+    radial-gradient(ellipse 64% 64% at 10% 96%, rgb(94 92 230 / 16%), transparent 64%),
+    radial-gradient(ellipse 84% 72% at 12% 0%, rgb(255 255 255 / 6%), transparent 58%),
+    linear-gradient(152deg, #1b1f29 0%, #12151c 52%, #0b0d12 100%);
   color: #f5f5f7;
   transform: rotateY(0deg);
   cursor: pointer;
@@ -370,28 +461,72 @@
 .card-top {
   position: relative;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   width: 100%;
 }
-.card-person {
+.card-avail {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.9cqi;
+  padding: 1.35cqi 3.1cqi 1.35cqi 2.5cqi;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 7%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 10%);
+  font-size: max(10px, 2.75cqi);
+  font-weight: 540;
+  letter-spacing: -.01em;
+  color: rgb(245 245 247 / 88%);
+}
+.card-avail i {
+  width: 1.7cqi;
+  height: 1.7cqi;
+  min-width: 6px;
+  min-height: 6px;
+  border-radius: 50%;
+  background: #30d158;
+  box-shadow: 0 0 0 3px rgb(48 209 88 / 20%);
+  flex: none;
+}
+.card-nfc {
+  flex: none;
+  width: 4.9cqi;
+  height: 4.9cqi;
+  min-width: 17px;
+  min-height: 17px;
+  fill: none;
+  stroke: rgb(255 255 255 / 46%);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  transition: stroke .22s ease, transform .22s var(--ease);
+}
+.card-front:hover .card-nfc {
+  stroke: rgb(255 255 255 / 90%);
+  transform: scale(1.06);
+}
+
+/* Vertically Centered Hero Identity (Portrait + Name + Role) */
+.card-hero {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 3.8cqi;
+  gap: 4.2cqi;
+  margin-block: auto;
+  padding-block: 1cqi;
   min-width: 0;
 }
 .card-photo {
   position: relative;
   flex: none;
-  width: 16.4cqi;
-  height: 16.4cqi;
+  width: 18.6cqi;
+  height: 18.6cqi;
   border-radius: 50%;
   overflow: hidden;
   box-shadow:
-    0 0 0 1px rgb(255 255 255 / 26%),
-    0 0 0 4px rgb(255 255 255 / 4.5%),
-    0 10px 22px -8px rgb(0 0 0 / 64%);
+    0 0 0 1.5px rgb(255 255 255 / 32%),
+    0 0 0 5px rgb(255 255 255 / 5%),
+    0 14px 26px -10px rgb(0 0 0 / 72%);
 }
 .card-photo img {
   object-position: center;
@@ -403,75 +538,57 @@
   min-width: 0;
 }
 .card-name {
-  font-size: 6cqi;
-  font-weight: 610;
-  line-height: 1.15;
-  letter-spacing: -.032em;
-  color: rgb(245 245 247 / 96%);
+  font-size: 6.4cqi;
+  font-weight: 620;
+  line-height: 1.14;
+  letter-spacing: -.034em;
+  color: #ffffff;
 }
 .card-role {
-  font-size: max(10.5px, 3.05cqi);
-  font-weight: 450;
+  font-size: max(10.5px, 3.1cqi);
+  font-weight: 460;
   letter-spacing: -.008em;
-  margin-top: 1cqi;
-  color: rgb(235 235 245 / 56%);
-}
-.card-nfc {
-  flex: none;
-  width: 5cqi;
-  height: 5cqi;
-  min-width: 17px;
-  min-height: 17px;
-  margin-top: .8cqi;
-  fill: none;
-  stroke: rgb(255 255 255 / 44%);
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  transition: stroke .22s ease, transform .22s var(--ease);
-}
-.card-front:hover .card-nfc {
-  stroke: rgb(255 255 255 / 88%);
-  transform: scale(1.06);
+  margin-top: 1.2cqi;
+  color: rgb(225 234 248 / 62%);
 }
 
-/* Structured Apple Wallet-style Hairline Metadata Footer */
+/* Clean Hairline Metadata Footer (Email + Minimal QR Glyph) */
 .card-foot {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding-top: 4cqi;
+  padding-top: 3.6cqi;
   border-top: 1px solid rgb(255 255 255 / 9%);
 }
-.card-avail {
-  display: inline-flex;
-  align-items: center;
-  gap: 2cqi;
-  font-size: max(10.5px, 3cqi);
-  font-weight: 520;
+.card-email-lbl {
+  font-size: max(10.5px, 2.95cqi);
+  font-weight: 480;
   letter-spacing: -.01em;
-  color: rgb(235 235 245 / 84%);
-}
-.card-avail i {
-  width: 1.8cqi;
-  height: 1.8cqi;
-  min-width: 6px;
-  min-height: 6px;
-  border-radius: 50%;
-  background: #30d158;
-  box-shadow: 0 0 0 3px rgb(48 209 88 / 18%);
-  flex: none;
-}
-.card-handle {
-  font-size: max(10.5px, 2.9cqi);
-  font-weight: 500;
-  letter-spacing: -.01em;
-  color: rgb(235 235 245 / 46%);
+  color: rgb(235 235 245 / 54%);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-qr-ico {
+  flex: none;
+  width: 4.3cqi;
+  height: 4.3cqi;
+  min-width: 15px;
+  min-height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  color: rgb(235 235 245 / 46%);
+  transition: color .22s ease, transform .22s var(--ease);
+}
+.card-front:hover .card-qr-ico {
+  color: rgb(255 255 255 / 86%);
+  transform: scale(1.06);
 }
 
-/* Light Mode: Satin Ceramic White with Soft Studio Light */
+/* Light Mode: Frosted Pearl Ceramic with Soft Apple Sky-Mist Optical Depth */
 :root[data-theme="light"] .card-face {
   box-shadow:
     inset 0 1.5px 0 #ffffff,
@@ -481,9 +598,10 @@
 }
 :root[data-theme="light"] .card-front {
   background:
-    radial-gradient(ellipse 78% 70% at 96% 0%, rgb(0 113 227 / 8%), transparent 64%),
+    radial-gradient(ellipse 80% 72% at 94% 2%, rgb(0 113 227 / 11%), transparent 62%),
+    radial-gradient(ellipse 66% 64% at 8% 98%, rgb(99 102 241 / 7%), transparent 64%),
     radial-gradient(ellipse 88% 76% at 14% 0%, #ffffff 0%, transparent 64%),
-    linear-gradient(150deg, #fafbfe 0%, #f1f3f7 54%, #e7eaf1 100%);
+    linear-gradient(150deg, #fbfcff 0%, #f1f4fa 54%, #e8edf6 100%);
   color: #1d1d1f;
 }
 :root[data-theme="light"] .card-face::before {
@@ -492,36 +610,44 @@
 :root[data-theme="light"] .card-face::after {
   background: radial-gradient(circle at var(--x, 76%) var(--y, 16%), rgb(255 255 255 / 42%), transparent 56%);
 }
+:root[data-theme="light"] .card-avail {
+  background: rgb(255 255 255 / 72%);
+  box-shadow: inset 0 0 0 1px rgb(15 23 42 / 8%), 0 2px 6px rgb(15 23 42 / 5%);
+  color: #1d1d1f;
+}
+:root[data-theme="light"] .card-avail i {
+  background: #248a3d;
+  box-shadow: 0 0 0 3px rgb(36 138 61 / 15%);
+}
 :root[data-theme="light"] .card-photo {
   box-shadow:
-    0 0 0 1px rgb(15 23 42 / 11%),
-    0 0 0 4px rgb(255 255 255 / 74%),
-    0 10px 20px -8px rgb(15 23 42 / 18%);
+    0 0 0 1.5px rgb(15 23 42 / 11%),
+    0 0 0 5px rgb(255 255 255 / 76%),
+    0 12px 22px -8px rgb(15 23 42 / 20%);
 }
 :root[data-theme="light"] .card-nfc {
   stroke: rgb(29 29 31 / 38%);
 }
 :root[data-theme="light"] .card-front:hover .card-nfc {
-  stroke: rgb(29 29 31 / 80%);
+  stroke: rgb(29 29 31 / 82%);
 }
 :root[data-theme="light"] .card-name {
   color: #1d1d1f;
 }
 :root[data-theme="light"] .card-role {
-  color: #6e6e73;
+  color: #5b606b;
 }
 :root[data-theme="light"] .card-foot {
   border-top-color: rgb(15 23 42 / 8%);
 }
-:root[data-theme="light"] .card-avail {
-  color: #1d1d1f;
+:root[data-theme="light"] .card-email-lbl {
+  color: #6e6e73;
 }
-:root[data-theme="light"] .card-avail i {
-  background: #248a3d;
-  box-shadow: 0 0 0 3px rgb(36 138 61 / 14%);
+:root[data-theme="light"] .card-qr-ico {
+  color: rgb(29 29 31 / 40%);
 }
-:root[data-theme="light"] .card-handle {
-  color: #86868b;
+:root[data-theme="light"] .card-front:hover .card-qr-ico {
+  color: rgb(29 29 31 / 82%);
 }
 
 /* Back Face: Pure Matte Titanium Ceramic (same exact back info: Name, Email, Socials, QR, Save contact) */
@@ -764,7 +890,9 @@
   #view-contact { padding-top: calc(66px + env(safe-area-inset-top)); }
   .ct-grid { margin-top: 22px; gap: 24px; }
   .ct-mw-row { padding: 10px 14px; gap: 8px; }
-  .ct-mw-k { min-width: 42px; font-size: 12.5px; }
+  .ct-mw-k { min-width: 40px; font-size: 12.5px; }
+  .ct-topics { flex: 1; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ct-tp { padding: 0 6px; font-size: 11.5px; }
   .ct-mw-ta { min-height: 142px; padding: 14px; font-size: 15px; }
   .ct-mw-foot { padding: 12px 14px; }
   .ct-mw-status { font-size: 11.5px; }
