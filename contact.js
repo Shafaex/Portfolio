@@ -206,7 +206,7 @@
   const shareLabel = share?.querySelector('span');
   let shareTimer = 0;
   share?.addEventListener('click', async () => {
-    const url = 'https://shafaex.com/contact';
+    const url = 'https://shafaex.netlify.app/contact';
     if (navigator.share) {
       try {
         await navigator.share({ title: 'Shafayat Uddin', url });
@@ -274,7 +274,7 @@
     'N:Uddin;Shafayat;;;',
     'FN:Shafayat Uddin',
     'EMAIL;TYPE=INTERNET:' + address,
-    'URL:https://shafaex.com/',
+    'URL:https://shafaex.netlify.app/',
     ...profiles.map(link => 'URL:' + link.href),
     'END:VCARD',
     ''
