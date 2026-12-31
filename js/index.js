@@ -473,6 +473,7 @@ const mobileDock = (() => {
   const dockTheme = find('.dock-theme');
   const wrap = dock.parentElement;
   const row = find('.dock-row');
+  const lens = find('.dock-selection');
   const links = all('.dock a');
   const baseLabels = links.map(link => link.getAttribute('aria-label') || '');
   const mail = find('#ct-mail-stage');
@@ -517,7 +518,9 @@ const mobileDock = (() => {
   const compact = () => dock.classList.contains('compact');
   const spot = link => {
     const idx = links.indexOf(link);
-    if (idx >= 0) dock.style.setProperty('--spot', idx);
+    if (idx < 0) return;
+    lens.style.setProperty('--i', idx);
+    lens.style.setProperty('--spot', idx);
   };
   const current = () => dock.querySelector('[aria-current]');
 
@@ -605,7 +608,7 @@ const mobileDock = (() => {
     const link = hit(x);
     const {left, width} = gesture.bounds;
     const slot = (x - left) * links.length / width - .5;
-    dock.style.setProperty('--spot', Math.max(0, Math.min(links.length - 1, slot)));
+    lens.style.setProperty('--spot', Math.max(0, Math.min(links.length - 1, slot)));
     if (gesture.preview === link) return;
     gesture.preview = link;
     dock.classList.add('scrub');
@@ -637,7 +640,7 @@ const mobileDock = (() => {
       release();
       return;
     }
-    if (gesture.preview || dx > 5) {
+    if (gesture.preview || dx > 3 && dx > dy) {
       clearTimeout(hold);
       peek(event.clientX);
     }
