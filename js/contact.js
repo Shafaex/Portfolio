@@ -142,6 +142,11 @@
       if (composer.elements.topic) composer.elements.topic.value = activeMeta.formValue;
       if (doneTopicEl) doneTopicEl.textContent = activeMeta.label;
       setStatus(defaultStatus);
+      if (donePanel.hidden) {
+        donePanel.hidden = false;
+        // Establish the initial opacity before starting the first success transition.
+        void donePanel.offsetWidth;
+      }
       mailStage.classList.add('is-sent');
       composer.inert = true;
       donePanel.inert = false;

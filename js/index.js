@@ -806,6 +806,7 @@ const gallery = [
   {
     date: 'Sep 4, 2025',
     title: 'Goodbye, Windows',
+    mobileNote: 'I switched to Mac ' + macBookAge() + '.',
     note: 'I bought this MacBook with my own money ' + macBookAge() + '. Still one of my favorite decisions.',
     alt: 'A closed laptop with a colorful cover in a patch of sunlight',
     swatches: ['#e8604c', '#f38b6b', '#9ad0e6', '#16468b']
@@ -813,6 +814,7 @@ const gallery = [
   {
     date: 'Aug 19, 2026',
     title: 'On the way home',
+    mobileNote: 'Caught this sunset on the bus home from NSU.',
     note: 'Caught this sunset through a moving bus window on my way back from NSU.',
     alt: 'An orange sunset above silhouetted treetops',
     position: '50% 68%',
@@ -821,6 +823,7 @@ const gallery = [
   {
     date: 'Jun 27, 2024',
     title: 'Always looking up',
+    mobileNote: 'I always stop to take photos of planes.',
     note: 'I have a thing for photographing planes from the ground. My camera roll probably gives it away.',
     alt: 'An airplane seen from below against a cloudy sky',
     swatches: ['#c9d8e6', '#8ea0b2', '#5d6875', '#1c2026']
@@ -828,6 +831,7 @@ const gallery = [
   {
     date: 'Oct 22, 2026',
     title: 'From my window',
+    mobileNote: 'The whole sky went pink that evening.',
     note: 'The view from my room one evening. And yes, the sky really was that pink.',
     alt: 'Lights in apartment windows beneath a pink evening sky',
     swatches: ['#f59bc9', '#d279a7', '#6f4460', '#17171a']
@@ -835,6 +839,7 @@ const gallery = [
   {
     date: 'Jan 18, 2026',
     title: 'Off the wishlist',
+    mobileNote: 'I finally got the pair I’d wanted for ages.',
     note: "I'd wanted these two for the longest time. Finally picking them up myself felt pretty good.",
     alt: 'White keyboard and mouse on a black patterned desk mat',
     position: '50% 85%',
@@ -923,7 +928,11 @@ gallery.forEach((photo, index) => {
   const titleEl = document.createElement('strong');
   titleEl.textContent = photo.title;
   const noteEl = document.createElement('p');
-  noteEl.textContent = photo.note;
+  const updateNote = () => {
+    noteEl.textContent = mobile.matches ? photo.mobileNote : photo.note;
+  };
+  updateNote();
+  mobile.addEventListener('change', updateNote);
   noteEl.id = 'photo-note-' + index;
   copy.append(titleEl, noteEl);
 

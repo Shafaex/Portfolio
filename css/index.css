@@ -158,6 +158,7 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
 .home-link.compact { box-shadow: 0 0 0 2px var(--edge),0 3px 15px #0002; }
 .introduction { padding-top: 151px; }
 .introduction .lead { max-width: 640px; }
+.intro-mobile { display: none; }
 .introduction .inline { white-space: nowrap; }
 .socials { display: flex; align-items: center; gap: 6px; color: var(--muted); margin: 20px 0 0 -10px; }
 .socials a { width: 42px; height: 42px; display: grid; place-items: center; }
@@ -350,18 +351,17 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
 }
 .picture { position: relative; display: block; overflow: hidden; width: 100%; }
 @media (max-width: 600px) {
-  .snap-back { padding: 9px 10px; gap: 4px; }
+  .snap-back { padding: 9px; gap: 4px; }
   .snap-date { font-size: 10px; opacity: .72; }
   .snap-proof { min-height: 0; }
   .snap-tones { height: 3px; }
-  .snap-copy strong { font-size: 13px; line-height: 1.2; }
+  .snap-copy strong { font-size: 12px; line-height: 1.2; }
   .snap-copy p {
     margin-top: 2px;
-    font-size: clamp(11.5px, 3vw, 12px);
+    font-size: clamp(10.5px, 2.75vw, 11px);
     line-height: 1.32;
     opacity: .82;
     letter-spacing: -.01em;
-    text-wrap: wrap;
   }
   .snap-hint { font-size: 10px; opacity: .68; }
 }
@@ -3821,7 +3821,10 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   }
   .dock.compact .dock-selection { opacity: 0; scale: .55; transition: opacity .16s, scale .2s; }
   .dock.compact a[aria-current]:active svg { transform: scale(.86); }
-  .introduction .lead { font-size: 16px; line-height: 1.75; }
+  .introduction .lead { font-size: 16px; line-height: 1.75; text-wrap: pretty; }
+  .introduction .inline { white-space: normal; }
+  .intro-desktop { display: none; }
+  .intro-mobile { display: inline; }
   /* Consistent, clean top breathing room on all non-home mobile pages (Home untouched). */
   .inner, #view-about { padding-top: calc(66px + env(safe-area-inset-top)); }
   .bio { gap: clamp(36px, 11vw, 48px); }
@@ -3867,7 +3870,6 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   .dock-wrap { --height: 52px; --circle: 46px; gap: 8px; }
   .dock svg { width: 21px; height: 21px; }
   .footer-nav { gap: 10px; font-size: 12px; }
-  .introduction .inline { white-space: normal; }
 }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { transition: none !important; animation: none !important; }
