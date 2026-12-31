@@ -814,7 +814,7 @@ const gallery = [
   {
     date: 'Aug 19, 2026',
     title: 'On the way home',
-    mobileNote: 'I was on the bus home from NSU when the sky turned this shade of orange.',
+    mobileNote: 'I took this through the window of a moving bus on my way back from NSU.',
     note: 'Caught this sunset through a moving bus window on my way back from NSU.',
     alt: 'An orange sunset above silhouetted treetops',
     position: '50% 68%',
