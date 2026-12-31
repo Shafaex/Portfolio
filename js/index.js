@@ -118,7 +118,11 @@ header.addEventListener('focusin', event => {
 scrollLinkedHeader.addEventListener('change', resetHeader);
 matchMedia('(max-width: 800px)').addEventListener('change', resetHeader);
 window.addEventListener('resize', () => header.classList.remove('routing'));
-window.addEventListener('pageshow', resetHeader);
+window.addEventListener('pageshow', event => {
+  // navigate() already set up the dock. A slow image can finish loading
+  // after the user has started scrolling, so preserve that interaction.
+  if (!mobile.matches || event.persisted) resetHeader();
+});
 window.addEventListener('scroll', () => {
   if (!headerFrame) headerFrame = requestAnimationFrame(updateHeader);
 }, {passive:true});
