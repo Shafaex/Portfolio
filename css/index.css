@@ -3631,6 +3631,12 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   .snapshot { width: 34vw; }
   .contact { align-items: start; flex-direction: column; }
 }
+/* One reversible value keeps the glass, icons and button in phase. */
+@property --dock-fold {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
 @media(max-width:600px) {
   :root { --wrap: calc(100% - 44px); }
   /* Keep Home header spacing unchanged; collapse empty header on inner pages. */
@@ -3659,10 +3665,10 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
     --height: 58px;
     --circle: 50px;
     --pad: 5px;
-    --speed: .47s;
+    --fold-motion: --dock-fold .36s cubic-bezier(.32,.04,.19,1);
     --ink: white;
-    --glass: rgb(10 14 20 / 82%);
-    --selector: #ffffff35;
+    --glass: rgb(18 20 25 / 74%);
+    --selector: rgb(0 0 0 / 45%);
     --top: #ffffff42;
     --bottom: #ffffff18;
     position: fixed;
@@ -3682,10 +3688,15 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
     --rim: #0001;
     --raised: #f6f6f8;
     --ink: #151519;
-    --glass: rgb(255 255 255 / 85%);
-    --selector: #12182620;
+    --glass: rgb(255 255 255 / 77%);
+    --selector: rgb(255 255 255 / 80%);
     --top: white;
     --bottom: #0002;
+  }
+  .dock, .dock-theme {
+    --dock-fold: 0;
+    --fade: clamp(0, 1 - 2.25 * var(--dock-fold), 1);
+    transition: var(--fold-motion);
   }
   .dock {
     position: relative;
@@ -3694,24 +3705,30 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
     height: var(--height);
     border-radius: var(--circle);
     pointer-events: auto;
-    touch-action: none;
+    touch-action: pan-y pinch-zoom;
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
+    --trim-y: calc((var(--height) - var(--circle)) * .5 * var(--dock-fold));
+    --trim-x: calc((100% - var(--circle)) * var(--dock-fold));
   }
+  /* Clip a constant-size blur surface, keeping the rim above it. */
   .dock-glass {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    inset: 0;
+    clip-path: inset(var(--trim-y) var(--trim-x) var(--trim-y) 0 round var(--circle));
+    background: linear-gradient(160deg, #ffffff0c, transparent 55%), var(--glass);
+    -webkit-backdrop-filter: blur(21px) saturate(155%);
+    backdrop-filter: blur(21px) saturate(155%);
+  }
+  .dock::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: var(--trim-y) var(--trim-x) var(--trim-y) 0;
     border-radius: inherit;
-    background: var(--glass);
-    -webkit-backdrop-filter: blur(19px) saturate(145%);
-    backdrop-filter: blur(19px) saturate(145%);
     box-shadow: inset 0 1.2px 1px var(--top), inset 0 0 0 .8px var(--rim),
       inset 0 -1px 1px var(--bottom), 0 6px 22px #0002, 0 2px 5px #0002;
-    transition: width var(--speed) var(--ease), height var(--speed) var(--ease), top var(--speed) var(--ease);
   }
   .dock-row { position: absolute; inset: var(--pad); display: flex; }
   .dock-selection {
@@ -3722,8 +3739,14 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
     border-radius: var(--circle);
     background: var(--selector);
     box-shadow: inset 0 .5px 1px #ffffff17;
-    transform: translateX(calc(var(--spot,0) * 100%));
-    transition: transform .38s cubic-bezier(.22,.77,.22,1.05), opacity .22s, scale .32s var(--ease);
+    --i: var(--spot, 0);
+    translate: calc(var(--i) * 100%) 0;
+    opacity: var(--fade);
+    transition: translate .32s cubic-bezier(.22,.78,.23,1.06), scale .25s var(--ease), box-shadow .2s;
+  }
+  .dock a, .dock-selection {
+    --offset: calc(var(--circle) / 2 - var(--pad) - 50% - 100% * var(--i));
+    transform: translateX(calc(var(--offset) * var(--dock-fold)));
   }
   .dock a {
     position: relative;
@@ -3734,7 +3757,13 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
     color: var(--ink);
     border-radius: 26px;
     outline-offset: -3px;
-    transition: transform var(--speed) var(--ease), opacity .22s ease .12s, scale .37s var(--ease) .06s;
+    transition: color .16s;
+  }
+  .dock a:not([aria-current]) { opacity: var(--fade); }
+  .dock :is(a[aria-current], a.peek) { color: var(--accent); }
+  .dock.scrub a:not(.peek) { color: var(--ink); }
+  .dock a:not([aria-current]) > :is(svg,.dock-portrait) {
+    scale: calc(1 - .48 * var(--dock-fold));
   }
   .dock a > * { pointer-events: none; }
   .dock svg { width: 23.5px; height: 23.5px; stroke-width: 2; transition: transform .28s var(--ease); }
@@ -3768,7 +3797,11 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   @media (hover:hover) {
     .dock:not(.compact,.scrub) a:hover .dock-label { opacity: 1; transform: none; transition-delay: .32s; }
   }
-  .dock.scrub .dock-selection { transition: transform .13s var(--ease), scale .22s; scale: 1.03 1.08; }
+  .dock.scrub .dock-selection {
+    transition-duration: .065s, .2s, .2s;
+    scale: 1.08 1.12;
+    box-shadow: inset 0 1px 1px var(--top), inset 0 -1px 1px var(--rim), 0 3px 10px #0002;
+  }
   .dock.scrub .peek svg { transform: scale(1.08); }
 
   /* Separate matching glass dark-mode button on the right of the dock */
@@ -3787,39 +3820,21 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
     box-shadow: inset 0 1.2px 1px var(--top), inset 0 0 0 .8px var(--rim),
       inset 0 -1px 1px var(--bottom), 0 6px 22px #0002, 0 2px 5px #0002;
     pointer-events: auto;
-    transition: opacity .22s ease, transform var(--speed) var(--ease);
+    opacity: clamp(0, 1 - 1.65 * var(--dock-fold), 1);
+    transform: translateX(calc(-14px * var(--dock-fold))) scale(calc(1 - .24 * var(--dock-fold)));
+    transition: var(--fold-motion), scale .14s var(--ease);
   }
   .dock-theme svg { width: 22.5px; height: 22.5px; stroke-width: 1.75; }
-  .dock-theme:active { transform: scale(.9); transition-duration: .1s; }
-  .dock.compact + .dock-theme {
-    opacity: 0;
-    transform: scale(.76) translateX(-14px);
+  .dock-theme:active { scale: .92; }
+  .dock.compact, .dock.compact + .dock-theme {
+    --dock-fold: 1;
     pointer-events: none;
-  }
-
-  /* Contract the glass separately so the artwork never stretches. */
-  .dock.compact { pointer-events: none; --speed: .44s; }
-  .dock.compact .dock-glass {
-    width: var(--circle);
-    height: var(--circle);
-    top: calc((var(--height) - var(--circle)) / 2);
-  }
-  .dock.compact a {
-    transform: translateX(calc(-100% * var(--i) - 50% + var(--circle) / 2 - var(--pad)));
-    pointer-events: none;
-  }
-  .dock.compact a:not([aria-current]) {
-    opacity: 0;
-    scale: .89;
-    transition: opacity .12s, scale .2s var(--ease), transform var(--speed) var(--ease);
   }
   .dock.compact a[aria-current] {
     pointer-events: auto;
     z-index: 2;
-    clip-path: circle(24px);
-    transition: transform var(--speed) var(--ease);
+    clip-path: circle(calc(var(--circle) / 2));
   }
-  .dock.compact .dock-selection { opacity: 0; scale: .55; transition: opacity .16s, scale .2s; }
   .dock.compact a[aria-current]:active svg { transform: scale(.86); }
   .introduction .lead { font-size: 16px; line-height: 1.75; }
   /* Consistent, clean top breathing room on all non-home mobile pages (Home untouched). */

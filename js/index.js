@@ -58,7 +58,6 @@ function updateHeader() {
   // Ignore elastic overscroll at either end of the page.
   const y = Math.max(0, Math.min(scrollY, root.scrollHeight - root.clientHeight));
   if (mobile.matches) {
-    header.classList.toggle('hide-theme', y > 56);
     mobileDock.follow(y, y - lastScroll);
     lastScroll = y;
     return;
@@ -107,7 +106,7 @@ function resetHeader() {
   headerLift = 0;
   header.style.removeProperty('--header-offset');
   turnPoint = scrollY;
-  header.classList.remove('is-away', 'hide-theme');
+  header.classList.remove('is-away');
   mobileDock.reset();
   // A queued scroll from the old page must never paint over the new route.
   cancelAnimationFrame(headerFrame);
@@ -472,6 +471,7 @@ if (localFile) {
 const mobileDock = (() => {
   const dock = find('.dock');
   const dockTheme = find('.dock-theme');
+  const wrap = dock.parentElement;
   const row = find('.dock-row');
   const links = all('.dock a');
   const baseLabels = links.map(link => link.getAttribute('aria-label') || '');
@@ -492,11 +492,21 @@ const mobileDock = (() => {
     if (overlap !== protecting) {
       protecting = overlap;
       mail.classList.toggle('dock-overlap', overlap);
-      if (overlap && !gesture && !dock.matches(':focus-within')) fold(true);
+      if (overlap && !gesture && !wrap.querySelector(':focus-visible')) fold(true);
     }
   }
   new ResizeObserver(updateProtection).observe(mail);
-  window.addEventListener('resize', updateProtection);
+  // Safari resizes its viewport as its toolbars move. A new scroll limit
+  // isn't a reversal, even if the browser adjusts the offset at the bottom.
+  let lastWidth = innerWidth;
+  window.addEventListener('resize', () => {
+    if (mobile.matches && (innerWidth !== lastWidth || scrollY + innerHeight >= root.scrollHeight - 1)) {
+      travel = 0;
+      lastScroll = Math.max(0, Math.min(scrollY, root.scrollHeight - root.clientHeight));
+    }
+    lastWidth = innerWidth;
+    updateProtection();
+  });
   mail.addEventListener('focusin', event => {
     if (mobile.matches && event.target.matches('input, textarea')) fold(true);
   });
@@ -525,12 +535,21 @@ const mobileDock = (() => {
 
   function follow(y, delta) {
     updateProtection();
-    if (protecting && compact()) return;
-    if (!delta || gesture || dock.querySelector(':focus-visible')) return;
-    if (Math.sign(delta) !== Math.sign(travel)) travel = 0;
-    travel += delta;
-    if (y <= 10 || travel <= -12) fold(false);
-    else if (y > 45 && travel >= 32) fold(true);
+    if (gesture || wrap.querySelector(':focus-visible') || (protecting && compact())) {
+      travel = 0;
+      return;
+    }
+    // Measure net travel from the last turning point. Tiny counter-movements
+    // during inertia should neither reset a swipe nor toggle the dock.
+    if (y <= 10) return fold(false);
+    if (!delta) return;
+    if (compact()) {
+      travel = Math.min(0, travel + delta);
+      if (travel <= -24) fold(false);
+    } else {
+      travel = Math.max(0, travel + delta);
+      if (y >= 60 && travel >= 42) fold(true);
+    }
   }
 
   find('.footer-top')?.addEventListener('click', () => {
@@ -551,6 +570,7 @@ const mobileDock = (() => {
   // Ordinary taps and keyboard activation use the same links as the site router.
   dock.addEventListener('click', event => {
     if (suppressClick && event.detail) {
+      suppressClick = false;
       event.preventDefault();
       return;
     }
@@ -583,11 +603,13 @@ const mobileDock = (() => {
 
   function peek(x) {
     const link = hit(x);
+    const {left, width} = gesture.bounds;
+    const slot = (x - left) * links.length / width - .5;
+    dock.style.setProperty('--spot', Math.max(0, Math.min(links.length - 1, slot)));
     if (gesture.preview === link) return;
     gesture.preview = link;
     dock.classList.add('scrub');
     for (const item of links) item.classList.toggle('peek', item === link);
-    spot(link);
   }
 
   function release() {
@@ -602,13 +624,20 @@ const mobileDock = (() => {
     if (!event.isPrimary || event.button !== 0) return;
     suppressClick = false;
     if (compact()) return;
-    gesture = {id: event.pointerId, x: event.clientX, bounds: row.getBoundingClientRect()};
+    gesture = {id: event.pointerId, x: event.clientX, y: event.clientY, bounds: row.getBoundingClientRect()};
     event.target.setPointerCapture(event.pointerId);
     hold = setTimeout(() => peek(gesture.x), 235);
   });
   dock.addEventListener('pointermove', event => {
     if (event.pointerId !== gesture?.id) return;
-    if (gesture.preview || Math.abs(event.clientX - gesture.x) > 5) {
+    const dx = Math.abs(event.clientX - gesture.x);
+    const dy = Math.abs(event.clientY - gesture.y);
+    if (dy > 8 && dy > dx && !gesture.preview) {
+      suppressClick = true;
+      release();
+      return;
+    }
+    if (gesture.preview || dx > 5) {
       clearTimeout(hold);
       peek(event.clientX);
     }
