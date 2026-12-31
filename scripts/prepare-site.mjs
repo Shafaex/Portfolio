@@ -43,6 +43,7 @@ const output = isNetlify
 
 if (isNetlify) {
   rmSync(output, { recursive: true, force: true });
+  mkdirSync(output, { recursive: true });
 }
 
 // Generate a shareable document for each entry point, even for crawlers without JS.
