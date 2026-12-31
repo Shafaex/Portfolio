@@ -157,9 +157,7 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
 }
 .home-link.compact { box-shadow: 0 0 0 2px var(--edge),0 3px 15px #0002; }
 .introduction { padding-top: 151px; }
-.introduction .lead { max-width: 640px; }
-.intro-mobile { display: none; }
-.introduction .inline { white-space: nowrap; }
+.introduction .lead { max-width: 704px; text-wrap: wrap; }
 .socials { display: flex; align-items: center; gap: 6px; color: var(--muted); margin: 20px 0 0 -10px; }
 .socials a { width: 42px; height: 42px; display: grid; place-items: center; }
 .socials a:hover { color: var(--ink); }
@@ -333,6 +331,7 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
   line-height: 1.22;
 }
 .snap-copy p {
+  text-wrap: wrap;
   margin-top: 3px;
   font-size: clamp(10px, .9vw, 12px);
   line-height: 1.42;
@@ -3821,10 +3820,7 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   }
   .dock.compact .dock-selection { opacity: 0; scale: .55; transition: opacity .16s, scale .2s; }
   .dock.compact a[aria-current]:active svg { transform: scale(.86); }
-  .introduction .lead { font-size: 16px; line-height: 1.75; text-wrap: pretty; }
-  .introduction .inline { white-space: normal; }
-  .intro-desktop { display: none; }
-  .intro-mobile { display: inline; }
+  .introduction .lead { font-size: clamp(15px, 4.05vw, 16px); line-height: 1.75; letter-spacing: -.008em; }
   /* Consistent, clean top breathing room on all non-home mobile pages (Home untouched). */
   .inner, #view-about { padding-top: calc(66px + env(safe-area-inset-top)); }
   .bio { gap: clamp(36px, 11vw, 48px); }
@@ -3839,8 +3835,9 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
     hyphens: none;
   }
   .socials { gap: 2px; margin-top: 15px; }
-  .filmstrip { gap: clamp(16px, 4.8vw, 22px); }
-  .snapshot { width: clamp(174px, 46vw, 204px); min-width: 0; }
+  /* Fit two tilted cards while keeping captions readable on narrower phones. */
+  .filmstrip { gap: 16px; padding-inline: 12px; }
+  .snapshot { width: clamp(168px, calc(50vw - 20px), 204px); min-width: 0; }
   .footer-nav { display: none; }
   .base {
     flex-direction: row;

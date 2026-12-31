@@ -806,16 +806,14 @@ const gallery = [
   {
     date: 'Sep 4, 2025',
     title: 'Goodbye, Windows',
-    mobileNote: 'I got this MacBook ' + macBookAge() + '. I haven’t missed Windows since.',
-    note: 'I bought this MacBook with my own money ' + macBookAge() + '. Still one of my favorite decisions.',
+    note: 'I got this MacBook ' + macBookAge() + '. I haven’t missed Windows since.',
     alt: 'A closed laptop with a colorful cover in a patch of sunlight',
     swatches: ['#e8604c', '#f38b6b', '#9ad0e6', '#16468b']
   },
   {
     date: 'Aug 19, 2026',
     title: 'On the way home',
-    mobileNote: 'I took this through the window of a moving bus on my way back from NSU.',
-    note: 'Caught this sunset through a moving bus window on my way back from NSU.',
+    note: 'I got lucky with this one. I shot it from a moving bus on my way home from NSU.',
     alt: 'An orange sunset above silhouetted treetops',
     position: '50% 68%',
     swatches: ['#ff6a2b', '#ff9a52', '#9f6c78', '#1d1a1a']
@@ -823,24 +821,21 @@ const gallery = [
   {
     date: 'Jun 27, 2024',
     title: 'Always looking up',
-    mobileNote: 'I always think I’ve taken enough photos of planes. Then another one flies over.',
-    note: 'I have a thing for photographing planes from the ground. My camera roll probably gives it away.',
+    note: 'I always think I’ve taken enough photos of planes. Then another one flies over.',
     alt: 'An airplane seen from below against a cloudy sky',
     swatches: ['#c9d8e6', '#8ea0b2', '#5d6875', '#1c2026']
   },
   {
     date: 'Oct 22, 2026',
     title: 'From my window',
-    mobileNote: 'I took this from my room one evening. And yes, it really was that pink.',
-    note: 'The view from my room one evening. And yes, the sky really was that pink.',
+    note: 'I took this from my room one evening. And yes, it really was that pink.',
     alt: 'Lights in apartment windows beneath a pink evening sky',
     swatches: ['#f59bc9', '#d279a7', '#6f4460', '#17171a']
   },
   {
     date: 'Jan 18, 2026',
     title: 'Off the wishlist',
-    mobileNote: 'I’d pictured these two on my desk for ages. Felt good to finally see them there.',
-    note: "I'd wanted these two for the longest time. Finally picking them up myself felt pretty good.",
+    note: 'I’d pictured these two on my desk for ages. Felt good to finally see them there.',
     alt: 'White keyboard and mouse on a black patterned desk mat',
     position: '50% 85%',
     rotateProof: true,
@@ -928,11 +923,7 @@ gallery.forEach((photo, index) => {
   const titleEl = document.createElement('strong');
   titleEl.textContent = photo.title;
   const noteEl = document.createElement('p');
-  const updateNote = () => {
-    noteEl.textContent = mobile.matches ? photo.mobileNote : photo.note;
-  };
-  updateNote();
-  mobile.addEventListener('change', updateNote);
+  noteEl.textContent = photo.note;
   noteEl.id = 'photo-note-' + index;
   copy.append(titleEl, noteEl);
 
