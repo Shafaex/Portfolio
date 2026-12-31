@@ -1,5 +1,12 @@
 # Shafayat Uddin
 
+## Version 2.1
+
+- Load page images on demand and keep still frames visible while video previews start.
+- Restore the previous scroll position on return from project details.
+- Improve mobile photo captions, contact form focus and navigation spacing.
+- Generate a separate title, description and share URL for each page.
+
 Personal portfolio built with plain HTML, CSS and JavaScript.
 
 Live site: [shafaex.netlify.app](https://shafaex.netlify.app/)
@@ -24,7 +31,7 @@ Live site: [shafaex.netlify.app](https://shafaex.netlify.app/)
 │   ├── fonts/          # Self-hosted Inter variable font
 │   └── img/            # Optimized WebP, JPG, PNG, SVG and video assets by section
 ├── scripts/
-│   └── prepare-site.mjs # Stages public files and Netlify _redirects into dist/
+│   └── prepare-site.mjs # Builds page HTML, public assets and Netlify redirects
 └── netlify.toml
 ```
 

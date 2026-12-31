@@ -350,19 +350,20 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
 }
 .picture { position: relative; display: block; overflow: hidden; width: 100%; }
 @media (max-width: 600px) {
-  .snap-back { padding: 8px 9px; gap: 4px; }
-  .snap-date { font-size: 9px; }
-  .snap-proof { min-height: 60px; }
+  .snap-back { padding: 9px 10px; gap: 4px; }
+  .snap-date { font-size: 10px; opacity: .72; }
+  .snap-proof { min-height: 0; }
   .snap-tones { height: 3px; }
-  .snap-copy strong { font-size: 11px; line-height: 1.18; }
+  .snap-copy strong { font-size: 13px; line-height: 1.2; }
   .snap-copy p {
     margin-top: 2px;
-    font-size: 9px;
-    line-height: 1.28;
+    font-size: clamp(11.5px, 3vw, 12px);
+    line-height: 1.32;
+    opacity: .82;
     letter-spacing: -.01em;
     text-wrap: wrap;
   }
-  .snap-hint { font-size: 8.5px; }
+  .snap-hint { font-size: 10px; opacity: .68; }
 }
 @media (prefers-reduced-motion: reduce) {
   .snap-flipper, .snap-tilt { transition-duration: .01ms; }
@@ -1604,7 +1605,23 @@ footer { margin-top: clamp(128px, 15vw, 208px); }
   inset: 0;
   z-index: 6;
   display: none;
-  background: #000;
+  background: rgb(0 0 0 / 25%);
+}
+.yt-player-host[aria-busy]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 24px;
+  height: 24px;
+  border: 2px solid rgb(255 255 255 / 40%);
+  border-top-color: #fff;
+  border-radius: 50%;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yt-player-host[aria-busy]::before { animation: yt-load .8s linear infinite; }
+  @keyframes yt-load { to { transform: rotate(1turn); } }
 }
 .yt-player-host iframe {
   width: 100%;
@@ -3820,7 +3837,7 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   }
   .socials { gap: 2px; margin-top: 15px; }
   .filmstrip { gap: clamp(16px, 4.8vw, 22px); }
-  .snapshot { width: min(42vw, 204px); min-width: 0; }
+  .snapshot { width: clamp(174px, 46vw, 204px); min-width: 0; }
   .footer-nav { display: none; }
   .base {
     flex-direction: row;

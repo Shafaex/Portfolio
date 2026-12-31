@@ -29,10 +29,20 @@ function switchTheme() {
 for (const button of themeButtons) button.addEventListener('click', switchTheme);
 paintTheme();
 
-const titles = {
-  home: '', about: 'About', projects: 'Projects', timeline: 'Timeline', contact: 'Contact',
-  brochure: 'Brochure Designs', emotes: 'Emotes for Twitch'
-};
+const pageMeta = JSON.parse(find('#page-meta').textContent);
+const siteOrigin = new URL(find('link[rel="canonical"]').href).origin;
+function updatePageMeta(route) {
+  const meta = pageMeta[route];
+  const url = siteOrigin + paths[route];
+  document.title = meta.title;
+  find('link[rel="canonical"]').href = url;
+  find('meta[name="description"]').content = meta.description;
+  find('meta[property="og:title"]').content = meta.title;
+  find('meta[property="og:description"]').content = meta.description;
+  find('meta[property="og:url"]').content = url;
+  find('meta[property="og:image"]').content = siteOrigin + '/assets/img/' + (meta.image || 'brand/about.webp');
+  find('meta[property="og:image:alt"]').content = meta.alt || 'Shafayat Uddin';
+}
 
 const homePage = find('#view-home');
 const portrait = find('.home-link');
@@ -123,6 +133,57 @@ routes.set('/connect', 'contact');
 const localFile = location.protocol === 'file:';
 const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + name;
 
+// Warm just the first image on intentional navigation, reusing the browser image cache.
+const routeCovers = {
+  home: 'home/1-preview.webp', about: 'brand/about.webp', projects: 'rydeksa/map.webp',
+  emotes: 'emotes/1-1.webp', brochure: 'brochure/project-brochure-3.jpg', contact: 'brand/contact-qr.png'
+};
+const warmed = new Set();
+function warmCover(event) {
+  if (localFile || navigator.connection?.saveData || navigator.connection?.effectiveType?.includes('2g')) return;
+  const link = event.target.closest('a[href]');
+  if (!link || link.origin !== location.origin || link.pathname === location.pathname) return;
+  const cover = routeCovers[routes.get(link.pathname)];
+  if (!cover || warmed.has(cover)) return;
+  warmed.add(cover);
+  const image = new Image();
+  image.fetchPriority = 'low';
+  image.src = 'assets/img/' + cover;
+}
+for (const type of ['pointerover', 'focusin', 'pointerdown']) {
+  document.addEventListener(type, warmCover, {passive: true});
+}
+
+// Keep the still image behind each preview until the browser can play it.
+// A slow network or an autoplay restriction should leave the poster intact.
+function createPreview(video) {
+  if (!video) return () => {};
+  const card = video.parentElement;
+  let active = false;
+  const showPoster = () => card.classList.remove('is-video-live');
+  video.addEventListener('playing', () => {
+    if (active && !video.paused) card.classList.add('is-video-live');
+  });
+  video.addEventListener('error', showPoster);
+  video.addEventListener('emptied', showPoster);
+  video.addEventListener('waiting', showPoster);
+
+  return enabled => {
+    active = enabled;
+    if (!active) {
+      video.pause();
+      showPoster();
+      return;
+    }
+    if (!video.paused && !video.error) return;
+    if (!video.src || video.error) video.src = video.dataset.src;
+    video.muted = true;
+    video.play()?.catch(() => {
+      if (video.paused) showPoster();
+    });
+  };
+}
+
 // Homepage 3-World Stack: GPU-composited scroll reveal + minimal deck stepper + living card deck.
 (() => {
   const homeView = find('#view-home');
@@ -141,7 +202,7 @@ const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + 
   const mask1 = stackSection.querySelector('[data-mask="1"]');
   const leadEl = stackSection.querySelector('.stack-lead');
   const videoCard = cards[0];
-  const video = videoCard?.querySelector('.deck-video');
+  const setPreview = createPreview(videoCard?.querySelector('.deck-video'));
   const motionOk = matchMedia('(prefers-reduced-motion: no-preference)');
   const mobileMq = matchMedia('(max-width: 760px)');
 
@@ -169,7 +230,7 @@ const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + 
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) { syncDeckVideo(); }
     else {
-      if (video) video.pause();
+      setPreview(false);
       if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
     }
   });
@@ -177,16 +238,7 @@ const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + 
   function syncDeckVideo() {
     const live = motionOk.matches && !document.hidden && !homeView.hidden && inView;
     if (deckStage) deckStage.classList.toggle('is-live', live);
-    if (!video || !videoCard) return;
-    if (live && topIdx === 0) {
-      video.muted = true;
-      video.defaultMuted = true;
-      const p = video.play();
-      if (p?.then) p.then(() => videoCard.classList.add('is-video-live')).catch(() => {});
-      else videoCard.classList.add('is-video-live');
-    } else {
-      video.pause();
-    }
+    setPreview(live && topIdx === 0);
   }
 
   function computeTarget() {
@@ -361,7 +413,7 @@ const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + 
 
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
-      inView = entry.isIntersecting;
+      inView = entry.isIntersecting && entry.intersectionRatio >= 0.15;
       syncDeckVideo();
     }, { threshold: 0.15 }).observe(deck);
 
@@ -385,6 +437,7 @@ const localPath = name => name === 'home' ? 'index.html' : 'index.html?page=' + 
     if (nearView) wakeScroll(true);
   });
   motionOk.addEventListener?.('change', () => {
+    syncDeckVideo();
     bindScroll(nearView);
     wakeScroll(true);
   });
@@ -422,7 +475,31 @@ const mobileDock = (() => {
   const row = find('.dock-row');
   const links = all('.dock a');
   const baseLabels = links.map(link => link.getAttribute('aria-label') || '');
+  const mail = find('#ct-mail-stage');
+  const contact = find('#view-contact');
   let travel = 0;
+  let protecting = false;
+  // Avoid covering Send or New message on phones where the form ends behind the dock.
+  function protectMail() {
+    if (!mobile.matches || contact.hidden) return false;
+    const bounds = dock.getBoundingClientRect();
+    const footer = mail.querySelector(mail.classList.contains('is-sent')
+      ? '.ct-mail-done .ct-mw-foot' : '#composer .ct-mw-foot').getBoundingClientRect();
+    return footer.bottom >= bounds.top - 8 && footer.top <= bounds.bottom + 8;
+  }
+  function updateProtection() {
+    const overlap = protectMail();
+    if (overlap !== protecting) {
+      protecting = overlap;
+      mail.classList.toggle('dock-overlap', overlap);
+      if (overlap && !gesture && !dock.matches(':focus-within')) fold(true);
+    }
+  }
+  new ResizeObserver(updateProtection).observe(mail);
+  window.addEventListener('resize', updateProtection);
+  mail.addEventListener('focusin', event => {
+    if (mobile.matches && event.target.matches('input, textarea')) fold(true);
+  });
   let gesture;
   let hold;
   let suppressClick = false;
@@ -447,6 +524,8 @@ const mobileDock = (() => {
   }
 
   function follow(y, delta) {
+    updateProtection();
+    if (protecting && compact()) return;
     if (!delta || gesture || dock.querySelector(':focus-visible')) return;
     if (Math.sign(delta) !== Math.sign(travel)) travel = 0;
     travel += delta;
@@ -477,6 +556,13 @@ const mobileDock = (() => {
     }
     if (compact()) {
       event.preventDefault();
+      if (protecting) {
+        // Clear only the space the expanded dock needs. Ignore our own scroll event.
+        const distance = mail.getBoundingClientRect().bottom - dock.getBoundingClientRect().top + 12;
+        window.scrollBy({top: distance, behavior: 'instant'});
+        lastScroll = scrollY;
+        updateProtection();
+      }
       fold(false);
       return;
     }
@@ -546,12 +632,17 @@ const mobileDock = (() => {
   dock.addEventListener('contextmenu', event => event.preventDefault());
 
   return {follow, reset() {
-    fold(false);
+    protecting = protectMail();
+    mail.classList.toggle('dock-overlap', protecting);
+    fold(protecting);
     release();
   }};
 })();
 mobile.addEventListener('change', resetHeader);
 
+// Store a separate offset for each visit, including repeated visits to the same URL.
+let entry = history.state?.entry ?? 0;
+const positions = new Map();
 function navigate() {
   const legacy = location.hash.slice(1);
   const current = localFile ? new URLSearchParams(location.search).get('page') : routes.get(location.pathname);
@@ -564,14 +655,24 @@ function navigate() {
   }
   const active = ['brochure', 'emotes'].includes(route) ? 'projects' : route;
   if (dialog.open) dialog.close();
+  if (route === 'projects') {
+    // Show the logo, download badge and first phone screen before loading the other slides.
+    for (const image of all('#rydeksa .project-heading img, .ryde-track img:first-child')) {
+      image.fetchPriority = 'high';
+      image.loading = 'eager';
+    }
+  }
   all('.page').forEach(page => { page.hidden = page.id !== 'view-' + route; });
   all('header nav a, .dock a').forEach(link => {
     if (link.getAttribute('href') === (localFile ? localPath(active) : paths[active])) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
-  document.title = (titles[route] ? titles[route] + ' - ' : '') + 'Shafayat Uddin';
+  updatePageMeta(route);
   const featured = route === 'projects' ? document.getElementById(history.state?.project) : null;
-  if (featured) {
+  const savedY = positions.get(entry) ?? history.state?.scrollY;
+  if (savedY != null) {
+    window.scrollTo({top: savedY, behavior: 'instant'});
+  } else if (featured) {
     const fits = featured.offsetHeight + 84 <= innerHeight;
     featured.scrollIntoView({block: fits ? 'center' : 'start', behavior: 'instant'});
   } else window.scrollTo(0, 0);
@@ -619,7 +720,11 @@ scrollLinkedHeader.addEventListener('change', () => {
   if (leaving) showPage();
   else pageMotion.forEach(animation => animation.cancel());
 });
-window.addEventListener('popstate', changePage);
+window.addEventListener('popstate', event => {
+  if (!leaving) positions.set(entry, scrollY);
+  entry = event.state?.entry ?? 0;
+  changePage();
+});
 window.addEventListener('hashchange', () => {
   if (location.hash) changePage();
 });
@@ -633,17 +738,44 @@ document.addEventListener('click', event => {
   const link = event.target.closest('a[href]:not([target]):not([download])');
   if (!link || link.origin !== location.origin || !routes.has(link.pathname)) return;
   event.preventDefault();
-  if (link.href !== location.href) history.pushState(link.dataset.project ? {project: link.dataset.project} : null, '', link.href);
-  else if (history.state?.project) history.replaceState(null, '', link.href);
-  else if (!scrollY) return;
+  if (link.matches('.back') && history.state?.fromProjects) {
+    history.back();
+    return;
+  }
+  if (link.href !== location.href) {
+    if (!leaving) {
+      positions.set(entry, scrollY);
+      history.replaceState({...history.state, entry, scrollY}, '');
+    }
+    const fromProjects = location.pathname === paths.projects;
+    entry++;
+    positions.delete(entry);
+    history.pushState({entry, fromProjects, project: link.dataset.project}, '', link.href);
+  } else {
+    if (!scrollY && !history.state?.project) return;
+    positions.delete(entry);
+    history.replaceState({entry}, '');
+  }
   changePage();
 });
+
+// Keep the purchase date separate from the date this photograph was taken.
+function macBookAge(now = new Date()) {
+  const months = (now.getFullYear() - 2023) * 12 + now.getMonth() - 8 - (now.getDate() < 14 ? 1 : 0);
+  if (months < 12) return 'less than a year ago';
+  const years = Math.floor(months / 12);
+  const extra = months % 12;
+  const count = years + (extra >= 9 ? 1 : 0);
+  const amount = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][count] || count;
+  const qualifier = extra >= 9 ? 'almost ' : extra >= 4 ? 'over ' : extra ? 'just over ' : '';
+  return qualifier + amount + (count === 1 ? ' year ago' : ' years ago');
+}
 
 const gallery = [
   {
     date: 'Sep 4, 2025',
     title: 'Goodbye, Windows',
-    note: 'I bought this MacBook with my own money almost four years back. Still one of my favorite decisions.',
+    note: 'I bought this MacBook with my own money ' + macBookAge() + '. Still one of my favorite decisions.',
     alt: 'A closed laptop with a colorful cover in a patch of sunlight',
     swatches: ['#e8604c', '#f38b6b', '#9ad0e6', '#16468b']
   },
@@ -719,7 +851,8 @@ gallery.forEach((photo, index) => {
   const front = document.createElement('div');
   front.className = 'snap-face snap-front';
   const frontImg = new Image();
-  frontImg.alt = '';
+  frontImg.loading = 'lazy';
+  frontImg.alt = photo.alt;
   frontImg.draggable = false;
   frontImg.decoding = 'sync';
   if (photo.position) frontImg.style.objectPosition = photo.position;
@@ -760,6 +893,7 @@ gallery.forEach((photo, index) => {
   titleEl.textContent = photo.title;
   const noteEl = document.createElement('p');
   noteEl.textContent = photo.note;
+  noteEl.id = 'photo-note-' + index;
   copy.append(titleEl, noteEl);
 
   const foot = document.createElement('div');
@@ -777,6 +911,8 @@ gallery.forEach((photo, index) => {
   let flipped = false;
   function setFlipped(next) {
     flipped = !!next;
+    if (flipped) card.setAttribute('aria-describedby', noteEl.id);
+    else card.removeAttribute('aria-describedby');
     card.classList.toggle('is-flipped', flipped);
     card.setAttribute('aria-pressed', String(flipped));
   }
@@ -1986,17 +2122,26 @@ if (printDetail) {
   });
 }
 
-// Preload all 4 brochure spreads when entering Projects or Brochure so switching is instant.
+// Warm the remaining spreads on demand, without downloading them for unrelated pages.
 // Always default the Projects card brochure to Open (straight) whenever entering Projects.
 let printsPreloaded = false;
+function warmPrints() {
+  if (printsPreloaded || navigator.connection?.saveData) return;
+  printsPreloaded = true;
+  for (const print of prints) {
+    const image = new Image();
+    image.fetchPriority = 'low';
+    image.src = print.src;
+  }
+}
+for (const event of ['pointerenter', 'focusin', 'touchstart']) {
+  printCardStage?.addEventListener(event, warmPrints, {once: true, passive: true});
+}
 function syncPrintsOnNavigate() {
   const onProjects = printCardStage && !printCardStage.closest('[hidden]');
   const onBrochure = printDetail && !printDetail.closest('[hidden]');
   if (!onProjects && !onBrochure) return;
-  if (!printsPreloaded) {
-    printsPreloaded = true;
-    prints.forEach(p => { const im = new Image(); im.src = p.src; });
-  }
+  if (onBrochure) warmPrints();
   if (onProjects) {
     printCardStage.classList.remove('dragging', 'is-hover');
     printCardStage.style.setProperty('--ry', '0deg');

@@ -143,7 +143,9 @@
       if (doneTopicEl) doneTopicEl.textContent = activeMeta.label;
       setStatus(defaultStatus);
       mailStage.classList.add('is-sent');
-      if (donePanel) donePanel.inert = false;
+      composer.inert = true;
+      donePanel.inert = false;
+      if (!page.hidden) againBtn.focus({preventScroll: true});
     } catch {
       setStatus('Couldn’t confirm delivery. Try again or copy ' + address, true);
     } finally {
@@ -156,7 +158,8 @@
 
   againBtn?.addEventListener('click', () => {
     mailStage?.classList.remove('is-sent');
-    if (donePanel) donePanel.inert = true;
+    composer.inert = false;
+    donePanel.inert = true;
     messageInput?.focus({ preventScroll: true });
   });
 

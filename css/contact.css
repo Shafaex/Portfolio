@@ -233,6 +233,11 @@
   font-size: 13.5px;
   line-height: 1.4;
 }
+.ct-mw-input:focus-visible, .ct-mw-ta:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 5px;
+}
 .ct-mw-input::placeholder,
 .ct-mw-ta::placeholder {
   color: var(--muted);
@@ -929,7 +934,10 @@
   .ct-mw-k { min-width: 40px; font-size: 12.5px; }
   .ct-topics { max-width: none; }
   .ct-tp { height: 28px; padding: 0 6px; font-size: 11.5px; }
-  .ct-mw-ta { min-height: 142px; padding: 14px; font-size: 15px; }
+  .ct-mw-input, .ct-mw-ta { font-size: 16px; }
+  .ct-mw-ta { min-height: 142px; padding: 14px; }
+  .dock-overlap .ct-mw-status { padding-left: 44px; }
+  .ct-mw-foot button { flex-shrink: 0; }
   .ct-mw-foot { padding: 12px 14px; }
   .ct-mw-status { font-size: 11.5px; }
   .contact-profiles a { min-height: 48px; font-size: 14.5px; }

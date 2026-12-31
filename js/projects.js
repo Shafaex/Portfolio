@@ -362,8 +362,8 @@ function initTour({project, device, picker, track, companion = null, screens, up
   const motionOk = matchMedia('(prefers-reduced-motion: no-preference)');
   const items = slides.map(slide => ({
     slide,
-    video: slide.querySelector('.yt-hover-video'),
-    thumb: slide.querySelector('.yt-frame')?.getAttribute('src') || '',
+    setPreview: createPreview(slide.querySelector('.yt-hover-video')),
+    thumb: slide.querySelector('.yt-frame').dataset.src,
     id: slide.dataset.video,
     title: slide.dataset.title,
     desc: slide.dataset.desc,
@@ -371,15 +371,6 @@ function initTour({project, device, picker, track, companion = null, screens, up
     dur: slide.dataset.dur,
     cta: slide.dataset.cta || 'Watch Now'
   }));
-
-  // Ensure every hover preview video is strictly silent and mobile-safe.
-  items.forEach(({video}) => {
-    if (!video) return;
-    video.muted = true;
-    video.defaultMuted = true;
-    video.playsInline = true;
-    video.loop = true;
-  });
 
   // Build chapter dots with hover thumbnail previews.
   const dots = items.map((item, i) => {
@@ -393,7 +384,7 @@ function initTour({project, device, picker, track, companion = null, screens, up
     pop.className = 'yt-dot-pop';
     pop.setAttribute('aria-hidden', 'true');
     const img = document.createElement('img');
-    img.src = item.thumb;
+    img.dataset.src = item.thumb;
     img.alt = '';
     img.loading = 'lazy';
     const strong = document.createElement('strong');
@@ -421,58 +412,44 @@ function initTour({project, device, picker, track, companion = null, screens, up
     return rect.width > 0 && rect.bottom > -260 && rect.top < innerHeight + 260;
   }
 
-  function pauseAllAmbient(hide = false) {
-    items.forEach(({slide, video}) => {
-      if (!video) return;
-      video.pause();
-      if (hide) slide.classList.remove('is-video-live');
-    });
+  // The video section is below the project gallery. Prepare posters as it approaches.
+  let postersReady = false;
+  function preparePosters() {
+    if (postersReady) return;
+    postersReady = true;
+    for (const img of cinema.querySelectorAll('img[data-src]')) img.src = img.dataset.src;
+  }
+  if ('IntersectionObserver' in window) {
+    const posters = new IntersectionObserver(([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      preparePosters();
+      observer.disconnect();
+    }, {rootMargin: '480px 0px'});
+    posters.observe(cinema);
+  } else preparePosters();
+
+  function pauseAllAmbient() {
+    items.forEach(item => item.setPreview(false));
   }
 
   function syncAmbientVideo() {
-    const active = items[current];
-    const shouldPlay =
-      motionOk.matches &&
-      !document.hidden &&
-      !cinema.closest('[hidden]') &&
-      (inView || isStageNearView()) &&
-      !stage.classList.contains('is-playing') &&
-      !!active?.video;
-
-    items.forEach(({slide, video}, i) => {
-      if (!video) return;
-      if (i !== current || !shouldPlay) {
-        video.pause();
-        if (!motionOk.matches) slide.classList.remove('is-video-live');
-      }
-    });
-
-    if (!shouldPlay) return;
-    const {slide, video} = active;
-    video.muted = true;
-    video.defaultMuted = true;
-    video.playsInline = true;
-    video.loop = true;
-
-    const reveal = () => {
-      if (items[current]?.video === video && !stage.classList.contains('is-playing') && motionOk.matches) {
-        slide.classList.add('is-video-live');
-      }
-    };
-    if (video.readyState >= 2 && !video.paused) {
-      reveal();
-      return;
-    }
-    video.addEventListener('playing', reveal, {once: true});
-    const promise = video.play();
-    if (promise?.catch) promise.catch(() => { video.removeEventListener('playing', reveal); });
+    const visible = !document.hidden && !cinema.closest('[hidden]') && (inView || isStageNearView());
+    if (visible) preparePosters();
+    const play = visible && motionOk.matches && !player;
+    items.forEach((item, i) => item.setPreview(play && i === current));
   }
 
-  function stopPlayer() {
+  function clearPlayer() {
     player?.remove();
     player = null;
     closeBtn.hidden = true;
     stage.classList.remove('is-playing');
+    playerHost.removeAttribute('aria-busy');
+    playBtn.disabled = prevBtn.disabled = nextBtn.disabled = false;
+  }
+
+  function stopPlayer() {
+    clearPlayer();
     syncAmbientVideo();
   }
 
@@ -483,13 +460,12 @@ function initTour({project, device, picker, track, companion = null, screens, up
       window.open('https://www.youtube.com/watch?v=' + item.id, '_blank', 'noopener,noreferrer');
       return;
     }
-    pauseAllAmbient(false);
+    pauseAllAmbient();
     const bounds = stage.getBoundingClientRect();
     if (bounds.top < 84 || bounds.bottom > innerHeight) {
       stage.scrollIntoView({block: 'nearest', behavior: scrollLinkedHeader.matches ? 'smooth' : 'instant'});
     }
-    player?.remove();
-    player = null;
+    clearPlayer();
     const frame = document.createElement('iframe');
     frame.title = item.title + ' on YouTube';
     frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
@@ -498,19 +474,20 @@ function initTour({project, device, picker, track, companion = null, screens, up
     frame.src = `https://www.youtube-nocookie.com/embed/${item.id}?playsinline=1&rel=0&autoplay=1`;
     frame.onload = () => {
       if (frame !== player) return;
+      playerHost.removeAttribute('aria-busy');
       frame.classList.add('ready');
     };
     player = frame;
+    playerHost.setAttribute('aria-busy', 'true');
+    playBtn.disabled = prevBtn.disabled = nextBtn.disabled = true;
     playerHost.replaceChildren(frame);
     closeBtn.hidden = false;
     stage.classList.add('is-playing');
+    closeBtn.focus({preventScroll: true});
   }
 
   function select(index, animate = true, dir = '') {
-    player?.remove();
-    player = null;
-    closeBtn.hidden = true;
-    stage.classList.remove('is-playing');
+    clearPlayer();
     const prevIndex = current;
     current = (index + items.length) % items.length;
     const item = items[current];
@@ -537,7 +514,8 @@ function initTour({project, device, picker, track, companion = null, screens, up
     descEl.textContent = item.desc;
     playLabel.textContent = item.cta;
     extLink.href = 'https://www.youtube.com/watch?v=' + item.id;
-    upNextThumb.src = nextItem.thumb;
+    upNextThumb.dataset.src = nextItem.thumb;
+    if (postersReady) upNextThumb.src = nextItem.thumb;
     upNextTitle.textContent = nextItem.title;
 
     if (animate && motionOk.matches) {
@@ -618,24 +596,19 @@ function initTour({project, device, picker, track, companion = null, screens, up
   });
 
   window.addEventListener('portfolio:navigate', () => {
-    player?.remove();
-    player = null;
-    closeBtn.hidden = true;
-    stage.classList.remove('is-playing');
+    clearPlayer();
     if (cinema.closest('[hidden]')) {
       inView = false;
-      pauseAllAmbient(false);
+      pauseAllAmbient();
     } else {
       requestAnimationFrame(syncAmbientVideo);
     }
   });
   window.addEventListener('pagehide', () => {
-    player?.remove();
-    player = null;
-    closeBtn.hidden = true;
-    stage.classList.remove('is-playing');
-    pauseAllAmbient(false);
+    clearPlayer();
+    pauseAllAmbient();
   });
+  window.addEventListener('pageshow', syncAmbientVideo);
   document.addEventListener('visibilitychange', syncAmbientVideo);
   motionOk.addEventListener('change', syncAmbientVideo);
   window.addEventListener('touchstart', syncAmbientVideo, {once: true, passive: true});
@@ -776,6 +749,7 @@ function initTour({project, device, picker, track, companion = null, screens, up
     const text = document.createElement('span');
     text.textContent = msg.text;
     const img = new Image(22, 22);
+    img.loading = 'lazy';
     img.src = emoteSrc(msg.key);
     img.alt = '';
     img.draggable = false;

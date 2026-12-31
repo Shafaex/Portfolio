@@ -6,7 +6,6 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const files = [
-  'index.html',
   'css/index.css',
   'css/transitions.css',
   'css/emotes.css',
@@ -46,26 +45,45 @@ if (isNetlify) {
   rmSync(output, { recursive: true, force: true });
 }
 
+// Generate a shareable document for each entry point, even for crawlers without JS.
+const template = readFileSync(join(root, 'index.html'), 'utf8')
+  .replace(/\b(src|href)="(?=(?:assets|css|js)\/)/g, '$1="/');
+const pages = JSON.parse(template.match(/<script type="application\/json" id="page-meta">([\s\S]*?)<\/script>/)[1]);
+const origin = new URL(template.match(/<link rel="canonical" href="([^"]+)"/)[1]).origin;
+const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+
+for (const [route, meta] of Object.entries(pages)) {
+  const home = route === 'home';
+  const url = origin + (home ? '/' : '/' + route);
+  const fields = {
+    description: meta.description, 'og:title': meta.title, 'og:description': meta.description,
+    'og:url': url, 'og:image': origin + '/assets/img/' + (meta.image || 'brand/about.webp'),
+    'og:image:alt': meta.alt || 'Shafayat Uddin'
+  };
+  const html = template
+    .replace(/<title>.*?<\/title>/, '<title>' + escape(meta.title) + '</title>')
+    .replace(/(<link rel="canonical" href=")[^"]+/, '$1' + url)
+    .replace(/(<meta (?:property|name)="([^"]+)" content=")[^"]*/g,
+      (tag, prefix, field) => Object.hasOwn(fields, field) ? prefix + escape(fields[field]) : tag)
+    .replace(/<section id="view-([a-z]+)"[^>]*>/g, (tag, page) =>
+      tag.replace(' hidden', '').replace(/>$/, page === route ? '>' : ' hidden>'));
+  writeFileSync(join(output, home ? 'index.html' : route + '.html'), html);
+}
+
 for (const file of files) {
   const destination = join(output, file);
   mkdirSync(dirname(destination), { recursive: true });
   const source = join(root, file);
-  if (file === 'index.html') {
-    // Keep source paths relative for local previews, and root-relative for Netlify routes.
-    const html = readFileSync(source, 'utf8');
-    writeFileSync(destination, html.replace(/\b(src|href)="(?=(?:assets|css|js)\/)/g, '$1="/'));
-  } else {
-    copyFileSync(source, destination);
-  }
+  copyFileSync(source, destination);
 }
 
-// Route known SPA pages through index.html while leaving missing files as 404s.
+// Keep the existing public URLs and legacy bookmarks.
 writeFileSync(join(output, '_redirects'), [
   '/home / 301',
-  '/connect /index.html 200',
+  '/connect /contact.html 200',
   '/storefront/* /projects 301',
   '/PROJECTS/storefront/* /projects 301',
-  ...['about', 'timeline', 'projects', 'contact', 'emotes', 'brochure'].map(page => '/' + page + ' /index.html 200'),
+  ...Object.keys(pages).filter(page => page !== 'home').map(page => '/' + page + ' /' + page + '.html 200'),
   '/favicon.png /assets/img/brand/favicon.png 301',
   ''
 ].join('\n'));
