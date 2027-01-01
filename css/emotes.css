@@ -28,7 +28,8 @@
     radial-gradient(ellipse 72% 76% at 24% 16%, rgb(255 134 102 / 32%), transparent 62%),
     linear-gradient(118deg, #7f0a10 4%, #ba141a 52%, #eb3a28 100%);
   isolation: isolate;
-  overflow: hidden;
+  /* A focused, tilted button extends below the stage. Keep focus from scrolling the artwork. */
+  overflow: clip;
 }
 .em-halftone, .emote-stage::before {
   position: absolute;
@@ -47,7 +48,7 @@
   inset: 0;
   pointer-events: none;
   overflow: hidden;
-  z-index: 10;
+  z-index: 4;
 }
 .em-floater {
   position: absolute;
@@ -151,7 +152,7 @@
   letter-spacing: -.015em;
   box-shadow: 0 14px 28px -10px rgb(48 3 6 / 52%);
   transform: translate3d(var(--bx, 0px), -50%, 0);
-  transition: transform .34s cubic-bezier(.22, 1.2, .36, 1);
+  transform-origin: var(--tx, 50%) bottom;
   max-width: calc(100% - 12px);
   will-change: transform;
 }
@@ -165,7 +166,6 @@
   background: rgb(255 255 255 / 96%);
   transform: translateX(-50%) rotate(45deg);
   border-radius: 2px;
-  transition: left .34s cubic-bezier(.22, 1.2, .36, 1);
 }
 .em-bubble img { width: 22px; height: 22px; object-fit: contain; flex: none; }
 .em-bubble #em-btxt {
@@ -202,7 +202,6 @@
   flex: 0 0 28.5%;
   margin-inline: -2.8%;
   transform: translateY(6%) rotate(var(--ang));
-  transition: transform .34s cubic-bezier(.22, 1.28, .36, 1);
   cursor: pointer;
   z-index: 2;
 }
@@ -217,19 +216,22 @@
   filter: drop-shadow(0 12px 18px rgb(56 5 7 / 46%));
   pointer-events: none;
 }
-@media (hover: hover) and (pointer: fine) {
-  .em-char:hover {
-    transform: translateY(-1%) rotate(0deg) scale(1.07);
-    z-index: 7;
-  }
-}
 .em-char.is-react {
-  transform: translateY(-6%) rotate(0deg) scale(1.10);
-  z-index: 9;
+  animation: emReact 1.15s cubic-bezier(.2,.72,.25,1);
+}
+@keyframes emReact {
+  0%, 100% { transform: translateY(6%) rotate(var(--ang)); }
+  24% { transform: translateY(1%) rotate(0deg) scale(1.055); }
+  45%, 68% { transform: translateY(2%) rotate(0deg) scale(1.035); }
+}
+.em-bubble.is-react { animation: emSpeak .24s cubic-bezier(.2,.8,.3,1); }
+@keyframes emSpeak {
+  from { opacity: .35; transform: translate3d(var(--bx), -44%, 0) scale(.94); }
 }
 
 /* Realistic Twitch Stream Chat Panel (#18181b dark UI) */
 .em-chat-box {
+  min-width: 0;
   position: relative;
   z-index: 5;
   align-self: stretch;
@@ -276,7 +278,7 @@
   justify-content: flex-end;
   gap: 6px;
   overflow: hidden;
-  min-height: 136px;
+  min-height: 152px;
   mask-image: linear-gradient(180deg, rgb(0 0 0 / 32%) 0%, black 22%);
   -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0 / 32%) 0%, black 22%);
 }
@@ -319,9 +321,11 @@
 }
 .em-msg span {
   min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   color: #dedee3;
 }
 .em-msg img {
@@ -417,6 +421,11 @@
 .em-visit svg { width: 13px; height: 13px; }
 .em-visit:hover { transform: translateY(-1px); background: rgb(255 255 255 / 20%); color: #ffffff; }
 
+@container (min-width: 666px) and (max-width: 939px) {
+  .em-feed { min-height: 146px; }
+  .em-msg:nth-last-child(n+5) { display: none; }
+  .em-bubble-row { margin-top: auto; }
+}
 @container (max-width: 760px) {
   .em-stage { grid-template-columns: 1.1fr .9fr; gap: 14px; padding: 15px 15px 0 16px; }
 }
@@ -435,7 +444,8 @@
   }
   .em-cast { margin-bottom: -10px; padding-top: 2px; }
   .em-chat-box { margin-bottom: 0; }
-  .em-feed { min-height: 86px; padding: 8px 10px 6px; gap: 5px; }
+  .em-msg:nth-last-child(n+4) { display: none; }
+  .em-feed { min-height: 90px; padding: 8px 10px 6px; gap: 5px; }
   .em-msg { font-size: 11.5px; }
   .em-composer input { font-size: 16px; height: 34px; }
   .em-send { height: 34px; }
@@ -443,8 +453,11 @@
   .em-meta h2 { font-size: 17px; }
   .em-meta p { font-size: 13px; }
 }
+@container (max-width: 345px) {
+  .em-feed { min-height: 114px; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .em-char, .em-msg, .em-bubble, .em-bubble::after { transition: none; animation: none; }
+  .em-char.is-react, .em-msg, .em-bubble.is-react { animation: none; }
   .em-floater { display: none; }
 }
 

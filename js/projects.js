@@ -676,23 +676,51 @@ function initTour({project, device, picker, track, companion = null, screens, up
   const byKey = Object.fromEntries(catalog.map(c => [c.key, c]));
 
   const chatters = [
-    {badge: 'vip', user: 'Tasnim', color: '#f472b6'},
-    {badge: 'vip', user: 'Cristiano Ronaldo', color: '#ffd166'},
-    {badge: 'verified', user: 'Hiring Manager', color: '#7dd3fc'},
-    {badge: 'mod', user: 'Anonto', color: '#00d26a'},
-    {badge: 'mod', user: 'Kishor', color: '#56ccf2'},
-    {badge: 'sub', user: 'Zarif', color: '#bf94ff'},
-    {badge: 'sub', user: 'Rohan', color: '#ff7b89'},
-    {badge: 'sub', user: 'Rabby', color: '#7dd3fc'},
-    {badge: 'sub', user: 'Sadid', color: '#fda4af'},
-    {badge: 'vip', user: 'Mahi', color: '#c4b5fd'},
-    {badge: 'sub', user: 'Taseen', color: '#6ee7b7'},
-    {badge: 'mod', user: 'Tahmid', color: '#fbbf24'},
-    {badge: 'sub', user: 'Azleen', color: '#60a5fa'},
-    {badge: 'vip', user: 'Murtaza Qizilbash', color: '#93c5fd'},
-    {badge: 'sub', user: 'Kaavish', color: '#a78bfa'},
-    {badge: 'vip', user: 'Mbappe', color: '#38bdf8'},
-    {badge: 'vip', user: 'Bellingham', color: '#fde047'}
+    {badge: 'vip', user: 'Tasnim', color: '#f472b6', lines: [
+      'Boba after class?', 'Did you eat yet?', 'I’ll have the usual', 'Save me a seat', 'That tea looks good'
+    ]},
+    {badge: 'vip', user: 'Cristiano Ronaldo', color: '#ffd166', lines: [
+      'One more free kick', 'My penalty?', 'I was onside!', 'What a goal!'
+    ]},
+    {badge: 'verified', user: 'Hiring Manager', color: '#7dd3fc', lines: [
+      'Can you share your CV?', 'Free for a quick call?', 'Which part did you build?', 'How can I reach you?'
+    ]},
+    {badge: 'mod', user: 'Anonto', color: '#00d26a', lines: [
+      'What’s for dinner?', 'Discord in ten?', 'Check the group chat', 'One more game?', 'Tea after class?'
+    ]},
+    {badge: 'mod', user: 'Kishor', color: '#56ccf2', lines: [
+      'Did you fix that bug?', 'Send me the branch', 'I’ll hop on a call', 'Let’s code after dinner', 'Coffee before we start?'
+    ]},
+    {badge: 'sub', user: 'Zarif', color: '#bf94ff', lines: [
+      'Found our old trip photos', 'Remember that boat ride?', 'I miss those sunsets', 'Where are we going next?'
+    ]},
+    {badge: 'sub', user: 'Rohan', color: '#ff7b89', lines: [
+      'How did you film that?', 'Keep that wide shot', 'I’d let that clip run longer', 'Send me the raw footage', 'Let’s shoot at sunset'
+    ]},
+    {badge: 'sub', user: 'Rabby', color: '#7dd3fc', lines: [
+      'How’s the Sylhet edit?', 'Send the clips at least', 'I miss the tea gardens', 'Still got the group photo?', 'Found that old video'
+    ]},
+    {badge: 'sub', user: 'Sadid', color: '#fda4af', lines: [
+      'It’s late here in Japan', 'Just got out of class', 'Free for a call later?', 'Send me the photos', 'I miss the tea back home'
+    ]},
+    {badge: 'vip', user: 'Mahi', color: '#c4b5fd', lines: [
+      'Iced coffee later?', 'What’s that song?', 'Send me the playlist', 'Any plans this weekend?'
+    ]},
+    {badge: 'sub', user: 'Taseen', color: '#6ee7b7', lines: [
+      'FIFA tonight?', 'I get Madrid this time', 'Best of three?', 'That was never a pen', 'One more FIFA match?'
+    ]},
+    {badge: 'mod', user: 'Tahmid', color: '#fbbf24', lines: [
+      'Coming over on Friday?', 'I’ll bring the controller', 'Call when you’re free', 'Save me some biryani', 'What time are you leaving?'
+    ]},
+    {badge: 'sub', user: 'Azleen', color: '#60a5fa', lines: [
+      'What did I miss?', 'That’s my favorite one', 'Wait, do that again', 'Did you draw all four?'
+    ]},
+    {badge: 'vip', user: 'Mbappe', color: '#38bdf8', lines: [
+      'Play it through', 'Was I offside?', 'I’m open on the left', 'What a pass!'
+    ]},
+    {badge: 'vip', user: 'Bellingham', color: '#fde047', lines: [
+      'Still time for a winner', 'What a finish', 'Play it back', 'How long’s left?'
+    ]},
   ];
 
   const currentKeys = ['4-1', '1-4', '3-4', '2-1'];
@@ -706,16 +734,32 @@ function initTour({project, device, picker, track, companion = null, screens, up
   };
 
   let lastEmote = byKey['3-4'];
-  let lastChatter = 0;
+  // Draw once per round, excluding the last speaker at the round boundary.
+  function rotation(items) {
+    let remaining = [];
+    return previous => {
+      if (!remaining.length || (remaining.length === 1 && remaining[0] === previous)) {
+        remaining = [...items];
+      }
+      const choices = remaining.filter(item => item !== previous);
+      const next = choices[Math.floor(Math.random() * choices.length)];
+      remaining.splice(remaining.indexOf(next), 1);
+      return next;
+    };
+  }
+
+  const nextCharacter = rotation(charBtns.map((_, i) => i));
+  const nextChatter = rotation(chatters);
+  let lastChatter;
+  let turnId = 0;
+  let activeButton;
   let combo = 0;
   let lastUserKey = '';
   let comboTimer = 0;
-  let reactTimer = 0;
   let ambientTimer = 0;
   let viewsTimer = 0;
   let viewers = 1714 + Math.floor(Math.random() * 58);
   let viewerDrift = 1;
-  let userPauseUntil = 0;
   let inView = false;
 
   function paintViews() {
@@ -735,11 +779,6 @@ function initTour({project, device, picker, track, companion = null, screens, up
     return b;
   }
 
-  function maxRows() {
-    const w = card.getBoundingClientRect().width || Math.min(innerWidth - 32, 1024);
-    return w <= 665 ? 3 : 5;
-  }
-
   function pushChat(msg) {
     const row = document.createElement('div');
     row.className = 'em-msg';
@@ -755,18 +794,17 @@ function initTour({project, device, picker, track, companion = null, screens, up
     img.draggable = false;
     row.append(makeBadge(msg.badge || 'sub'), user, text, img);
     feedEl.append(row);
-    const limit = maxRows();
-    while (feedEl.children.length > limit) feedEl.firstElementChild.remove();
+    if (feedEl.childElementCount > 5) feedEl.firstElementChild.remove();
   }
 
-  function spawnFloaters(key, count = 3) {
+  function spawnFloaters(key, btn, count = 3) {
     if (!motionOk.matches) return;
     for (let i = 0; i < count; i++) {
       const img = new Image(30, 30);
       img.src = emoteSrc(key);
       img.alt = '';
       img.className = 'em-floater';
-      img.style.left = (48 + (Math.random() - 0.5) * 48).toFixed(1) + '%';
+      img.style.left = (btn.offsetLeft + btn.offsetWidth / 2 - 15) + 'px';
       img.style.setProperty('--dx', ((Math.random() - 0.5) * 32).toFixed(0) + 'px');
       img.style.animationDelay = (i * 75) + 'ms';
       floatsEl.append(img);
@@ -792,30 +830,29 @@ function initTour({project, device, picker, track, companion = null, screens, up
     bubbleEl.style.setProperty('--tx', tx.toFixed(1) + 'px');
   }
 
-  function swapCharImage(charIdx, key) {
-    currentKeys[charIdx] = key;
-    const btn = charBtns[charIdx];
-    const im = btn?.querySelector('img');
-    if (!im) return;
-    const src = emoteSrc(key);
-    if (im.getAttribute('src') !== src) im.src = src;
+  function chatLine(key) {
+    lastChatter = nextChatter(lastChatter);
+    const {badge, user, color, lines} = lastChatter;
+    const cursor = lastChatter.cursor || 0;
+    lastChatter.cursor = (cursor + 1) % lines.length;
+    return {badge, user, color, text: lines[cursor], key};
   }
 
-  function triggerEmote(entry, {isUser = true, customText = '', chatter = null} = {}) {
-    if (!entry) return;
+  function showTurn(entry, isUser, customText) {
+    const {charIdx, key} = entry;
+    const btn = charBtns[charIdx];
     lastEmote = entry;
-    const who = isUser ? {badge: 'sub', user: 'you', color: '#4ade80'} : chatter;
-    pushChat({
-      badge: who.badge,
-      user: who.user,
-      color: who.color,
-      text: customText || entry.chat,
-      key: entry.key
-    });
-    spawnFloaters(entry.key, isUser ? 3 : 1);
+    currentKeys[charIdx] = key;
+    activeButton?.classList.remove('is-react');
+    bubbleEl.classList.remove('is-react');
+    activeButton = btn;
+    floatsEl.replaceChildren();
+    pushChat(isUser
+      ? {badge: 'sub', user: 'you', color: '#4ade80', text: customText || entry.chat, key}
+      : chatLine(key));
 
     if (isUser) {
-      userPauseUntil = Date.now() + 5000;
+      spawnFloaters(key, btn);
       nudgeViews(1, 4);
       combo = lastUserKey === entry.key ? combo + 1 : 1;
       lastUserKey = entry.key;
@@ -833,16 +870,16 @@ function initTour({project, device, picker, track, companion = null, screens, up
       comboEl.classList.remove('show');
     }
 
-    swapCharImage(entry.charIdx, entry.key);
-    if (bImgEl) bImgEl.src = emoteSrc(entry.key);
-    if (bTxtEl) bTxtEl.textContent = entry.action;
-    requestAnimationFrame(() => positionBubble(entry.charIdx));
-
-    clearTimeout(reactTimer);
-    charBtns.forEach((btn, i) => btn.classList.toggle('is-react', i === entry.charIdx));
-    reactTimer = setTimeout(() => {
-      charBtns.forEach(btn => btn.classList.remove('is-react'));
-    }, 1250);
+    // Commit the face, bubble and pointer together, without sliding across idle heads.
+    const src = emoteSrc(key);
+    btn.querySelector('img').src = src;
+    bImgEl.src = src;
+    bTxtEl.textContent = entry.action;
+    positionBubble(charIdx);
+    if (motionOk.matches) {
+      btn.classList.add('is-react');
+      bubbleEl.classList.add('is-react');
+    }
   }
 
   function pickRandomForChar(charIdx) {
@@ -850,186 +887,59 @@ function initTour({project, device, picker, track, companion = null, screens, up
     return pool[Math.floor(Math.random() * pool.length)] || byChar[charIdx][0];
   }
 
-  function pickRandomAny() {
-    const pool = catalog.filter(c => c.key !== lastEmote.key);
-    return pool[Math.floor(Math.random() * pool.length)] || catalog[0];
+  function isActive() {
+    return motionOk.matches && !document.hidden && !card.closest('[hidden]') && inView;
   }
 
-  // Personalized, natural lines for every person in chat (minimum 4-8 tailored lines each, strict gender & vibe matching).
-  const signatureLines = {
-    'Tasnim': [
-      {key: '1-5', text: 'Boba run after this?'},
-      {key: '2-3', text: 'Did you even eat yet today?'},
-      {key: '1-2', text: 'Rainy evening tea weather'},
-      {key: '2-1', text: 'Still watching from the corner'},
-      {key: '3-3', text: 'Save me an iced latte later'},
-      {key: '1-4', text: 'Okay this stream is actually chill'}
-    ],
-    'Hiring Manager': [
-      {key: '4-6', text: 'Drop the CV link please'},
-      {key: '4-1', text: 'Free for a quick intro call?'},
-      {key: '4-5', text: 'Just bookmarked this portfolio'},
-      {key: '4-4', text: 'Check your inbox soon 👀'},
-      {key: '4-3', text: 'Coffee chat sometime this week?'}
-    ],
-    'Cristiano Ronaldo': [
-      {key: '4-2', text: 'Siuuuu!!'},
-      {key: '4-5', text: 'Hala Madrid y nada más!'},
-      {key: '4-3', text: 'Agua! Put the soda down'},
-      {key: '4-6', text: 'Factos 👍👀'},
-      {key: '4-1', text: 'Calma, calma, I am here'},
-      {key: '4-4', text: 'In my mind I am always the best'},
-      {key: '4-2', text: 'The king plays on Sunday'},
-      {key: '4-5', text: '900+ goals and still counting'}
-    ],
-    'Bellingham': [
-      {key: '4-5', text: 'Hala Madrid!'},
-      {key: '4-2', text: 'Belligol, Belligol!'},
-      {key: '4-1', text: 'Arms wide at the Bernabéu'},
-      {key: '4-2', text: '90+5 winner, every single time'},
-      {key: '4-4', text: 'Midfield locked down tonight'}
-    ],
-    'Mbappe': [
-      {key: '4-2', text: 'Hala Madrid! Vamos!'},
-      {key: '4-4', text: 'Nobody catching that counterattack'},
-      {key: '4-5', text: 'Allez, onto the next round'},
-      {key: '4-1', text: 'Crossed arms celebration ready'},
-      {key: '4-6', text: 'Checking the offside line again'}
-    ],
-    'Murtaza Qizilbash': [
-      {key: '4-4', text: 'Just wrapped a late vocal take'},
-      {key: '4-3', text: 'Warm chai before soundcheck'},
-      {key: '4-1', text: 'Unplugged acoustic night soon?'},
-      {key: '4-6', text: 'Writing a new chorus right now'},
-      {key: '4-5', text: 'Mic check sounded clean today'}
-    ],
-    'Kaavish': [
-      {key: '4-3', text: 'Late night chai and Nindiya Re'},
-      {key: '4-4', text: 'Tuning the acoustic for tonight'},
-      {key: '4-6', text: 'Drafting melodies at 2 AM'},
-      {key: '4-1', text: 'Bachpan hits different in rain'}
-    ],
-    'Anonto': [
-      {key: '4-1', text: 'Bro what’s the dinner plan tonight?'},
-      {key: '4-4', text: 'Hop on Discord in 10 mins'},
-      {key: '4-2', text: 'One more ranked match then out'},
-      {key: '4-3', text: 'Tong tea session after class?'},
-      {key: '4-5', text: 'Don’t ghost the group chat bro'}
-    ],
-    'Kishor': [
-      {key: '4-1', text: 'Bro when are we actually meeting?'},
-      {key: '4-3', text: 'Save me a cup of cha'},
-      {key: '4-4', text: 'Queue up, I’m already in lobby'},
-      {key: '4-6', text: 'Still waiting on that playlist link'},
-      {key: '4-5', text: 'Weekend hangout is overdue'}
-    ],
-    'Zarif': [
-      {key: '4-1', text: 'Saint Martin trip part 2 when?'},
-      {key: '4-3', text: 'Still miss those beach sunsets'},
-      {key: '4-6', text: 'Count me in for the next road trip'},
-      {key: '4-5', text: 'Old gang reunion is long overdue'}
-    ],
-    'Rohan': [
-      {key: '4-5', text: 'That Saint Martin boat ride was wild'},
-      {key: '4-1', text: 'Still remember that midnight beach walk'},
-      {key: '4-3', text: 'Tea and adda this weekend?'},
-      {key: '4-4', text: 'Tell Rabby I’m waiting on the Sylhet edit too'}
-    ],
-    'Rabby': [
-      {key: '4-6', text: 'Where is the Sylhet tour video? Still not edited haha'},
-      {key: '4-2', text: 'We need another Saint Martin trip soon'},
-      {key: '4-3', text: 'Missing that Sylhet tea garden morning'},
-      {key: '4-1', text: 'Drop the raw trip photos at least bro'},
-      {key: '4-4', text: 'Bro promised the Sylhet vlog last year 😂'}
-    ],
-    'Tahmid': [
-      {key: '4-2', text: 'Next family dawat treat is on you'},
-      {key: '4-1', text: 'Bhai what game are we running tonight?'},
-      {key: '4-3', text: 'Still owe me biryani from last month'},
-      {key: '4-5', text: 'Cousin squad meetup this Friday?'}
-    ],
-    'Azleen': [
-      {key: '4-1', text: 'Wait I literally just caught this live'},
-      {key: '4-3', text: 'Bhai cold coffee break soon?'},
-      {key: '4-4', text: 'Don’t skip dinner again tonight'},
-      {key: '4-6', text: 'Tell Tahmid I’m bringing the controller'}
-    ],
-    'Taseen': [
-      {key: '4-4', text: 'Late night Valorant queue tonight?'},
-      {key: '4-1', text: 'Bro you’re actually awake early today'},
-      {key: '4-3', text: 'Grabbing cha near Bashundhara later?'},
-      {key: '4-5', text: 'That last round comeback was clutch'}
-    ],
-    'Sadid': [
-      {key: '4-4', text: 'When’s the next FIFA rematch?'},
-      {key: '4-3', text: 'Evening tong adda still on?'},
-      {key: '4-6', text: 'Send me that editing preset later'},
-      {key: '4-2', text: 'Clutching the last round as usual'}
-    ],
-    'Mahi': [
-      {key: '1-5', text: 'Iced caramel coffee run soon?'},
-      {key: '1-2', text: 'Late night chill playlist hits right'},
-      {key: '2-3', text: 'Always here for the tea breaks'},
-      {key: '3-2', text: 'Weekend hangout plans locked in?'}
-    ]
-  };
-  const sigCursor = {};
-
-  function nextSignature(name) {
-    const list = signatureLines[name];
-    if (!list) return null;
-    const i = sigCursor[name] || 0;
-    sigCursor[name] = (i + 1) % list.length;
-    return list[i];
+  function scheduleTurn(delay = 3100) {
+    clearTimeout(ambientTimer);
+    if (!isActive()) return;
+    ambientTimer = setTimeout(() => {
+      if (!isActive()) return;
+      const idx = nextCharacter(lastEmote.charIdx);
+      triggerEmote(pickRandomForChar(idx), false);
+    }, delay);
   }
 
-  // Seed realistic initial Twitch chat rows immediately so chat feels alive on load.
-  const initialFeed = [
-    {chatter: chatters[0], entry: byKey['1-5'], text: 'Boba run after this?'},
-    {chatter: chatters[1], entry: byKey['4-2'], text: 'Siuuuu!!'},
-    {chatter: chatters[2], entry: byKey['4-6'], text: 'Drop the CV link please'},
-    {chatter: chatters[7], entry: byKey['4-6'], text: 'Where is the Sylhet tour video? Still not edited haha'},
-    {chatter: chatters[16], entry: byKey['4-5'], text: 'Hala Madrid!'}
-  ];
-  sigCursor['Tasnim'] = 1;
-  sigCursor['Cristiano Ronaldo'] = 1;
-  sigCursor['Hiring Manager'] = 1;
-  sigCursor['Rabby'] = 1;
-  sigCursor['Bellingham'] = 1;
-  const seedCount = maxRows();
-  initialFeed.slice(-seedCount).forEach(s => {
-    pushChat({badge: s.chatter.badge, user: s.chatter.user, color: s.chatter.color, text: s.text, key: s.entry.key});
-  });
+  async function triggerEmote(entry, isUser, customText = '') {
+    clearTimeout(ambientTimer);
+    const id = ++turnId;
+    if (entry.key !== currentKeys[entry.charIdx]) {
+      // Keep the old turn intact while loading. A newer tap supersedes a slow image.
+      const image = new Image();
+      image.src = emoteSrc(entry.key);
+      try {
+        await image.decode();
+      } catch {
+        if (id === turnId) scheduleTurn();
+        return;
+      }
+    }
+    if (id !== turnId || (!isUser && !isActive())) return;
+    showTurn(entry, isUser, customText);
+    scheduleTurn(isUser ? 5000 : 3100);
+  }
 
-  // Clicking any character randomizes their expression from their full pack.
+  // Seed the feed from the same roster and line cursors used during playback.
+  for (const key of [...currentKeys, lastEmote.key]) pushChat(chatLine(key));
+
   charBtns.forEach((btn, idx) => {
-    btn.addEventListener('click', () => triggerEmote(pickRandomForChar(idx), {isUser: true}));
+    btn.addEventListener('click', () => triggerEmote(pickRandomForChar(idx), true));
   });
 
-  // Real chat input form submission.
   formEl?.addEventListener('submit', e => {
     e.preventDefault();
-    const typed = inputEl ? inputEl.value.trim() : '';
-    const entry = typed ? lastEmote : pickRandomAny();
-    triggerEmote(entry, {isUser: true, customText: typed || entry.chat});
-    if (inputEl) inputEl.value = '';
+    const typed = inputEl.value.trim();
+    const entry = typed ? lastEmote : pickRandomForChar(nextCharacter(lastEmote.charIdx));
+    triggerEmote(entry, true, typed);
+    inputEl.value = '';
   });
-
-  function pickRandomChatter() {
-    let idx = Math.floor(Math.random() * chatters.length);
-    if (idx === lastChatter) idx = (idx + 1) % chatters.length;
-    lastChatter = idx;
-    return chatters[idx];
-  }
-
-  let ambientStep = 0;
 
   // Gentle live randomization + realistic fluctuating viewer count while visible on /projects.
   function scheduleViewsTick() {
     clearTimeout(viewsTimer);
     viewsTimer = 0;
-    const active = motionOk.matches && !document.hidden && !card.closest('[hidden]') && inView;
-    if (!active) return;
+    if (!isActive()) return;
     viewsTimer = setTimeout(() => {
       if (document.hidden || card.closest('[hidden]') || !inView) return;
       if (Math.random() < 0.34) viewerDrift *= -1;
@@ -1044,31 +954,9 @@ function initTour({project, device, picker, track, companion = null, screens, up
   }
 
   function syncAmbient() {
-    clearInterval(ambientTimer);
-    ambientTimer = 0;
-    clearTimeout(viewsTimer);
-    viewsTimer = 0;
-    const active = motionOk.matches && !document.hidden && !card.closest('[hidden]') && inView;
-    if (!active) return;
+    ++turnId;
     scheduleViewsTick();
-    ambientTimer = setInterval(() => {
-      if (document.hidden || card.closest('[hidden]') || !inView || Date.now() < userPauseUntil) return;
-      ambientStep++;
-      const chatter = pickRandomChatter();
-      const sig = nextSignature(chatter.user);
-      if (sig && byKey[sig.key]) {
-        triggerEmote(byKey[sig.key], {isUser: false, chatter, customText: sig.text});
-      } else {
-        triggerEmote(pickRandomAny(), {isUser: false, chatter});
-      }
-      // Quietly refresh one idle character on the stage so all 4 packs stay lively without ever clobbering the speaker.
-      if (ambientStep % 2 === 0) {
-        const idleIdx = (ambientStep / 2) % 4;
-        if (idleIdx !== lastEmote.charIdx) {
-          swapCharImage(idleIdx, pickRandomForChar(idleIdx).key);
-        }
-      }
-    }, 3100);
+    scheduleTurn();
   }
 
   if ('IntersectionObserver' in window) {
