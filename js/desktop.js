@@ -108,7 +108,7 @@ function createDesktop(root, apps, onActive) {
     photoshop: 'Blue Hour.psd',
     fcp: 'Last Train',
     excel: 'Roastery.xlsx',
-    github: 'northstar / tide',
+    github: 'GitHub Desktop',
     html: 'journal.html',
     css: 'prism.css',
     js: 'particles.js',
@@ -4178,60 +4178,616 @@ function createDesktop(root, apps, onActive) {
       if (context) context.close().catch(() => {});
     };
   }
-  function repo() {
-    const wrap = box(viewer, 'col'),
-      top = box(wrap, 'bar');
-    top.innerHTML = ico('branch');
-    top.append(el('b', '', 'northstar  /  tide'), el('span', 'mutedx', 'main'));
-    const tab = box(top, 'row'),
-      body = box(wrap, 'split responsive');
-    const files = {
-      'README.md': [
-        'Tide',
-        'A tiny tool for planning beach walks.',
-        'Pass a time and a harbour to find the next low tide.',
-        'tide next -p dover',
-        'Times are shown in the local time zone.'
-      ],
-      'index.ts': [
-        'import {nextLow} from "./tides"',
-        '',
-        'const port = args.port',
-        'const result = nextLow(port, Date.now())',
-        'console.log(result.localTime)'
-      ],
-      'tides.ts': [
-        'export function nextLow(port, now) {',
-        '  return forecasts[port].find(event =>',
-        '    event.type === "low" && event.time > now',
-        '  )',
-        '}'
-      ],
-      LICENSE: ['MIT License', '', 'Copyright 2027 Northstar']
-    };
-    const diffs = {
-      'Show local time': ['- console.log(result.time)', '+ console.log(result.localTime)'],
-      'Filter by port': ['- return forecasts.find(event =>', '+ return forecasts[port].find(event =>'],
-      'Document usage': ['+ tide next -p dover']
-    };
-    tabs(tab, ['Code', 'Commits'], 'Code', (tab) => {
-      body.replaceChildren();
-      const nav = box(body, 'panelnav'),
-        main = box(body, 'sc pad');
-      const data = tab === 'Code' ? files : diffs;
-      nav.append(el('b', '', tab === 'Code' ? 'Files' : 'Recent commits'));
-      tabs(nav, Object.keys(data), Object.keys(data)[0], (file) => {
-        main.replaceChildren();
-        main.append(el('b', 'lineitem', file));
-        data[file].forEach((line, i) => {
-          const para = box(main, file === 'README.md' ? (i === 0 ? 'title' : 'lineitem') : 'mono', line);
-          para.style.whiteSpace = 'pre-wrap';
-          para.style.padding = '6px';
-          if (tab === 'Commits') para.style.background = line[0] === '+' ? '#2da44e30' : '#f8514930';
-        });
-      });
-    });
+  // Two revisions of the same coastal illustration for the image diff.
+  function tideCover(night) {
+    const key = night ? 'tide-night' : 'tide-day';
+    if (cache.has(key)) return cache.get(key);
+    const image = surface(1280, 720),
+      c = image.getContext('2d'),
+      rnd = seed(8341);
+    const color = (day, dark) => (night ? dark : day);
+    const rock = color('#132846', '#090e27'),
+      sea = 408;
+    const sky = night
+      ? ['#101344', '#293380', '#6350aa', '#df7aae']
+      : ['#f0575a', '#ff895b', '#ffbc6c', '#ffe2a3'];
+    paintRect(c, 0, 0, 1280, sea, gradient(c, 0, 0, 0, sea, ...sky));
+    if (night) for (let i = 0; i < 450; i++) disk(c, rnd() * 1280, rnd() * 392, 1.7 * rnd(), '#fffe');
+    const x = night ? 928 : 310,
+      y = night ? 173 : 266,
+      r = night ? 92 : 139;
+    const glow = c.createRadialGradient(x, y, r, x, y, r * 2.5);
+    glow.addColorStop(0, color('#fff68a92', '#a5daff99'));
+    glow.addColorStop(1, 'transparent');
+    disk(c, x, y, r * 2.5, glow);
+    disk(c, x, y, r, color('#fff8bd', '#e3f9ff'));
+    if (night) {
+      for (let i = 0; i < 39; i++) {
+        const t = rnd() * tau,
+          l = rnd() * 72;
+        disk(c, x + cos(t) * l, y + sin(t) * l, 13 * rnd(), '#6ca0e51f');
+      }
+    }
+    for (let i = 0; i < 45; i++) {
+      const xx = rnd() * 1400,
+        yy = 95 + rnd() * 300;
+      path(c, 'M' + xx + ' ' + yy + 'q40 -11 110 -6t124 0q-72 6 -234 6', color('#fff4ce3a', '#c6b7ff17'));
+    }
+    path(
+      c,
+      'M0 267Q115 281 209 349T412 385L605 411H0Z M1280 262Q1165 343 1082 339T877 413H1280Z',
+      color('#cc5b6194', '#52509c')
+    );
+    path(
+      c,
+      'M0 310L95 339 155 343 241 383 348 407H0Z M1280 350L1143 365 1051 389 952 412H1280Z',
+      color('#934e60', '#323976')
+    );
+    paintRect(
+      c,
+      0,
+      sea,
+      1280,
+      720 - sea,
+      gradient(
+        c,
+        0,
+        sea,
+        0,
+        720,
+        ...(night ? ['#596bca', '#223893', '#0b1b4f'] : ['#ed8770', '#5c6fa3', '#172e53'])
+      )
+    );
+    for (let i = 0; i < 1260; i++) {
+      const yy = sea + rnd() * 306,
+        xx = rnd() * 1400 - 110;
+      paintRect(c, xx, yy, 12 + rnd() * 105, 1 + rnd() * 3, rnd() < 0.5 ? '#fff3' : '#060a3a29');
+    }
+    for (let i = 0; i < 190; i++) {
+      const depth = rnd(),
+        w = (0.16 + rnd() * 0.77) * r;
+      paintRect(
+        c,
+        x + (rnd() - 0.5) * r * (1 + depth) - w / 2,
+        sea + depth * 185,
+        w,
+        1 + rnd() * 4,
+        color('#ffecaa95', '#b2eeffab')
+      );
+    }
+    function ship(x, y, s) {
+      c.save();
+      c.translate(x, y);
+      c.scale(s, s);
+      path(c, 'M-27 0H29L20 7H-17Z', rock);
+      path(c, 'M-1 -69V-5H-31Z M4 -55V-6H26Z', color('#fff5cb', '#d4d7ff'));
+      c.restore();
+    }
+    ship(184, 457, 1);
+    ship(1036, 473, 0.77);
+    ship(1110, 452, 0.46);
+    const tx = 743;
+    c.save();
+    c.translate(tx, 0);
+    if (night) {
+      const beam = gradient(c, 0, 0, 569, 0, '#fffbc8a6', '#fffbc800');
+      path(c, 'M5 181L630 240V412L6 191Z', beam);
+    }
+    path(c, 'M-24 218H24L49 426H-50Z', color('#fff4d6', '#c7d5f8'));
+    path(c, 'M-28 254H28L33 298H-34Z M-39 343H39L44 386H-45Z', color('#e04830', '#d0445d'));
+    path(c, 'M-9 218H24L49 426H1Z', color('#421d3966', '#0d154994'));
+    paintRect(c, -36, 207, 72, 14, rock);
+    paintRect(c, -23, 161, 46, 47, rock);
+    paintRect(c, -18, 167, 36, 30, color('#ffb953', '#fffdb7'));
+    for (let j = -6; j <= 6; j += 12) paintRect(c, j, 166, 3, 32, rock);
+    for (let j = -34; j <= 34; j += 8.5) paintRect(c, j, 195, 2, 14, rock);
+    paintRect(c, -35, 195, 70, 2, rock);
+    path(c, 'M-33 162L0 133L33 162Z', rock);
+    paintRect(c, -2, 117, 4, 23, rock);
+    for (const yy of [227, 272, 314, 359, 398]) paintRect(c, -10, yy, 10, 16, rock, 4);
+    path(c, 'M-140 420V377H-61V420Z', color('#ffe4ba', '#acafd9'));
+    path(c, 'M-150 378L-121 348H-75L-50 378Z', rock);
+    paintRect(c, -122, 363, 46, 55, rock);
+    for (let j = -115; j <= -93; j += 20) paintRect(c, j, 384, 11, 15, '#ffcf71');
+    c.restore();
+    for (let i = 0; i < 10; i++) {
+      const bx = 130 + 270 * rnd(),
+        by = 100 + rnd() * 100;
+      c.save();
+      c.translate(bx, by);
+      const scale = 0.27 + 0.65 * rnd();
+      c.scale(scale, scale);
+      path(c, 'M-27 -12Q-10 -14 0 0Q10 -14 27 -12Q9 -9 0 7Q-10 -8 -27 -12', rock);
+      c.restore();
+    }
+    path(
+      c,
+      'M27 720L252 620 328 542 437 527 502 477 566 459 593 420 725 399 809 418 879 490 986 559 1037 615 1225 720Z',
+      rock
+    );
+    path(
+      c,
+      'M265 630L329 543 439 529 505 478 572 460 595 419 725 399 618 445 608 475 497 521 471 584 415 561Z',
+      color('#8a4950', '#2c3874')
+    );
+    path(
+      c,
+      'M0 720V639L194 581 253 614 327 629 514 720Z M1280 720V528L1196 551 1152 622 995 661 910 720Z',
+      rock
+    );
+    for (let j = 0; j < 90; j++) {
+      const xx = rnd() * 1280,
+        yy = 665 - 190 * Math.exp(-(((xx - 720) / 156) ** 2)) + rnd() * 64;
+      if (xx < 260 || xx > 1050 || Math.abs(xx - 710) < 180) {
+        c.save();
+        c.translate(xx, yy);
+        const scale = (rnd() * 1.27 + 0.2) * (xx > 500 && xx < 900 ? 0.36 : 1);
+        c.scale(scale, scale);
+        path(
+          c,
+          'M0 -168L-14 -117H-8L-26 -77H-16L-33 -27H-6V66H6V-27H33L16 -77H26L8 -117H14Z',
+          color('#0b2035', '#060b21')
+        );
+        c.restore();
+      }
+    }
+    cache.set(key, image);
+    return image;
   }
+  // Sample revisions live only inside the desktop session. No GitHub requests or writes.
+  function githubWorkspace() {
+    const change = (name, before, after) => ({ name, before, after });
+    const index =
+      'import { nextLow } from "./tides"\n\nconst port = args.port\nconst result = nextLow(port, Date.now())\nconsole.log(result.localTime)';
+    const tides =
+      'export function nextLow(port, now) {\n  return forecasts[port].find(event =>\n    event.type === "low" && event.time > now\n  )\n}';
+    const readme = '# Tide\n\nPlan a beach walk around low tide.\n\n## Usage\ntide next -p dover';
+    const history = [
+      ['Show local time', change('index.ts', index.replace('localTime', 'time'), index)],
+      ['Filter by port', change('tides.ts', tides.replace('[port]', ''), tides)],
+      ['Document usage', change('README.md', '', readme)],
+      ['Add coastal artwork', change('assets/coast.png', '', 'sunset')]
+    ];
+    const palette = ':root {\n  --sky: #f0575a;\n  --sea: #132846;\n  --sand: #ffe2a3;\n}';
+    function branch(files, log = history) {
+      return {
+        files,
+        log: log.map(([summary, file]) => ({ summary, files: [file] })),
+        excluded: new Set(),
+        mode: 'Changes',
+        summary: '',
+        description: '',
+        selected: 0,
+        revision: 0,
+        part: 0
+      };
+    }
+    const cover = change('assets/coast.png', 'sunset', 'midnight');
+    return {
+      project: 'tide',
+      mode: 'Swipe',
+      split: 50,
+      layout: 'Unified',
+      projects: {
+        tide: {
+          current: 'main',
+          branches: {
+            main: branch([
+              cover,
+              change(
+                'index.ts',
+                index,
+                index.replace(
+                  'console.log(result.localTime)',
+                  'if (result) {\n  console.log(result.localTime)\n} else {\n  console.log("No low tide found")\n}'
+                )
+              ),
+              change(
+                'tides.ts',
+                tides,
+                tides.replace(
+                  '  return forecasts[port].find',
+                  '  const events = forecasts[port] ?? []\n  return events.find'
+                )
+              ),
+              change(
+                'tests/tides.test.ts',
+                '',
+                'import { nextLow } from "../tides"\n\ntest("unknown port", () => {\n  expect(nextLow("unknown", 0)).toBeUndefined()\n})'
+              )
+            ]),
+            docs: branch([change('README.md', readme, readme + '\n\nTimes are local to each port.')])
+          }
+        },
+        prism: {
+          current: 'main',
+          branches: {
+            main: branch(
+              [
+                change(
+                  'colors.css',
+                  palette,
+                  palette.replace('#f0575a', '#293380').replace('#132846', '#090e27')
+                ),
+                change('README.md', '', '# Prism\n\nA palette for the coast after dark.')
+              ],
+              [['Define coastal colors', change('colors.css', '', palette)]]
+            )
+          }
+        }
+      }
+    };
+  }
+  function repo() {
+    let s = (sessions.github ??= githubWorkspace());
+    const app = box(viewer, 'gh-app');
+    app.tabIndex = -1;
+    title.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg>';
+    title.append(symbols.github);
+    const paths = {
+      repository: 'M5 18V5a2 2 0 012-2h12v14H7a2 2 0 100 4h1m11-4v4h-3m-5-2v3m-3-16v8',
+      file: 'M5 2h9l5 5v15H5z M14 2v6h5',
+      code: 'M8 6l-6 6 6 6m8-12 6 6-6 6m-3-14-2 16',
+      reset: 'M3 3v6h6M3 9a9 9 0 1 1 1 9',
+      swap: 'M3 12h18m-6-6 6 6-6 6M9 6l-6 6 6 6'
+    };
+    function icon(parent, key) {
+      const n = el('span', 'gh-icon');
+      n.innerHTML = ico(paths[key] ? 'plus' : key);
+      if (paths[key]) n.querySelector('path').setAttribute('d', paths[key]);
+      parent.append(n);
+    }
+    function avatar(parent) {
+      const img = el('img', 'gh-avatar');
+      img.src = '/assets/img/toolkit/shafaex.jpg';
+      img.alt = '';
+      parent.append(img);
+    }
+    const reset = button(controls, 'Reset demo', () => {
+      s = sessions.github = githubWorkspace();
+      render();
+    });
+    icon(reset, 'reset');
+    reset.title = 'Reset demo';
+    controls.prepend(el('span', 'gh-local', 'Local demo'));
+    function select(parent, label, values, value, fn) {
+      const n = el('select');
+      n.setAttribute('aria-label', label);
+      values.forEach((v) => n.add(new Option(v, v)));
+      n.value = value;
+      n.onchange = () => fn(n.value);
+      parent.append(n);
+      return n;
+    }
+    function picker(parent, label, key, values, value, fn) {
+      const node = box(parent, 'gh-picker');
+      icon(node, key);
+      const stack = box(node, 'gh-label');
+      stack.append(el('small', '', label), el('b', '', value));
+      icon(node, 'down');
+      select(node, label, values, value, fn);
+    }
+    function segments(parent, options, active, fn) {
+      const group = box(parent, 'gh-segments');
+      for (const opt of options)
+        press(
+          button(
+            group,
+            opt,
+            () => {
+              if (active !== opt) fn(opt);
+            },
+            '',
+            opt
+          ),
+          active === opt
+        );
+    }
+    function comparison(main) {
+      const area = box(main, 'gh-art');
+      const frame = box(area, 'gh-compare');
+      frame.dataset.mode = s.mode;
+      frame.setAttribute('role', 'group');
+      frame.setAttribute('aria-label', 'Lighthouse at sunset and at night');
+      frame.append(tideCover(false), tideCover(true));
+      if (s.mode !== '2-up') {
+        if (s.mode === 'Swipe') icon(box(frame, 'gh-divider'), 'swap');
+        const update = (value) => {
+          s.split = +value;
+          frame.style.setProperty('--split', value + '%');
+          frame.style.setProperty('--blend', 1 - value / 100);
+        };
+        update(s.split);
+        const slider = field(frame, 'Compare images', s.split, update, 'range');
+        slider.title = s.mode === 'Swipe' ? 'Drag to compare' : 'Drag to blend';
+      }
+      const footer = box(main, 'gh-footer');
+      box(footer, 'gh-old', 'Original');
+      segments(footer, ['2-up', 'Swipe', 'Onion Skin'], s.mode, (mode) => {
+        s.mode = mode;
+        render();
+      });
+      box(footer, 'gh-new', 'Current');
+    }
+    function source(main, file, browse) {
+      const lines = (str) => (str ? str.split('\n') : []);
+      const before = lines(file.before),
+        after = lines(file.after);
+      // The demo fixtures each contain one contiguous change.
+      let start = 0,
+        end = 0;
+      while (start < before.length && before[start] === after[start]) start++;
+      while (
+        end < Math.min(before.length, after.length) - start &&
+        before.at(-1 - end) === after.at(-1 - end)
+      )
+        end++;
+      const split = !browse && s.layout === 'Split';
+      const scroll = box(main, 'gh-scroll');
+      const code = box(scroll, 'gh-source' + (split ? ' gh-split' : ''));
+      const line = (left, right, txt, sign = '') => {
+        const row = box(code, sign === '+' ? 'gh-add' : sign === '-' ? 'gh-remove' : '');
+        row.append(el('span', '', left));
+        if (!browse && !split) row.append(el('span', '', right));
+        row.append(el('code', '', sign.padEnd(2) + txt));
+      };
+      if (browse) {
+        after.forEach((txt, i) => line(i + 1, '', txt));
+        return;
+      }
+      const a = before.length - end,
+        b = after.length - end;
+      box(
+        code,
+        'gh-hunk',
+        '@@ -' + (before.length ? 1 : 0) + ',' + before.length + ' +1,' + after.length + ' @@'
+      );
+      const context = (i, j) => {
+        line(i + 1, j + 1, before[i]);
+        if (split) line(j + 1, '', after[j]);
+      };
+      for (let i = 0; i < start; i++) context(i, i);
+      if (split) {
+        for (let i = start; i < Math.max(a, b); i++) {
+          if (i < a) line(i + 1, '', before[i], '-');
+          else box(code, 'gh-blank');
+          if (i < b) line(i + 1, '', after[i], '+');
+          else box(code, 'gh-blank');
+        }
+      } else {
+        for (let i = start; i < a; i++) line(i + 1, '', before[i], '-');
+        for (let i = start; i < b; i++) line('', i + 1, after[i], '+');
+      }
+      for (let i = 0; i < end; i++) context(a + i, b + i);
+      const stats = box(main, 'gh-footer');
+      stats.append(el('b', 'gh-new', '+' + (b - start)), el('b', 'gh-old', '-' + (a - start)));
+      segments(stats, ['Unified', 'Split'], s.layout, (value) => {
+        s.layout = value;
+        render();
+      });
+    }
+    // Rebuilding the list or restoring a minimized window must keep keyboard focus in the app.
+    function render() {
+      const focused = app.contains(document.activeElement) ? document.activeElement : null;
+      const label = focused?.getAttribute('aria-label');
+      const first = !app.childElementCount;
+      draw();
+      if (!focused && !first) return;
+      const target =
+        label &&
+        Array.from(app.querySelectorAll('[aria-label]')).find(
+          (n) => n.getAttribute('aria-label') === label && !n.disabled
+        );
+      (target || app).focus({ preventScroll: true });
+    }
+    function draw() {
+      const project = s.projects[s.project],
+        branch = project.current,
+        state = project.branches[branch];
+      const history = state.mode === 'History',
+        browse = state.mode === 'Code';
+      const { files, log, excluded } = state,
+        revision = log[state.revision];
+      const all = new Map();
+      for (const entry of [...log].reverse()) for (const f of entry.files) all.set(f.name, f);
+      for (const f of files) all.set(f.name, f);
+      const list = browse ? [...all.values()] : history ? log : files;
+      function mode(value) {
+        state.mode = value;
+        state.selected = 0;
+        state.revision = 0;
+        state.part = 0;
+        render();
+      }
+      app.replaceChildren();
+      const bar = box(app, 'gh-bar');
+      picker(bar, 'Current repository', 'repository', Object.keys(s.projects), s.project, (v) => {
+        s.project = v;
+        render();
+      });
+      picker(bar, 'Current branch', 'branch', Object.keys(project.branches), branch, (v) => {
+        project.current = v;
+        render();
+      });
+      const code = button(bar, 'Code', () => mode(browse ? 'Changes' : 'Code'), '', '', 'gh-code');
+      icon(code, 'code');
+      code.append(el('span', '', 'Code'));
+      press(code, browse);
+      const profile = el('a', 'gh-profile');
+      profile.href = 'https://github.com/Shafaex';
+      profile.target = '_blank';
+      profile.rel = 'noopener noreferrer';
+      profile.title = 'View Shafaex on GitHub';
+      avatar(profile);
+      profile.append('Shafaex');
+      bar.append(profile);
+      const side = box(app, 'gh-side'),
+        main = box(app, 'gh-main');
+      const tabs = box(side, 'gh-tabs');
+      for (const name of ['Changes', 'History']) {
+        const tab = button(tabs, name, () => mode(name), '', name);
+        if (name === 'Changes') tab.append(el('span', 'gh-count', files.length));
+        press(tab, state.mode === name);
+      }
+      function checkbox(parent, label, checked, fn) {
+        const n = field(parent, label, '', () => fn(n.checked), 'checkbox');
+        n.checked = checked;
+        return n;
+      }
+      const head = box(side, 'gh-listhead');
+      const rows = box(side, 'gh-scroll gh-list');
+      let commit, selectAll;
+      const checks = [];
+      function sync() {
+        if (!commit) return;
+        selectAll.checked = files.length > 0 && !excluded.size;
+        selectAll.indeterminate = excluded.size > 0 && excluded.size < files.length;
+        checks.forEach((c, i) => (c.checked = !excluded.has(files[i])));
+        commit.disabled = excluded.size === files.length || !state.summary.trim();
+      }
+      if (history) head.append('Commit history');
+      else if (browse) head.append('Files on ' + branch);
+      else {
+        selectAll = checkbox(head, 'Select all files', true, (yes) => {
+          files.forEach((f) => (yes ? excluded.delete(f) : excluded.add(f)));
+          sync();
+        });
+        selectAll.disabled = !files.length;
+        head.append(files.length + ' changed file' + (files.length === 1 ? '' : 's'));
+      }
+      list.forEach((item, i) => {
+        const active = i === (history ? state.revision : state.selected);
+        const row = box(rows, 'gh-entry' + (active ? ' gh-active' : ''));
+        if (!history && !browse)
+          checks.push(
+            checkbox(row, 'Include ' + item.name, true, (yes) => {
+              if (yes) excluded.delete(item);
+              else excluded.add(item);
+              sync();
+            })
+          );
+        const b = button(row, history ? item.summary : item.name, () => {
+          if (history) {
+            state.revision = i;
+            state.part = 0;
+          } else state.selected = i;
+          const top = rows.scrollTop;
+          render();
+          app.querySelector('.gh-list').scrollTop = top;
+        });
+        if (history) {
+          const label = box(b, 'gh-label');
+          label.append(
+            el('b', '', item.summary),
+            el('small', '', 'Shafaex · ' + (item.local ? 'Local commit' : item.files[0].name))
+          );
+        } else {
+          if (browse) icon(b, item.name.endsWith('.png') ? 'image' : 'file');
+          b.append(el('span', 'gh-path', item.name));
+          if (!browse) {
+            const badge = box(b, item.before ? 'gh-modified' : 'gh-added', item.before ? '•' : '+');
+            badge.title = item.before ? 'Modified' : 'Added';
+          }
+        }
+        b.title = b.ariaLabel;
+      });
+      if (!history && !browse) {
+        const form = box(side, 'gh-commit');
+        const summary = box(form, 'gh-summary');
+        avatar(summary);
+        const input = field(summary, 'Summary', state.summary, (v) => {
+          state.summary = v;
+          sync();
+        });
+        input.placeholder = 'Summary (required)';
+        input.maxLength = 72;
+        const desc = el('textarea');
+        desc.placeholder = 'Description';
+        desc.setAttribute('aria-label', 'Description');
+        desc.value = state.description;
+        desc.oninput = () => (state.description = desc.value);
+        form.append(desc);
+        commit = button(
+          form,
+          'Commit to ' + branch,
+          () => {
+            const selected = files.filter((f) => !excluded.has(f));
+            log.unshift({
+              summary: state.summary.trim(),
+              description: state.description.trim(),
+              files: selected,
+              local: true
+            });
+            state.files = files.filter((f) => excluded.has(f));
+            excluded.clear();
+            state.summary = state.description = '';
+            mode('Changes');
+          },
+          '',
+          'Commit to ' + branch,
+          'gh-primary'
+        );
+        input.onkeydown = (e) => {
+          if (e.key === 'Enter') commit.click();
+        };
+        sync();
+        if (log[0].local) {
+          const notice = box(form, 'gh-summary');
+          notice.append(el('span', 'gh-path', 'Committed locally'));
+          button(
+            notice,
+            'Undo commit',
+            () => {
+              const last = log.shift();
+              state.files = [...last.files, ...files];
+              state.summary = last.summary;
+              state.description = last.description;
+              mode('Changes');
+            },
+            '',
+            'Undo'
+          );
+        }
+      }
+      if (history) {
+        const meta = box(main, 'gh-meta');
+        avatar(meta);
+        const label = box(meta, 'gh-label');
+        label.append(el('b', '', revision.summary), el('small', '', 'Shafaex · ' + branch));
+        if (revision.description) box(meta, 'gh-path', revision.description).title = revision.description;
+      }
+      const file = history ? revision.files[state.part] : list[state.selected];
+      if (!file) {
+        const clean = box(main, 'gh-empty');
+        icon(clean, 'check');
+        box(clean, '', 'No local changes');
+        button(clean, 'View history', () => mode('History'), '', 'View history');
+        return;
+      }
+      const img = file.name.endsWith('.png'),
+        header = box(main, 'gh-file');
+      icon(header, img ? 'image' : 'file');
+      if (history && revision.files.length > 1)
+        select(
+          header,
+          'Committed file',
+          revision.files.map((f) => f.name),
+          file.name,
+          (v) => {
+            state.part = revision.files.findIndex((f) => f.name === v);
+            render();
+          }
+        );
+      else header.append(el('b', 'gh-path', file.name));
+      if (img) {
+        header.append(el('span', 'gh-dims', '1280 × 720'));
+        if (!browse && file.before) comparison(main);
+        else box(main, 'gh-art').append(tideCover(file.after === 'midnight'));
+      } else source(main, file, browse);
+    }
+    render();
+  }
+
   function codeApp(key) {
     const newline = String.fromCharCode(10);
     const defaults = {
@@ -4994,11 +5550,11 @@ function createDesktop(root, apps, onActive) {
     launchers[tool](tool);
   }
   function update() {
-    // Give the creative apps the whole simulated display below its menu bar.
+    // Give expanded workspaces the whole simulated display below its menu bar.
     // Keep the Dock's position stable for the minimize/restore animation.
     const fillScreen =
       expanded &&
-      ['fcp', 'illustrator', 'photoshop', 'figma'].includes(active?.dataset.tool) &&
+      ['fcp', 'illustrator', 'photoshop', 'figma', 'github'].includes(active?.dataset.tool) &&
       !panel.hidden;
     root.classList.toggle('workspace-full', fillScreen);
     q('.mba-dock-floor').inert = visible && fillScreen;

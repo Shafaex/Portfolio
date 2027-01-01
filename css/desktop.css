@@ -3127,3 +3127,497 @@
   width: 13px;
   height: 13px;
 }
+
+/* GitHub Desktop */
+#mba-desktop .su-panel[data-app='github'] {
+  --gh-bg: light-dark(#fff, #22272e);
+  --gh-muted: light-dark(#57606a, #adbac7);
+  --gh-sub: light-dark(#f6f8fa, #1c2128);
+  --gh-rule: light-dark(#d0d7de, #444c56);
+  --gh-text: light-dark(#24292f, #e6edf3);
+  --gh-blue: light-dark(#0969da, #539bf5);
+}
+#mba-desktop .su-panel[data-app='github'] .su-header {
+  background: #24292f;
+  color: #fff;
+  border-color: #12171c;
+}
+#mba-desktop .su-panel[data-app='github'] .su-controls {
+  align-items: center;
+  color: #d0d7de;
+  font-size: 10px;
+}
+
+#mba-desktop .gh-app {
+  --rail: clamp(185px, 28cqw, 260px);
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  grid-template-rows: 45px minmax(0, 1fr);
+  background: var(--gh-bg);
+  color: var(--gh-text);
+  font:
+    11.5px/1.4 -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    sans-serif;
+  text-align: left;
+}
+#mba-desktop .su-panel.big .gh-app {
+  --rail: clamp(190px, 28cqw, 288px);
+  font-size: 12.5px;
+  grid-template-rows: 50px minmax(0, 1fr);
+}
+#mba-desktop
+  .gh-app
+  :is(
+    .gh-bar,
+    .gh-picker,
+    .gh-profile,
+    .gh-summary,
+    .gh-file,
+    .gh-listhead,
+    .gh-footer,
+    .gh-meta,
+    .gh-tabs,
+    .gh-entry,
+    .gh-segments
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+#mba-desktop .gh-app .gh-bar {
+  grid-column: 1/-1;
+  background: #24292f;
+  color: #fff;
+  gap: 0;
+  border-bottom: 1px solid #101419;
+}
+#mba-desktop .gh-app .gh-picker {
+  position: relative;
+  height: 100%;
+  padding: 0 13px;
+  border-right: 1px solid #11161b;
+  width: var(--rail);
+}
+#mba-desktop .gh-app .gh-picker + .gh-picker {
+  width: clamp(145px, 26cqw, 205px);
+}
+#mba-desktop .gh-app .gh-picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+#mba-desktop .gh-app .gh-picker:focus-within {
+  outline: 2px solid #58a6ff;
+  outline-offset: -2px;
+}
+#mba-desktop .gh-app .gh-label {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+#mba-desktop .gh-app :is(.gh-label > *, .gh-path) {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  min-width: 0;
+}
+#mba-desktop .gh-app small {
+  font-size: 0.9em;
+  color: var(--gh-muted);
+}
+#mba-desktop .gh-app .gh-bar small {
+  color: #c9d1d9;
+}
+#mba-desktop .gh-app .gh-bar .ctl,
+#mba-desktop .gh-app .gh-profile {
+  height: 100%;
+  color: #fff;
+  border-radius: 0;
+  padding: 0 15px;
+  cursor: pointer;
+}
+#mba-desktop .gh-app .gh-profile {
+  margin-left: auto;
+  text-decoration: none;
+  font-weight: 560;
+}
+#mba-desktop .gh-app .gh-avatar {
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  flex: none;
+  object-fit: cover;
+}
+#mba-desktop .gh-app .gh-bar :is(.gh-picker:hover, .gh-profile:hover, .ctl:hover, .ctl[aria-pressed='true']) {
+  background: #39414b;
+}
+#mba-desktop .gh-app :is(.gh-side, .gh-main) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+#mba-desktop .gh-app .gh-side {
+  border-right: 1px solid var(--gh-rule);
+}
+#mba-desktop .gh-app .gh-scroll {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#mba-desktop .gh-app .gh-tabs {
+  gap: 0;
+}
+#mba-desktop .gh-app .gh-tabs .ctl {
+  flex: 1;
+  height: 33px;
+  border-radius: 0;
+  border-bottom: 1px solid var(--gh-rule);
+  color: inherit;
+}
+#mba-desktop .gh-app .gh-tabs .ctl[aria-pressed='true'] {
+  box-shadow: inset 0 -3px var(--gh-blue);
+  font-weight: 600;
+  background: transparent;
+}
+#mba-desktop .gh-app .gh-count {
+  border-radius: 10px;
+  padding: 1px 6px;
+  font-size: 0.9em;
+  background: var(--gh-rule);
+}
+#mba-desktop .gh-app :is(.gh-file, .gh-listhead, .gh-meta) {
+  background: var(--gh-sub);
+  padding: 0 11px;
+  min-height: 33px;
+  border-bottom: 1px solid var(--gh-rule);
+}
+#mba-desktop .gh-app .gh-listhead {
+  font-weight: 550;
+  min-height: 28px;
+}
+#mba-desktop .gh-app .gh-entry {
+  padding-left: 11px;
+  gap: 0;
+}
+#mba-desktop .gh-app .gh-entry .ctl {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  padding: 5px 9px;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+#mba-desktop .gh-app .gh-entry:hover {
+  background: var(--gh-sub);
+}
+#mba-desktop .gh-app .gh-entry.gh-active {
+  background: light-dark(#0969da, #1f6feb);
+  color: white;
+}
+#mba-desktop .gh-app .gh-active small {
+  color: #e6edf3;
+}
+#mba-desktop .gh-app input[type='checkbox'] {
+  margin: 0;
+  flex: none;
+  appearance: auto;
+  accent-color: #0969da;
+  width: 13px;
+  height: 13px;
+  cursor: pointer;
+}
+#mba-desktop .gh-app .gh-active input[type='checkbox'] {
+  accent-color: white;
+  color-scheme: light;
+}
+#mba-desktop .gh-app :is(.gh-modified, .gh-added) {
+  margin-left: auto;
+  border-radius: 2px;
+  font: 700 12px/12px system-ui;
+  width: 12px;
+  flex: none;
+  text-align: center;
+  color: #fff;
+  background: #bf8700;
+}
+#mba-desktop .gh-app .gh-added {
+  background: #2da44e;
+}
+#mba-desktop .gh-app .gh-commit {
+  display: grid;
+  gap: 6px;
+  border-top: 1px solid var(--gh-rule);
+  background: var(--gh-sub);
+  padding: 9px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+#mba-desktop .gh-app .gh-commit :is(input, textarea) {
+  background: var(--gh-bg);
+  border: 1px solid var(--gh-rule);
+  border-radius: 4px;
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+  resize: none;
+  padding: 4px 6px;
+  user-select: text;
+}
+#mba-desktop .gh-app .gh-commit textarea {
+  height: 42px;
+}
+#mba-desktop .su-panel.big .gh-app .gh-commit textarea {
+  height: 75px;
+}
+#mba-desktop .gh-app .gh-commit .ctl.gh-primary {
+  background: #0969da;
+  color: #fff;
+  min-height: 26px;
+  font-weight: 560;
+  cursor: pointer;
+}
+#mba-desktop .gh-app .gh-commit .ctl.gh-primary:hover:enabled {
+  background: #075bbf;
+}
+#mba-desktop .gh-app .gh-commit .ctl:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+#mba-desktop .gh-app .gh-summary .ctl {
+  margin-left: auto;
+  color: var(--gh-blue);
+}
+#mba-desktop .gh-app .gh-dims {
+  margin-left: auto;
+  color: var(--gh-muted);
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+#mba-desktop .gh-app .gh-meta {
+  min-height: 49px;
+}
+#mba-desktop .gh-app .gh-meta .gh-path {
+  max-width: 45%;
+}
+#mba-desktop .gh-app .gh-art {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: light-dark(#f0f2f5, #15191f);
+}
+#mba-desktop .gh-app .gh-art > canvas,
+#mba-desktop .gh-app .gh-compare {
+  width: min(94cqw, 159cqh);
+  height: auto;
+  aspect-ratio: 16/9;
+  position: relative;
+  box-shadow: 0 0 0 1px var(--gh-rule);
+}
+#mba-desktop .gh-app .gh-compare canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+#mba-desktop .gh-app [data-mode='Swipe'] canvas + canvas {
+  clip-path: inset(0 0 0 var(--split));
+}
+#mba-desktop .gh-app [data-mode='Onion Skin'] canvas + canvas {
+  opacity: var(--blend);
+}
+#mba-desktop .gh-app .gh-compare[data-mode='2-up'] {
+  display: flex;
+  gap: 12px;
+  aspect-ratio: 32/9;
+  box-shadow: none;
+  width: min(94cqw, 318cqh);
+}
+#mba-desktop .gh-app [data-mode='2-up'] canvas {
+  position: static;
+  width: calc(50% - 6px);
+  height: auto;
+  align-self: center;
+}
+#mba-desktop .gh-app .gh-compare input[type='range'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+#mba-desktop .gh-app .gh-compare:focus-within {
+  outline: 2px solid var(--gh-blue);
+  outline-offset: 2px;
+}
+#mba-desktop .gh-app .gh-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: white;
+  left: var(--split);
+  transform: translateX(-50%);
+  display: grid;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 3px #0006;
+}
+#mba-desktop .gh-app .gh-divider span {
+  background: white;
+  color: #24292f;
+  border-radius: 50%;
+  padding: 5px;
+  box-shadow: 0 1px 5px #0006;
+}
+#mba-desktop .gh-app .gh-footer {
+  justify-content: space-between;
+  min-height: 39px;
+  background: var(--gh-sub);
+  border-top: 1px solid var(--gh-rule);
+  padding: 0 12px;
+  font-size: 0.95em;
+}
+#mba-desktop .gh-app .gh-footer b + .gh-old {
+  margin-right: auto;
+}
+#mba-desktop .gh-app .gh-new {
+  color: light-dark(#116329, #56d364);
+}
+#mba-desktop .gh-app .gh-old {
+  color: light-dark(#cf222e, #ff7b72);
+}
+#mba-desktop .gh-app .gh-segments {
+  gap: 0;
+  border-radius: 5px;
+  border: 1px solid var(--gh-rule);
+  overflow: hidden;
+}
+#mba-desktop .gh-app .gh-segments .ctl {
+  min-height: 22px;
+  padding: 3px 10px;
+  border-radius: 0;
+  cursor: pointer;
+}
+#mba-desktop .gh-app .gh-segments .ctl + .ctl {
+  border-left: 1px solid var(--gh-rule);
+}
+#mba-desktop .gh-app .gh-segments .ctl[aria-pressed='true'] {
+  background: #0969da;
+  color: #fff;
+}
+#mba-desktop .gh-app .gh-source {
+  font:
+    11px/1.85 ui-monospace,
+    Menlo,
+    monospace;
+  display: grid;
+  min-width: 100%;
+  width: max-content;
+  user-select: text;
+}
+#mba-desktop .gh-app .gh-source > div {
+  display: flex;
+  white-space: pre;
+}
+#mba-desktop .gh-app .gh-source span {
+  width: 32px;
+  text-align: right;
+  color: var(--gh-muted);
+  border-right: 1px solid var(--gh-rule);
+  padding-right: 7px;
+  user-select: none;
+}
+#mba-desktop .gh-app .gh-source code {
+  padding: 0 10px;
+  font: inherit;
+}
+#mba-desktop .gh-app .gh-split {
+  grid-template-columns: 1fr 1fr;
+}
+#mba-desktop .gh-app .gh-split > div:nth-child(odd) {
+  border-left: 1px solid var(--gh-rule);
+}
+#mba-desktop .gh-app .gh-add {
+  background: light-dark(#dafbe1, #143725);
+}
+#mba-desktop .gh-app .gh-remove {
+  background: light-dark(#ffebe9, #432328);
+}
+#mba-desktop .gh-app .gh-hunk {
+  grid-column: 1/-1;
+  background: light-dark(#ddf4ff, #152c46);
+  color: var(--gh-muted);
+  padding: 3px 10px;
+}
+#mba-desktop .gh-app .gh-blank {
+  background: var(--gh-sub);
+}
+#mba-desktop .gh-app .gh-empty {
+  margin: auto;
+  text-align: center;
+  font-weight: 600;
+}
+#mba-desktop .gh-app .gh-empty svg {
+  margin: 0 auto 10px;
+  color: var(--gh-blue);
+  width: 32px;
+  height: 32px;
+}
+#mba-desktop .gh-app .gh-empty .ctl {
+  margin-top: 10px;
+  color: var(--gh-blue);
+}
+@container (max-width:715px) {
+  #mba-desktop .su-panel .gh-app {
+    font-size: 11px;
+    --rail: 175px;
+    grid-template-rows: 39px minmax(0, 1fr);
+  }
+  #mba-desktop .su-panel .gh-app .gh-commit textarea,
+  #mba-desktop .gh-app .gh-code span:not(.gh-icon) {
+    display: none;
+  }
+  #mba-desktop .gh-app .gh-bar :is(.gh-picker, .gh-profile, .ctl) {
+    padding: 0 7px;
+    gap: 5px;
+  }
+  #mba-desktop .gh-app .gh-footer {
+    padding: 0 6px;
+    gap: 3px;
+  }
+  #mba-desktop .gh-app .gh-segments .ctl {
+    padding: 3px 6px;
+  }
+  #mba-desktop .gh-app .gh-entry .ctl {
+    padding: 4px 6px;
+  }
+}
+@container (max-width:540px) {
+  #mba-desktop .gh-app .gh-dims,
+  #mba-desktop .gh-app .gh-footer > div:not(.gh-segments) {
+    display: none;
+  }
+  #mba-desktop .gh-app .gh-footer {
+    justify-content: center;
+  }
+}
