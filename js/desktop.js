@@ -112,7 +112,7 @@ function createDesktop(root, apps, onActive) {
     html: 'journal.html',
     css: 'prism.css',
     js: 'particles.js',
-    'react-native': 'iPhone • Interval',
+    'react-native': 'React Native DevTools',
     notion: 'Kyoto notebook',
     spotify: 'Field recordings',
     analytics: 'Google Analytics',
@@ -4942,78 +4942,645 @@ function createDesktop(root, apps, onActive) {
     area.onscroll = () => (nums.style.transform = 'translateY(-' + area.scrollTop + 'px)');
     render();
   }
-  function timerApp() {
-    const main = box(viewer, 'split responsive'),
-      nav = box(main, 'panelnav');
-    nav.append(el('b', '', 'Interval settings'));
-    const s = (sessions.timer ??= { Work: 45, Rest: 15, stage: 'Work', left: 45 }),
-      stage = box(main, 'desk');
-    stage.style.background = 'linear-gradient(145deg,#5466ab,#212538)';
-    const phone = box(stage, 'phone');
-    box(phone).style.cssText = 'width:61px;height:13px;background:black;border-radius:18px';
-    const label = box(phone),
-      dial = box(phone, 'dial'),
-      value = el('span'),
-      start = btn(phone, 'Start', toggle, 'primary');
-    dial.append(value);
-    const row = box(phone, 'row');
-    btn(row, 'Reset', () => {
-      stop();
-      s.stage = 'Work';
-      s.left = s.Work;
-      paint();
-    });
-    btn(row, 'Skip', () => {
-      next();
-      paint();
-    });
-    let id = 0,
-      end;
-    function paint() {
-      label.textContent = s.stage + ' interval';
-      value.textContent = '00:' + String(Math.ceil(s.left)).padStart(2, '0');
-      dial.style.background =
-        'conic-gradient(' +
-        (s.stage === 'Work' ? '#aaf698' : '#a4c9ff') +
-        ' ' +
-        (s.left / s[s.stage]) * 100 +
-        '%,#393e53 0)';
-      start.textContent = id ? 'Pause' : 'Start';
-      start.setAttribute('aria-label', start.textContent);
+  // Draw the focus app's landscape once per palette, independently of timer ticks.
+  function focusScene(scene) {
+    const key = 'focus-' + scene;
+    if (cache.has(key)) return cache.get(key);
+    const canvas = surface(600, 1250),
+      c = canvas.getContext('2d'),
+      random = seed(94);
+    const [top, sky, horizon, sun, rock] = {
+      Dusk: ['#101331', '#503a99', '#ff9869', '#ffedbb', '#150f30'],
+      Fjord: ['#041c2e', '#12628a', '#61f6db', '#dcfff8', '#051932'],
+      Rose: ['#2b193b', '#853f74', '#ffa397', '#fff4bd', '#291734']
+    }[scene];
+    paintRect(c, 0, 0, 600, 1250, gradient(c, 0, 0, 0, 872, top, top, sky, horizon));
+    for (let i = 0; i < 240; i++) disk(c, random() * 600, random() * 715, random() * 1.9, '#fff9');
+    const glow = c.createRadialGradient(403, 801, 20, 403, 801, 285);
+    glow.addColorStop(0, sun + 'b0');
+    glow.addColorStop(1, sun + '00');
+    disk(c, 403, 801, 285, glow);
+    disk(c, 403, 801, 67, sun);
+    for (let i = 0; i < 36; i++)
+      paintRect(c, random() * 740 - 160, 674 + random() * 167, random() * 165, random() * 4, '#fff2');
+    paintRect(c, 0, 872, 600, 378, gradient(c, 0, 0, 0, 365, horizon, sky, rock));
+    for (let i = 0; i < 255; i++) {
+      const y = random() * 282;
+      paintRect(c, random() * 650 - 60, 872 + y, random() * 86, random() * 3, '#fff2');
+      paintRect(
+        c,
+        403 + (random() - 0.5) * (118 + y * 0.6) - 22,
+        872 + y,
+        random() * 56,
+        random() * 4,
+        sun + '66'
+      );
     }
-    function next() {
-      s.stage = s.stage === 'Work' ? 'Rest' : 'Work';
-      s.left = s[s.stage];
-      end = performance.now() + s.left * 1000;
+    for (let layer = 0; layer < 4; layer++) {
+      c.beginPath();
+      let drift = 0;
+      for (let x = -4; x < 606; x += 3) {
+        drift = drift * 0.87 + random() * 9 - 4.5;
+        const distance = Math.abs(x - 380);
+        const y =
+          826 +
+          layer * 46 -
+          distance * (0.27 + layer * 0.065) +
+          sin(x / 57 + layer * 3) * 31 +
+          sin(x / 22) * 10 +
+          drift;
+        c.lineTo(x, y);
+      }
+      c.lineTo(610, 870 + layer * 15);
+      c.lineTo(365, 870 + layer * 6);
+      c.lineTo(-4, 870 + layer * 25);
+      c.fillStyle = [sky + '61', sky + 'bd', rock + 'b5', rock][layer];
+      c.fill();
+    }
+    for (let i = 0; i < 120; i++) {
+      const x = random() * 640 - 20,
+        y = 1065 - Math.abs(x - 330) * 0.39;
+      if (Math.abs(x - 325) < 146) continue;
+      c.save();
+      c.translate(x, y);
+      const scale = 0.4 + random() * 1.1;
+      c.scale(scale, scale);
+      path(
+        c,
+        'M0 -155L-15 -100H-9L-25 -60H-14L-33 -17H-21L-41 25H-5V63H5V25H41L21 -17H33L14 -60H25L9 -100H15Z',
+        rock
+      );
+      c.restore();
+    }
+    paintRect(c, 0, 900, 600, 350, gradient(c, 0, 900, 0, 1220, rock + '00', rock, top));
+    cache.set(key, canvas);
+    return canvas;
+  }
+  function timerApp() {
+    const modes = { Code: [45, 15, 'Dusk'], Design: [30, 10, 'Rose'], Study: [25, 5, 'Fjord'] };
+    const defaults = () => ({
+      mode: 'Code',
+      Work: 45,
+      Rest: 15,
+      scene: 'Dusk',
+      stage: 'Work',
+      left: 45,
+      device: 'iPhone 16',
+      round: 1,
+      ring: true,
+      profile: true,
+      logs: []
+    });
+    const state = (sessions.timer ??= defaults());
+    const folds = new Set();
+    const layout = box(viewer, 'rn-studio'),
+      stage = box(layout, 'rn-stage'),
+      tools = box(layout, 'rn-tools');
+    const device = box(stage, 'rn-device'),
+      screen = box(device, 'rn-screen');
+    layout.tabIndex = -1;
+    layout.focus({ preventScroll: true });
+    const regions = new Map();
+    function region(parent, key, cls) {
+      const n = box(parent, cls);
+      n.dataset.component = key;
+      regions.set(key, n);
+      return n;
+    }
+    const background = region(screen, 'Landscape', 'rn-art');
+    const status = box(screen, 'rn-status'),
+      time = box(status);
+    box(status, 'rn-camera');
+    const symbols = box(status, 'rn-signal');
+    symbols.innerHTML =
+      '<svg viewBox="0 0 72 18" fill="currentColor" aria-hidden="true"><path d="M1 16v-4h3v4zm5 0V9h3v7zm5 0V6h3v10zm5 0V3h3v13zM24 6q9-9 18 0l-9 10Z"/><rect x="48" y="3" width="21" height="12" rx="3" stroke="currentColor" fill="none"/><rect x="50" y="5" width="16" height="8" rx="1"/></svg>';
+    const profile = region(screen, 'Profile', 'rn-profile'),
+      photo = el('img');
+    photo.src = '/assets/img/toolkit/shafaex.jpg';
+    photo.alt = '';
+    profile.append(photo, 'Shafaex');
+    const choices = region(screen, 'ModePicker', 'rn-modes');
+    const modesUI = Object.keys(modes).map((key) => button(choices, key, () => preset(key), '', key));
+    const timer = region(screen, 'FocusTimer', 'rn-timer');
+    const dial = region(timer, 'ProgressRing', 'rn-ring');
+    dial.innerHTML =
+      '<svg viewBox="0 0 120 120" fill="none" aria-hidden="true"><circle cx="60" cy="60" r="57" stroke="#ffffff45" stroke-width="2"/><circle cx="60" cy="60" r="57" pathLength="100" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="100" transform="rotate(-90 60 60)"/></svg>';
+    const arc = dial.querySelector('circle:last-child');
+    const readout = region(timer, 'Countdown', 'rn-readout');
+    const label = box(readout, 'rn-phase'),
+      value = box(readout, 'rn-time'),
+      session = box(readout, 'rn-round');
+    const actions = region(screen, 'Controls', 'rn-actions');
+    function tool(parent, name, cb, path) {
+      const b = button(parent, name, cb, 'plus');
+      b.querySelector('path').setAttribute('d', path);
+      b.title = name;
+      return b;
+    }
+    const rewind = 'M3 3v6h6M3 9a9 9 0 1 1 1 9';
+    tool(actions, 'Reset', reset, rewind);
+    const start = button(actions, 'Start', () => (running ? pause() : play()), '', '', 'rn-play');
+    tool(actions, 'Skip', () => advance(true), 'M5 5l11 7-11 7zM19 5v14');
+    box(screen, 'rn-home');
+    const clock = new Intl.DateTimeFormat('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+      timeZone: 'Asia/Dhaka'
+    });
+    function tickClock() {
+      time.textContent = clock.format(new Date()).split(/\s/)[0];
+    }
+    tickClock();
+    const clockID = setInterval(tickClock, 15000);
+    const platform = el('select', 'rn-device-select');
+    platform.setAttribute('aria-label', 'Preview device');
+    for (const name of ['iPhone 16', 'Pixel 9']) platform.add(new Option(name, name));
+    platform.onchange = () => {
+      state.device = platform.value;
+      log('Device: ' + state.device);
+      paint();
+      if (activeTab === 'Sources') showSource();
+    };
+    controls.append(platform);
+    tool(
+      controls,
+      'Reload app',
+      () => {
+        stop();
+        Object.assign(state, defaults());
+        selected = 'FocusTimer';
+        search = '';
+        folds.clear();
+        collapsed.clear();
+        inspect(false);
+        paint();
+        tab('Components');
+        log('Reloaded Focus');
+      },
+      rewind
+    );
+    const tabs = box(tools, 'rn-tabs'),
+      workspace = box(tools, 'rn-workspace');
+    let activeTab,
+      selected = 'FocusTimer',
+      search = '',
+      picking = false,
+      highlighted,
+      flashID;
+    const collapsed = new Set();
+    const inspectBtn = tool(
+      tabs,
+      'Inspect element',
+      () => inspect(!picking),
+      'M3 9V3h6m6 0h6v6M3 15v6h6M9 8l12 5-5 2 4 5-2 2-5-5-2 4z'
+    );
+    const sections = ['Components', 'Sources', 'Console'];
+    const tabButtons = sections.map((key) => button(tabs, key, () => tab(key), '', key));
+    const tree = box(workspace, 'rn-tree'),
+      detail = box(workspace, 'rn-detail');
+    const filter = field(
+      tree,
+      'Filter components',
+      '',
+      (v) => {
+        search = v;
+        renderTree();
+      },
+      'search'
+    );
+    filter.placeholder = 'Filter components';
+    const nodes = box(tree, 'rn-scroll');
+    const source = box(tools, 'rn-source rn-scroll');
+    const terminal = box(tools, 'rn-console');
+    const consoleBar = box(terminal, 'rn-console-bar');
+    button(consoleBar, 'Open console', () => tab('Console'), '', 'Console');
+    tool(
+      consoleBar,
+      'Clear console',
+      () => {
+        state.logs = [];
+        lines.replaceChildren();
+      },
+      'M3 12a9 9 0 1 1 18 0 9 9 0 1 1-18 0M6 6l12 12'
+    );
+    const lines = box(terminal, 'rn-scroll rn-logs');
+    const prompt = box(terminal, 'rn-prompt', '›');
+    const command = field(prompt, 'Timer command', '', () => {});
+    command.placeholder = 'help';
+    command.spellcheck = false;
+    command.autocomplete = 'off';
+    command.onkeydown = (e) => {
+      if (e.key !== 'Enter' || !command.value.trim()) return;
+      e.preventDefault();
+      const key = command.value.trim().replace(/\(\);?$/, '');
+      command.value = '';
+      const commands = {
+        start: play,
+        pause,
+        skip: () => advance(true),
+        reset,
+        help: () => log('start()   pause()   skip()   reset()   status()'),
+        status: () => log(state.mode + ' · ' + state.stage + ' · ' + value.textContent)
+      };
+      if (Object.hasOwn(commands, key)) commands[key]();
+      else log('Unknown command. Type help for timer commands.');
+    };
+    function appendLog(msg) {
+      const row = box(lines, 'rn-message');
+      row.append(el('span', '', 'LOG'), msg);
+      if (lines.children.length > 40) lines.firstChild.remove();
+      lines.scrollTop = lines.scrollHeight;
+    }
+    function log(msg) {
+      state.logs.push(msg);
+      if (state.logs.length > 40) state.logs.shift();
+      appendLog(msg);
+    }
+    function tab(key) {
+      activeTab = key;
+      tabButtons.forEach((b, i) => press(b, key === sections[i]));
+      workspace.hidden = key !== 'Components';
+      source.hidden = key !== 'Sources';
+      terminal.classList.toggle('rn-expanded', key === 'Console');
+      prompt.hidden = key !== 'Console';
+      if (key === 'Components') {
+        filter.value = search;
+        renderTree();
+        properties();
+      } else {
+        inspect(false);
+        if (key === 'Sources') showSource();
+      }
+      lines.scrollTop = lines.scrollHeight;
+    }
+    // The hierarchy and properties reflect the live preview, including focus picking.
+    const hierarchy = [
+      ['App', 0],
+      ['SafeAreaView', 1],
+      ['Landscape', 2],
+      ['Profile', 2],
+      ['ModePicker', 2],
+      ['FocusTimer', 2],
+      ['ProgressRing', 3],
+      ['Countdown', 3],
+      ['Controls', 2]
+    ];
+    regions.set('App', screen);
+    regions.set('SafeAreaView', screen);
+    function mark(key) {
+      clearTimeout(flashID);
+      highlighted?.classList.remove('rn-mark');
+      highlighted = regions.get(key);
+      highlighted?.classList.add('rn-mark');
+    }
+    function choose(key) {
+      selected = key;
+      inspect(false);
+      search = '';
+      collapsed.clear();
+      tab('Components');
+      nodes.querySelector('[aria-label="Select ' + key + '"]').focus({ preventScroll: true });
+      mark(key);
+      flashID = setTimeout(() => mark(null), 850);
+    }
+    function inspect(on) {
+      if (on && activeTab !== 'Components') tab('Components');
+      picking = on;
+      press(inspectBtn, on);
+      screen.classList.toggle('rn-pick', on);
+      mark(null);
+    }
+    screen.onpointermove = (e) => {
+      if (picking) mark(e.target.closest('[data-component]')?.dataset.component || 'SafeAreaView');
+    };
+    screen.onpointerleave = () => {
+      if (picking) mark(null);
+    };
+    screen.addEventListener(
+      'click',
+      (e) => {
+        if (!picking) return;
+        e.preventDefault();
+        e.stopPropagation();
+        choose(e.target.closest('[data-component]')?.dataset.component || 'SafeAreaView');
+      },
+      true
+    );
+    esc = () => {
+      if (!picking) return false;
+      inspect(false);
+      return true;
+    };
+    function renderTree() {
+      mark(null);
+      nodes.replaceChildren();
+      let hiddenDepth = Infinity;
+      hierarchy.forEach(([key, depth], i) => {
+        if (search) {
+          if (!key.toLowerCase().includes(search.toLowerCase())) return;
+        } else if (depth > hiddenDepth) return;
+        hiddenDepth = collapsed.has(key) ? depth : Infinity;
+        const row = box(nodes, 'rn-node');
+        row.style.setProperty('--depth', search ? 0 : depth);
+        if (!search && hierarchy[i + 1]?.[1] > depth) {
+          const fold = button(
+            row,
+            'Toggle ' + key,
+            () => {
+              if (collapsed.has(key)) collapsed.delete(key);
+              else collapsed.add(key);
+              renderTree();
+              nodes.querySelector('[aria-label="Toggle ' + key + '"]').focus({ preventScroll: true });
+            },
+            'down',
+            '',
+            'rn-fold'
+          );
+          fold.setAttribute('aria-expanded', String(!collapsed.has(key)));
+        } else box(row, 'rn-indent');
+        const b = button(row, 'Select ' + key, () => choose(key), '', key);
+        press(b, key === selected);
+        row.onpointerenter = () => {
+          if (!picking) mark(key);
+        };
+        row.onpointerleave = () => {
+          if (!picking) mark(null);
+        };
+      });
+      if (!nodes.childElementCount) box(nodes, 'rn-empty', 'No matches');
+    }
+    const metrics = {};
+    function properties() {
+      detail.replaceChildren();
+      const title = box(detail, 'rn-heading', selected);
+      tool(title, 'View source', () => tab('Sources'), 'M8 6l-6 6 6 6M16 6l6 6-6 6M14 3l-4 18');
+      const list = box(detail, 'rn-scroll rn-props');
+      let groupBody;
+      function prop(name) {
+        return box(groupBody, 'rn-prop', name + ':');
+      }
+      function group(name) {
+        const header = button(
+          list,
+          'Toggle ' + name,
+          () => {
+            if (folds.has(name)) folds.delete(name);
+            else folds.add(name);
+            body.hidden = folds.has(name);
+            header.setAttribute('aria-expanded', String(!body.hidden));
+          },
+          'down',
+          name,
+          'rn-group'
+        );
+        const body = box(list);
+        groupBody = body;
+        body.hidden = folds.has(name);
+        header.setAttribute('aria-expanded', String(!body.hidden));
+      }
+      function picker(name, key, values, cb) {
+        const n = el('select');
+        n.setAttribute('aria-label', name);
+        values.forEach((v) => n.add(new Option(v, v)));
+        n.value = state[key];
+        n.onchange = () => cb(n.value);
+        prop(name).append(n);
+      }
+      function duration(key) {
+        const row = prop(key.toLowerCase());
+        const amount = el('span', 'rn-number', state[key] + 's');
+        const slider = field(
+          row,
+          key,
+          state[key],
+          (val) => {
+            stop();
+            state[key] = Number(val);
+            if (state.stage === key) state.left = state[key];
+            amount.textContent = val + 's';
+            paint();
+          },
+          'range',
+          5,
+          90
+        );
+        slider.onchange = () => log(key + ' duration: ' + state[key] + 's');
+        row.append(amount);
+      }
+      function toggle(name, key) {
+        const n = field(
+          prop(name),
+          name,
+          '',
+          () => {
+            state[key] = n.checked;
+            paint();
+            log(name + ': ' + state[key]);
+          },
+          'checkbox'
+        );
+        n.checked = state[key];
+      }
+      group('props');
+      const groups = {
+        appearance: () => {
+          picker('scene', 'scene', ['Dusk', 'Fjord', 'Rose'], (v) => {
+            state.scene = v;
+            paint();
+            log('Scene: ' + v);
+          });
+          toggle('showRing', 'ring');
+          toggle('showProfile', 'profile');
+        },
+        intervals: () => {
+          picker('mode', 'mode', Object.keys(modes), (v) => {
+            preset(v);
+            detail.querySelector('select').focus({ preventScroll: true });
+          });
+          duration('Work');
+          duration('Rest');
+        },
+        hooks: () => {
+          group('hooks');
+          for (const key of ['phase', 'running', 'remaining', 'round'])
+            metrics[key] = box(prop(key), 'rn-number');
+        }
+      };
+      if (['Landscape', 'ProgressRing', 'Profile', 'SafeAreaView'].includes(selected)) {
+        groups.appearance();
+        groups.hooks();
+      } else {
+        groups.intervals();
+        if (['Countdown', 'Controls'].includes(selected)) groups.hooks();
+        else {
+          group('appearance');
+          groups.appearance();
+          groups.hooks();
+        }
+      }
+      updateMetrics();
+    }
+    function showSource() {
+      source.replaceChildren();
+      const file = box(source, 'rn-heading', 'Focus / ' + selected + '.tsx');
+      button(file, 'Edit props', () => tab('Components'), '', 'Edit props');
+      // Read-only JSX representation of the selected component and its live props.
+      const props = {
+        App: ['user="Shafaex"'],
+        SafeAreaView: ['device="' + state.device + '"'],
+        Landscape: ['scene="' + state.scene + '"'],
+        Profile: ['name="Shafaex"', 'visible={' + state.profile + '}'],
+        ModePicker: ['mode="' + state.mode + '"', 'onChange={setMode}'],
+        FocusTimer: ['mode="' + state.mode + '"', 'work={' + state.Work + '}', 'rest={' + state.Rest + '}'],
+        ProgressRing: ['visible={' + state.ring + '}', 'progress={remaining / duration}'],
+        Countdown: ['phase={phase}', 'seconds={remaining}'],
+        Controls: ['onPress={toggle}', 'onReset={reset}', 'onSkip={skip}']
+      };
+      source.scrollTop = 0;
+      source.scrollLeft = 0;
+      const code = box(source, 'rn-jsx');
+      const index = hierarchy.findIndex(([key]) => key === selected),
+        depth = hierarchy[index][1];
+      let line = 0;
+      function row(text, cls = '') {
+        const n = box(code, 'rn-line');
+        n.append(el('span', '', ++line), el('span', cls, text));
+      }
+      row('import React from "react"', 'rn-keyword');
+      const subtree = [selected];
+      for (let i = index + 1; i < hierarchy.length && hierarchy[i][1] > depth; i++)
+        subtree.push(hierarchy[i][0]);
+      row('import {', 'rn-keyword');
+      row('  ' + subtree.join(', '), 'rn-tag');
+      row('} from "./components"', 'rn-keyword');
+      row('');
+      row('export default function Preview({', 'rn-keyword');
+      row('  phase, remaining, duration, setMode,');
+      row('  toggle, reset, skip');
+      row('}) {', 'rn-keyword');
+      row('  return (');
+      const stack = [];
+      function close() {
+        const item = stack.pop();
+        row(item.pad + '</' + item.name + '>', 'rn-tag');
+      }
+      for (let i = index; i < hierarchy.length; i++) {
+        const [name, level] = hierarchy[i];
+        if (i > index && level <= depth) break;
+        while (stack.length > level - depth) close();
+        const pad = ' '.repeat((level - depth) * 2 + 4),
+          nested = hierarchy[i + 1]?.[1] > level;
+        row(pad + '<' + name, 'rn-tag');
+        for (const attr of props[name]) row(pad + '  ' + attr, 'rn-attr');
+        row(pad + (nested ? '>' : '/>'), 'rn-tag');
+        if (nested) stack.push({ pad, name });
+      }
+      while (stack.length) close();
+      row('  )');
+      row('}');
+    }
+    let running = false,
+      deadline = 0,
+      tickID;
+    function updateMetrics() {
+      if (!metrics.phase) return;
+      const values = {
+        phase: state.stage,
+        running: String(running),
+        remaining: Math.ceil(state.left) + 's',
+        round: String(state.round)
+      };
+      for (const key in values)
+        if (metrics[key].textContent !== values[key]) metrics[key].textContent = values[key];
+    }
+    function paintTime() {
+      const seconds = Math.ceil(state.left);
+      const formatted = [Math.floor(seconds / 60), seconds % 60]
+        .map((n) => String(n).padStart(2, '0'))
+        .join(':');
+      if (value.textContent !== formatted) value.textContent = formatted;
+      arc.style.strokeDashoffset = 100 * (1 - state.left / state[state.stage]);
+      updateMetrics();
+    }
+    function paint() {
+      const scene = focusScene(state.scene);
+      if (scene !== background.firstChild) background.replaceChildren(scene);
+      dial.hidden = !state.ring;
+      profile.hidden = !state.profile;
+      platform.value = state.device;
+      device.classList.toggle('rn-android', state.device === 'Pixel 9');
+      modesUI.forEach((b) => press(b, b.textContent === state.mode));
+      label.textContent = state.stage + ' interval';
+      session.textContent = 'Round ' + String(state.round).padStart(2, '0');
+      const name = running ? 'Pause' : 'Start';
+      start.innerHTML = ico(running ? 'pause' : 'play');
+      start.append(name);
+      start.setAttribute('aria-label', name);
+      paintTime();
+    }
+    function preset(key) {
+      stop();
+      state.mode = key;
+      [state.Work, state.Rest, state.scene] = modes[key];
+      reset();
+      properties();
+      if (activeTab === 'Sources') showSource();
     }
     function stop() {
-      clearInterval(id);
-      id = 0;
+      clearInterval(tickID);
+      running = false;
+    }
+    function play() {
+      if (running) return;
+      deadline = performance.now() + state.left * 1000;
+      running = true;
+      tickID = setInterval(tick, 125);
       paint();
+      log(state.mode + ' · ' + state.stage + ' started');
     }
-    function toggle() {
-      if (id) return stop();
-      end = performance.now() + s.left * 1000;
-      id = setInterval(() => {
-        s.left = (end - performance.now()) / 1000;
-        if (s.left <= 0) next();
-        paint();
-      }, 100);
+    function tick() {
+      state.left = Math.max(0, (deadline - performance.now()) / 1000);
+      if (!state.left) advance(false);
+      else paintTime();
+    }
+    function pause() {
+      if (!running) return;
+      tick();
+      stop();
       paint();
+      log('Paused at ' + value.textContent);
     }
-    for (const k of ['Work', 'Rest']) {
-      const section = box(nav, 'fill');
-      section.style.minWidth = '104px';
-      range(section, k, s[k], 5, 59, (n) => {
-        stop();
-        s[k] = n;
-        if (k === s.stage) s.left = n;
-        paint();
-      });
+    function reset() {
+      stop();
+      state.stage = 'Work';
+      state.left = state.Work;
+      state.round = 1;
+      paint();
+      log(state.mode + ' · ' + state.Work + 's work / ' + state.Rest + 's rest');
     }
-    cleanup = stop;
+    function advance(manual) {
+      state.stage = state.stage === 'Work' ? 'Rest' : 'Work';
+      if (state.stage === 'Work') state.round++;
+      state.left = state[state.stage];
+      deadline = performance.now() + state.left * 1000;
+      paint();
+      log((manual ? 'Skipped to ' : 'Next: ') + state.stage + ' interval');
+    }
+    state.logs.forEach(appendLog);
+    if (!state.logs.length) {
+      log('Focus mounted · Shafaex');
+      log(state.mode + ' · ' + state.Work + 's work / ' + state.Rest + 's rest');
+    }
+    tab('Components');
     paint();
+    cleanup = () => {
+      if (running) pause();
+      clearInterval(clockID);
+      clearTimeout(flashID);
+    };
   }
+
   function excelApp() {
     const wrap = box(viewer, 'col'),
       top = box(wrap, 'bar');
@@ -5554,7 +6121,7 @@ function createDesktop(root, apps, onActive) {
     // Keep the Dock's position stable for the minimize/restore animation.
     const fillScreen =
       expanded &&
-      ['fcp', 'illustrator', 'photoshop', 'figma', 'github'].includes(active?.dataset.tool) &&
+      ['fcp', 'illustrator', 'photoshop', 'figma', 'github', 'react-native'].includes(active?.dataset.tool) &&
       !panel.hidden;
     root.classList.toggle('workspace-full', fillScreen);
     q('.mba-dock-floor').inert = visible && fillScreen;
