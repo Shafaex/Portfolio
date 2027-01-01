@@ -1961,120 +1961,1064 @@ function createDesktop(root, apps, onActive) {
     pick(selected);
     return pick;
   }
-  function mountain(c, w, h) {
-    const r = seed(765);
-    paintRect(c, 0, 0, w, h, gradient(c, 0, 0, 0, h, '#1a1b53', '#7e78b1', '#ffbba8', '#fce6ce', '#6a7395'));
-    for (let i = 0; i < 360; i++) disk(c, w * r(), h * 0.52 * r(), r() * 1.6, '#fff8');
-    disk(c, w * 0.64, h * 0.29, w * 0.062, '#fff7d5');
-    for (let j = 0; j < 8; j++) {
-      const level = h * (0.38 + 0.078 * j);
-      c.fillStyle = gradient(
-        c,
-        0,
-        level - 120,
-        0,
-        level + 95,
-        ['#ab839b', '#8b708c', '#79678b', '#574e78', '#403f68', '#343457', '#242641', '#10132a'][j],
-        j < 4 ? '#f8bcae' : j < 6 ? '#8e7991' : '#25233e'
-      );
+  // Blue Hour is rendered once at document resolution. The editor retains
+  // separate pixel sources so the landscape can be recomposed without downloads.
+  function blueHour() {
+    const random = seed(7242),
+      images = {};
+    function layer(name) {
+      images[name] = surface(1200, 800);
+      return images[name].getContext('2d', { willReadFrequently: true });
+    }
+    function glow(c, x, y, r, color) {
+      const g = c.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, color);
+      g.addColorStop(1, 'transparent');
+      disk(c, x, y, r, g);
+    }
+    // Midpoint displacement makes different silhouettes for each ridge.
+    function contour(a, b, roughness) {
+      const heights = [a];
+      function split(y, z, r, n) {
+        if (!n) {
+          heights.push(z);
+          return;
+        }
+        const m = (y + z) / 2 + (random() - 0.5) * r;
+        split(y, m, r * 0.59, n - 1);
+        split(m, z, r * 0.59, n - 1);
+      }
+      split(a, b, roughness, 11);
+      return heights;
+    }
+    const sky = layer('Sky');
+    paintRect(
+      sky,
+      0,
+      0,
+      1200,
+      800,
+      gradient(sky, 0, 0, 0, 540, '#192d69', '#655da2', '#d584ab', '#ffab8a', '#ffdc9a')
+    );
+    glow(sky, 410, 420, 490, '#ffb0479c');
+    for (let i = 0; i < 440; i++) disk(sky, 1200 * random(), 300 * random(), random() * 1.65, '#fff9');
+    for (let i = 0; i < 84; i++) {
+      const x = random() * 1500 - 200,
+        y = 100 + random() * 300;
+      sky.fillStyle = i % 2 ? '#ffd1ba29' : '#763f8b19';
+      sky.beginPath();
+      sky.ellipse(x, y, random() * 235, random() * 5, -0.074, 0, tau);
+      sky.fill();
+    }
+    const moon = layer('Moon');
+    glow(moon, 411, 274, 252, '#ffdf9677');
+    disk(moon, 411, 274, 139, gradient(moon, 0, 135, 0, 413, '#fffde9', '#ffefa9', '#ffbe80'));
+    moon.clip();
+    for (let i = 0; i < 470; i++) {
+      const x = 411 + random() * 292 - 146,
+        y = 274 + random() * 292 - 146;
+      if (sin(x * 0.053) + sin(y * 0.062) + sin((x + y) * 0.04) > 0.76)
+        disk(moon, x, y, random() * 16, '#e599760c');
+    }
+    const mountains = layer('Ridges');
+    for (const [level, base, offset, top, bottom] of [
+      [321, 64, 1, '#af6485', '#ffce99'],
+      [379, 80, -1, '#7f5189', '#ffb89c'],
+      [433, 72, 2, '#534388', '#ee93a1'],
+      [505, 53, 0, '#30316c', '#a487b3'],
+      [572, 70, 4, '#192650', '#5969a1']
+    ]) {
+      const line = contour(0, 0, 125);
+      mountains.fillStyle = gradient(mountains, 0, level - 60, 0, level + 137, top, bottom);
+      mountains.beginPath();
+      mountains.moveTo(0, 800);
+      for (let x = 0; x <= 1200; x++) {
+        const y = level + base * sin(x * 0.004 + offset) + 22 * cos(x * 0.013 + offset) + line[x];
+        mountains.lineTo(x, y - (level >= 505 ? random() * 10 : 0));
+      }
+      mountains.lineTo(1200, 800);
+      mountains.fill();
+    }
+    const watch = layer('Lookout');
+    const navy = '#101939';
+    function pine(c, x, y, h, color) {
+      c.fillStyle = color;
       c.beginPath();
-      c.moveTo(0, h);
-      for (let x = 0; x <= w; x++) {
-        const y =
-          level +
-          h *
-            (0.098 * sin(x * 0.0047 + 3 * j) +
-              0.027 * sin(x * 0.018 + j * 5) +
-              0.012 * sin(x * 0.041 + j) +
-              0.004 * sin(x * 0.21) +
-              r() * 0.009);
-        c.lineTo(x, y);
-        if (j > 4 && r() < 0.24) {
-          let b = (j - 4) * r() * h * 0.018;
-          c.lineTo(x + 2, y - b);
-          c.lineTo(x + 5, y + 4);
+      c.moveTo(x, y - h);
+      for (const side of [1, -1]) {
+        for (let j = 1; j <= 20; j++) {
+          const t = side > 0 ? j / 20 : (21 - j) / 20;
+          const dx = h * side * (0.014 + 0.154 * t) * (0.4 + random() * 0.68);
+          c.lineTo(x + dx, y - h + t * h * 0.93);
+          c.lineTo(x + dx * 0.33, y - h + (t - 0.038 * side) * h * 0.93);
+        }
+        if (side > 0) {
+          c.lineTo(x + h * 0.017, y);
+          c.lineTo(x - h * 0.017, y);
         }
       }
-      c.lineTo(w, h);
       c.fill();
     }
-    for (let i = 0; i < 100000; i++) {
-      c.fillStyle = r() < 0.5 ? '#fff1' : '#0001';
-      c.fillRect(w * r(), h * r(), 1, 1);
+    const hill = contour(740, 513, 105);
+    for (let x = 0; x < 1200; x++) {
+      const y = hill[Math.round((x / 1200) * 2048)] + 54 * sin(0.005 * x);
+      paintRect(watch, x, y, 1.2, 800 - y, navy);
+      if (random() < 0.36) pine(watch, x, y + 7, random() * (x > 770 && x < 950 ? 31 : 89), navy);
     }
+    watch.translate(852, 340);
+    function beam(x, y, X, Y, width = 5) {
+      watch.strokeStyle = navy;
+      watch.lineWidth = width;
+      watch.beginPath();
+      watch.moveTo(x, y);
+      watch.lineTo(X, Y);
+      watch.stroke();
+    }
+    for (let i = 0; i < 3; i++) {
+      const a = 47 + i * 7,
+        y = i * 68;
+      beam(-a, y, a + 7, y + 68, 4);
+      beam(a, y, -a - 7, y + 68, 4);
+      beam(-a, y, a, y);
+    }
+    for (const sign of [-1, 1]) beam(sign * 46, 0, sign * 71, 240, 9);
+    beam(0, 3, 0, 208, 5);
+    beam(-91, 9, 91, 9, 11);
+    beam(-88, -14, 88, -14, 3);
+    for (let x = -87; x <= 87; x += 14.5) beam(x, -14, x, 7, 2);
+    beam(34, -55, 34, -142, 3);
+    beam(19, -118, 49, -118, 2);
+    beam(28, -130, 40, -130, 2);
+    beam(-37, -52, -37, -97, 4);
+    path(watch, 'M-81 -57L-11 -88L79 -61L74 -55H-81Z', navy);
+    paintRect(watch, -60, -58, 120, 63, navy);
+    paintRect(watch, -55, -53, 110, 34, gradient(watch, 0, -53, 0, -19, '#ff8931', '#ffed8e'));
+    for (let x = -38; x < 55; x += 18) beam(x, -55, x, -18, 3);
+    glow(watch, -14, -35, 76, '#ff9c4170');
+    disk(watch, 34, -142, 3, '#ff7a41');
+    glow(watch, 34, -142, 10, '#f44221aa');
+    watch.resetTransform();
+    for (let j = 0; j < 3; j++)
+      for (let x = -15; x <= 1215; x += 7 + random() * 25) {
+        const side = Math.pow(Math.abs(x - 600) / 600, 4);
+        pine(
+          watch,
+          x,
+          890 - j * 45,
+          60 + random() * 95 + side * (300 + random() * 225),
+          ['#1a2648', '#101832', '#080f24'][j]
+        );
+      }
+    const birds = layer('Birds');
+    for (const [x, y, k] of [
+      [487, 253, 1],
+      [541, 214, 0.72],
+      [578, 239, 0.58],
+      [436, 217, 0.81],
+      [391, 242, 0.52],
+      [618, 196, 0.46],
+      [654, 210, 0.3]
+    ]) {
+      birds.setTransform(k, 0, 0, k, x, y);
+      path(birds, 'M-30 -13Q-6 -11 0 0Q12 -12 31 -9Q9 -7 0 6Q-9 -7 -30 -13', navy);
+    }
+    return images;
   }
   function photoshop() {
-    const s = (sessions.photoshop ??= {
+    const width = 1200,
+      height = 800;
+    const base = (name) => ({ name, x: 0, y: 0, opacity: 100, blend: 'source-over', strokes: [] });
+    const initial = () => ({
+      layers: ['Sky', 'Moon', 'Ridges', 'Lookout', 'Birds'].map((name) => ({ ...base(name), source: name })),
+      selected: 1,
       Exposure: 0,
-      Contrast: 100,
-      Saturation: 100,
+      Contrast: 0,
+      Saturation: 0,
       Temperature: 0,
-      Zoom: 100,
-      enabled: true
+      crop: [0, 0, width, height]
     });
-    const main = box(viewer, 'col'),
-      row = box(main, 'bar');
-    row.append(el('b', '', 'Blue Hour.psd   (RGB/8)'));
-    const area = box(main, 'split responsive'),
-      stage = box(area, 'desk'),
-      canvas = surface(1200, 800),
-      c = canvas.getContext('2d');
-    stage.append(canvas);
-    const side = box(area, 'psprops tight');
-    mountain(c, 1200, 800);
-    function paint() {
-      canvas.style.filter = s.enabled
-        ? 'brightness(' +
-          Math.pow(2, s.Exposure / 100) +
-          ') contrast(' +
-          s.Contrast +
-          '%) saturate(' +
-          s.Saturation +
-          '%) hue-rotate(' +
-          s.Temperature +
-          'deg)'
-        : 'none';
-      canvas.style.transform = 'scale(' + s.Zoom / 100 + ')';
-      pct.textContent = s.Zoom + '%';
-      press(compare, !s.enabled);
+    const state = (sessions.photoshop ??= {
+      images: blueHour(),
+      doc: initial(),
+      past: [],
+      future: [],
+      ink: '#fff4ce',
+      paper: '#162441',
+      size: 26,
+      flow: 100,
+      zoom: 1,
+      dx: 0,
+      dy: 0
+    });
+    const current = () => state.doc.layers[state.doc.selected];
+    const root = box(viewer, 'ps-editor'),
+      options = box(root, 'ps-options'),
+      body = box(root, 'ps-body'),
+      tools = box(body, 'ps-tools'),
+      center = box(body, 'ps-center'),
+      tab = box(center, 'ps-document'),
+      stage = box(center, 'ps-stage'),
+      sheet = box(stage, 'ps-sheet'),
+      foot = box(center, 'ps-foot'),
+      side = box(body, 'ps-side'),
+      panels = box(side, 'ps-tabs'),
+      adjustments = box(side, 'ps-adjustments'),
+      stack = box(side, 'ps-stack');
+    root.tabIndex = -1;
+    const canvas = surface(width, height),
+      ctx = canvas.getContext('2d', { willReadFrequently: true });
+    canvas.setAttribute('aria-label', 'Blue Hour composition');
+    sheet.append(canvas);
+    const marquee = box(sheet, 'ps-crop'),
+      tip = box(stage, 'ps-tip');
+    const scratch = surface(width, height),
+      sc = scratch.getContext('2d');
+    let mode = 'move',
+      original = false,
+      frame = 0,
+      drag = null,
+      pan = false,
+      ratio = 1,
+      crop = null;
+    const icons = {
+      move: 'M3 8h12M6 5 3 8l3 3m6-6 3 3-3 3M9 2v12m-3-9 3-3 3 3m-6 6 3 3 2-2M12 12l10 4-4 2-2 4Z',
+      crop: 'M6 2v16h16M2 6h16v16M10 14 22 2',
+      brush: 'M6 14q-4 0-4 7 7 0 8-4l-4-3ZM7 13 19 2q4-1 2 3L11 16Z',
+      eraser: 'M2 14 14 2l8 8-11 11H9zM7 9l8 8M10 21h12',
+      picker: 'M14 6l4-4 4 4-4 4M12 4l8 8M14 7 4 17l-1 4 4-1L17 10',
+      zoom: 'M20 20l-5-5M3 10a7 7 0 1 1 14 0 7 7 0 1 1-14 0M7 10h6m-3-3v6',
+      redo: 'M16 4l5 5-5 5M21 9H9a5 5 0 0 0 0 10h4',
+      save: 'M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6',
+      trash: 'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',
+      up: 'M5 15l7-7 7 7',
+      reset: 'M5 4v6h6M5 10a8 8 0 1 1 0 6'
+    };
+    function action(p, name, fn, icon = '', label = '', cls = '') {
+      const b = button(p, name, fn, icons[icon] ? '' : icon, label, cls);
+      if (icons[icon]) {
+        b.innerHTML = ico('plus');
+        b.querySelector('path').setAttribute('d', icons[icon]);
+      }
+      b.title = name;
+      return b;
     }
-    const pct = el('span');
-    row.append(pct);
-    const compare = btn(row, 'Original', () => {
-      s.enabled = !s.enabled;
-      paint();
-    });
-    btn(row, 'Reset', () => {
-      delete sessions.photoshop;
-      launch(active);
-    });
-    side.append(el('b', 'row', 'Histogram'));
-    const hist = surface(256, 80),
+    function drop(parent, name, items, value, fn) {
+      const n = el('select');
+      n.setAttribute('aria-label', name);
+      for (const [v, label] of items) {
+        const a = el('option', '', label);
+        a.value = v;
+        n.append(a);
+      }
+      parent.append(n);
+      n.value = value;
+      n.onchange = () => fn(n.value);
+      return n;
+    }
+    // History shares immutable strokes between states. No bitmap copies.
+    function snapshot() {
+      const d = state.doc;
+      state.past.push({ ...d, layers: d.layers.map((a) => ({ ...a })) });
+      if (state.past.length > 32) state.past.shift();
+      state.future.length = 0;
+      if (original) {
+        original = false;
+        fitView();
+      } else syncButtons();
+    }
+    function history(back) {
+      const from = back ? state.past : state.future,
+        to = back ? state.future : state.past;
+      if (!from.length || drag) return;
+      to.push(state.doc);
+      state.doc = from.pop();
+      crop = null;
+      original = false;
+      refresh();
+    }
+    function change(fn) {
+      snapshot();
+      fn();
+      refresh();
+    }
+    function bindEdit(n) {
+      let fresh = true;
+      n.addEventListener(
+        'input',
+        () => {
+          if (fresh) snapshot();
+          fresh = false;
+        },
+        true
+      );
+      n.onchange = n.onblur = () => (fresh = true);
+      return n;
+    }
+    const undo = action(controls, 'Undo', () => history(true), 'undo');
+    const redo = action(controls, 'Redo', () => history(false), 'redo');
+    const compare = action(
+      controls,
+      'Original',
+      () => {
+        original = !original;
+        crop = null;
+        settings();
+        fitView();
+        schedule();
+      },
+      'eye'
+    );
+    action(
+      controls,
+      'Export PNG',
+      () => {
+        render();
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          const link = el('a');
+          link.href = URL.createObjectURL(blob);
+          link.download = 'Blue Hour.png';
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+        });
+      },
+      'save'
+    );
+    function syncButtons() {
+      undo.disabled = !state.past.length;
+      redo.disabled = !state.future.length;
+      press(compare, original);
+    }
+    const buttons = {},
+      shortcuts = {};
+    for (const [id, key, name] of [
+      ['move', 'V', 'Move'],
+      ['crop', 'C', 'Crop'],
+      ['picker', 'I', 'Eyedropper'],
+      ['brush', 'B', 'Brush'],
+      ['eraser', 'E', 'Eraser'],
+      ['type', 'T', 'Type'],
+      ['hand', 'H', 'Hand'],
+      ['zoom', 'Z', 'Zoom']
+    ]) {
+      shortcuts[key.toLowerCase()] = id;
+      buttons[id] = action(tools, name + ' (' + key + ')', () => choose(id), id);
+    }
+    const paints = box(tools, 'ps-paints');
+    const color = (key, name) =>
+      field(
+        paints,
+        name,
+        state[key],
+        (v) => {
+          state[key] = v;
+        },
+        'color'
+      );
+    const paper = color('paper', 'Background color'),
+      ink = color('ink', 'Foreground color');
+    function swap() {
+      [state.ink, state.paper] = [state.paper, state.ink];
+      ink.value = state.ink;
+      paper.value = state.paper;
+    }
+    action(paints, 'Swap colors', swap, 'redo');
+    const context = box(options, 'ps-context');
+    action(
+      options,
+      'Reset',
+      () => {
+        mode = 'move';
+        crop = null;
+        state.zoom = 1;
+        state.dx = state.dy = 0;
+        change(() => (state.doc = initial()));
+      },
+      'reset'
+    );
+    const toggle = action(
+      options,
+      'Toggle panels',
+      () => {
+        press(toggle, !root.classList.toggle('ps-wide'));
+      },
+      'right'
+    );
+    press(toggle, true);
+    function choose(id) {
+      mode = id;
+      crop = null;
+      original = false;
+      root.focus({ preventScroll: true });
+      refresh();
+    }
+    function settings() {
+      context.replaceChildren();
+      stage.dataset.toolMode = mode;
+      for (const [key, b] of Object.entries(buttons)) press(b, mode === key);
+      const a = current();
+      box(context, 'ps-name', buttons[mode].title.split(' (')[0]);
+      if (mode === 'brush' || mode === 'eraser') {
+        for (const [key, name, min, max] of [
+          ['size', 'Size', 1, 240],
+          ['flow', 'Opacity', 1, 100]
+        ]) {
+          const row = el('label', 'ps-tool-field', name);
+          context.append(row);
+          const n = field(
+            row,
+            'Brush ' + name.toLowerCase(),
+            state[key],
+            (v) => (state[key] = clamp(+v, min, max)),
+            'number',
+            min,
+            max
+          );
+          n.onblur = () => (n.value = state[key]);
+          row.append(key === 'size' ? 'px' : '%');
+        }
+      } else if (mode === 'crop') {
+        box(context, 'ps-hint', 'Drag to crop');
+        action(context, 'Cancel crop', () => choose('move'), 'close');
+        action(context, 'Apply crop', applyCrop, 'check').disabled = !crop;
+      } else if (mode === 'move') {
+        const row = el('label', 'ps-auto', 'Auto-select');
+        context.append(row);
+        const n = el('input');
+        n.type = 'checkbox';
+        n.checked = state.auto ?? true;
+        n.onchange = () => (state.auto = n.checked);
+        row.prepend(n);
+        box(context, 'ps-hint', a.name);
+        const looks = {
+          'Blue Hour': [0, 0, 0, 0],
+          'Golden Hour': [18, 8, 22, 42],
+          Moonlight: [-35, 12, -25, -38],
+          Mono: [10, 14, -100, 0]
+        };
+        const fields = Object.keys(sliders);
+        const look = Object.keys(looks).find((key) => fields.every((k, i) => looks[key][i] === state.doc[k]));
+        const menu = drop(
+          context,
+          'Color preset',
+          [['', 'Custom'], ...Object.keys(looks).map((k) => [k, k])],
+          look || '',
+          (value) => {
+            if (value) change(() => fields.forEach((k, i) => (state.doc[k] = looks[value][i])));
+          }
+        );
+        menu.firstChild.disabled = true;
+        menu.className = 'ps-look';
+      } else if (mode === 'type' && a.text !== undefined) {
+        bindEdit(
+          field(context, 'Edit text', a.text, (v) => {
+            a.text = v;
+            schedule();
+            thumbnail(a);
+          })
+        ).maxLength = 55;
+        drop(
+          context,
+          'Font family',
+          ['Helvetica Neue', 'Georgia', 'Menlo'].map((x) => [x, x]),
+          a.font,
+          (v) => change(() => (a.font = v))
+        );
+        const size = bindEdit(
+          field(
+            context,
+            'Font size',
+            a.size,
+            (v) => {
+              a.size = clamp(+v, 8, 240);
+              schedule();
+              thumbnail(a);
+            },
+            'number',
+            8,
+            240
+          )
+        );
+        size.onblur = () => (size.value = a.size);
+        bindEdit(
+          field(
+            context,
+            'Text color',
+            a.color,
+            (v) => {
+              a.color = v;
+              schedule();
+              thumbnail(a);
+            },
+            'color'
+          )
+        );
+      } else if (mode === 'zoom' || mode === 'hand') {
+        action(context, 'Actual pixels', () => magnify(1 / ratio), '', '100%');
+        action(context, 'Fit on screen', () => magnify(0), '', 'Fit on Screen');
+      } else box(context, 'ps-hint', mode === 'type' ? 'Click the image to add text' : 'Sample all layers');
+    }
+    action(foot, 'Zoom out', () => magnify(0.8), 'minus');
+    const percentage = action(foot, 'Fit image', () => magnify(0), '', '100%');
+    action(foot, 'Zoom in', () => magnify(1.25), 'plus');
+    const sizeLabel = box(foot, 'ps-dimensions');
+    box(foot, 'ps-hint', 'RGB/8');
+    const propertiesTab = action(panels, 'Adjustments', () => setTab(false), '', 'Adjustments');
+    const layersTab = action(panels, 'Layers', () => setTab(true), '', 'Layers');
+    function setTab(layers) {
+      root.classList.toggle('ps-layers-only', layers);
+      press(propertiesTab, !layers);
+      press(layersTab, layers);
+    }
+    function revealLayers() {
+      root.classList.remove('ps-wide');
+      press(toggle, true);
+      if (!expanded) setTab(true);
+    }
+    const hist = surface(256, 76),
       hc = hist.getContext('2d');
-    hist.className = 'hist';
-    side.append(hist);
-    const data = c.getImageData(0, 0, 1200, 800).data;
-    hc.globalCompositeOperation = 'screen';
-    for (let j = 0; j < 3; j++) {
-      const counts = Array(256).fill(0);
-      for (let i = j; i < data.length; i += 16) counts[data[i]]++;
-      hc.fillStyle = ['#e2575f', '#49c671', '#497ee5'][j];
-      counts.forEach((n, k) => hc.fillRect(k, 80, 1, -Math.sqrt(n) * 1.72));
+    hist.setAttribute('aria-label', 'RGB histogram');
+    adjustments.append(hist);
+    const sliders = {};
+    for (const [name, limit] of [
+      ['Exposure', 150],
+      ['Contrast', 100],
+      ['Saturation', 100],
+      ['Temperature', 100]
+    ]) {
+      const pair = el('label', 'ps-slider', name);
+      adjustments.append(pair);
+      const out = el('output');
+      pair.append(out);
+      const n = bindEdit(
+        field(
+          pair,
+          name,
+          0,
+          (v) => {
+            state.doc[name] = +v;
+            out.value = format(name, +v);
+            if (mode === 'move') settings();
+            schedule();
+          },
+          'range',
+          -limit,
+          limit
+        )
+      );
+      sliders[name] = { n, out };
+      n.ondblclick = () => change(() => (state.doc[name] = 0));
     }
-    side.append(el('b', 'row', 'Adjustments'));
-    for (const [k, a, b] of [
-      ['Exposure', -110, 110],
-      ['Contrast', 20, 190],
-      ['Saturation', 0, 220],
-      ['Temperature', -65, 65],
-      ['Zoom', 65, 195]
-    ])
-      range(side, k, s[k], a, b, (v) => {
-        s[k] = v;
-        if (k !== 'Zoom') s.enabled = true;
-        paint();
+    function format(k, v) {
+      return (v > 0 ? '+' : '') + (k === 'Exposure' ? (v / 100).toFixed(2) : v);
+    }
+    box(stack, 'ps-layer-title', 'Layers');
+    const mix = box(stack, 'ps-mix');
+    const blend = drop(
+      mix,
+      'Blend mode',
+      [
+        ['source-over', 'Normal'],
+        ['multiply', 'Multiply'],
+        ['screen', 'Screen'],
+        ['overlay', 'Overlay'],
+        ['soft-light', 'Soft Light'],
+        ['difference', 'Difference']
+      ],
+      current().blend,
+      (v) => change(() => (current().blend = v))
+    );
+    const alphaLabel = el('label', '', 'Opacity');
+    mix.append(alphaLabel);
+    const alpha = bindEdit(
+      field(
+        alphaLabel,
+        'Layer opacity',
+        100,
+        (v) => {
+          current().opacity = clamp(+v, 0, 100);
+          schedule();
+        },
+        'number',
+        0,
+        100
+      )
+    );
+    alphaLabel.append('%');
+    alpha.onblur = () => (alpha.value = current().opacity);
+    const list = box(stack, 'ps-list'),
+      bar = box(stack, 'ps-actions');
+    function reorder(step) {
+      const d = state.doc,
+        i = d.selected;
+      if (!d.layers[i + step]) return;
+      change(() => {
+        d.layers.splice(i + step, 0, ...d.layers.splice(i, 1));
+        d.selected += step;
       });
-    paint();
+    }
+    const up = action(bar, 'Bring forward', () => reorder(1), 'up');
+    const down = action(bar, 'Send backward', () => reorder(-1), 'down');
+    function insert(a) {
+      state.doc.selected = state.doc.layers.push(a) - 1;
+      revealLayers();
+    }
+    action(
+      bar,
+      'New layer',
+      () => change(() => insert(base('Layer ' + (state.doc.layers.length + 1)))),
+      'plus'
+    );
+    const trash = action(
+      bar,
+      'Delete layer',
+      () => {
+        const d = state.doc;
+        if (d.layers.length > 1)
+          change(() => {
+            d.layers.splice(d.selected, 1);
+            d.selected = Math.min(d.layers.length - 1, d.selected);
+          });
+      },
+      'trash'
+    );
+    const thumbnails = new Map();
+    function thumbnail(a) {
+      const n = thumbnails.get(a);
+      if (!n) return;
+      const c = n.getContext('2d');
+      c.clearRect(0, 0, n.width, n.height);
+      c.drawImage(pixels(a), 0, 0, n.width, n.height);
+    }
+    function layerList() {
+      const d = state.doc;
+      up.disabled = d.selected === d.layers.length - 1;
+      down.disabled = d.selected === 0;
+      trash.disabled = d.layers.length <= 1;
+      blend.value = current().blend;
+      alpha.value = current().opacity;
+      const old = list.scrollTop;
+      list.replaceChildren();
+      thumbnails.clear();
+      for (let i = d.layers.length - 1; i >= 0; i--) {
+        const a = d.layers[i],
+          line = box(list, 'ps-row');
+        line.classList.toggle('ps-selected', i === d.selected);
+        const eye = action(
+          line,
+          (a.hidden ? 'Show ' : 'Hide ') + a.name,
+          () => change(() => (a.hidden = !a.hidden)),
+          'eye'
+        );
+        eye.classList.toggle('ps-off', !!a.hidden);
+        const b = action(
+          line,
+          'Select ' + a.name,
+          () => {
+            d.selected = i;
+            original = false;
+            refresh();
+          },
+          '',
+          a.name
+        );
+        if (i === d.selected) b.setAttribute('aria-current', 'true');
+        const n = surface(60, 40);
+        thumbnails.set(a, n);
+        b.prepend(n);
+        thumbnail(a);
+      }
+      list.scrollTop = old;
+      const row = list.querySelector('.ps-selected');
+      if (row.offsetTop < list.scrollTop) list.scrollTop = row.offsetTop;
+      else if (row.offsetTop + row.offsetHeight > list.scrollTop + list.clientHeight)
+        list.scrollTop = row.offsetTop + row.offsetHeight - list.clientHeight;
+    }
+    function pixels(a) {
+      const src = state.images[a.source];
+      if (src && !a.strokes.length) return src;
+      sc.clearRect(0, 0, width, height);
+      if (src) sc.drawImage(src, 0, 0);
+      if (a.text !== undefined) {
+        sc.fillStyle = a.color;
+        sc.font = 'bold ' + a.size + 'px "' + a.font + '"';
+        sc.textBaseline = 'top';
+        sc.fillText(a.text, 0, 0, width);
+      }
+      sc.lineCap = sc.lineJoin = 'round';
+      for (const line of a.strokes) {
+        sc.globalCompositeOperation = line.erase ? 'destination-out' : 'source-over';
+        sc.globalAlpha = line.flow / 100;
+        sc.lineWidth = line.size;
+        sc.strokeStyle = line.ink;
+        sc.beginPath();
+        sc.moveTo(line.points[0], line.points[1]);
+        sc.lineTo(line.points[0] + 0.01, line.points[1]);
+        for (let i = 2; i < line.points.length; i += 2) sc.lineTo(line.points[i], line.points[i + 1]);
+        sc.stroke();
+      }
+      sc.globalAlpha = 1;
+      sc.globalCompositeOperation = 'source-over';
+      return scratch;
+    }
+    const before = initial(),
+      doc = () => (original ? before : state.doc);
+    // Preview, histogram, sampler and download share the same graded pixels.
+    function render() {
+      const d = doc(),
+        [x, y, w, h] = d.crop;
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      ctx.clearRect(0, 0, w, h);
+      for (const a of d.layers) {
+        if (a.hidden) continue;
+        ctx.globalAlpha = a.opacity / 100;
+        ctx.globalCompositeOperation = a.blend;
+        ctx.drawImage(pixels(a), a.x - x, a.y - y);
+      }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+      const image = ctx.getImageData(0, 0, w, h),
+        rgb = image.data;
+      if (d.Exposure || d.Contrast || d.Saturation || d.Temperature) {
+        const contrast = 1 + d.Contrast * 0.009,
+          scale = 2 ** (d.Exposure / 100) * contrast,
+          offset = 128 * (1 - contrast),
+          warm = d.Temperature * 0.6,
+          sat = 1 + d.Saturation / 100;
+        for (let i = 0; i < rgb.length; i += 4) {
+          const r = rgb[i],
+            g = rgb[i + 1],
+            b = rgb[i + 2];
+          const grey = (0.213 * r + 0.715 * g + 0.072 * b) * (1 - sat) * scale + offset;
+          rgb[i] = r * sat * scale + grey + warm;
+          rgb[i + 1] = g * sat * scale + grey;
+          rgb[i + 2] = b * sat * scale + grey - warm;
+        }
+        ctx.putImageData(image, 0, 0);
+      }
+      hc.clearRect(0, 0, 256, 76);
+      hc.globalCompositeOperation = 'screen';
+      for (let ch = 0; ch < 3; ch++) {
+        const bins = new Uint32Array(256);
+        for (let i = 0; i < rgb.length; i += 28) if (rgb[i + 3]) bins[rgb[i + ch]]++;
+        hc.fillStyle = ['#e34453', '#34bd5a', '#377afa'][ch];
+        const factor = 32 / Math.sqrt((w * h) / 1792);
+        bins.forEach((count, j) => hc.fillRect(j, 76, 1, -Math.sqrt(count) * factor));
+      }
+    }
+    function schedule() {
+      if (!frame)
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          render();
+        });
+    }
+    function fitView() {
+      syncButtons();
+      const [, , w, h] = doc().crop,
+        W = stage.clientWidth,
+        H = stage.clientHeight;
+      if (!W || !H) return;
+      ratio = Math.max(0.04, Math.min((W - 30) / w, (H - 32) / h)) * state.zoom;
+      state.dx = clamp(state.dx, (-w * ratio) / 2, (w * ratio) / 2);
+      state.dy = clamp(state.dy, (-h * ratio) / 2, (h * ratio) / 2);
+      Object.assign(sheet.style, {
+        width: w * ratio + 'px',
+        height: h * ratio + 'px',
+        left: W / 2 + state.dx + 'px',
+        top: H / 2 + state.dy + 'px'
+      });
+      percentage.textContent = Math.round(ratio * 100) + '%';
+      tab.textContent =
+        'Blue Hour.psd @ ' +
+        percentage.textContent +
+        ' (' +
+        (original ? 'Original' : current().name) +
+        ', RGB/8)';
+      sizeLabel.textContent = w + ' × ' + h + ' px';
+      drawCrop();
+    }
+    function magnify(f) {
+      if (!f) {
+        state.zoom = 1;
+        state.dx = state.dy = 0;
+      } else {
+        const next = clamp(state.zoom * f, 0.3, 10);
+        state.dx *= next / state.zoom;
+        state.dy *= next / state.zoom;
+        state.zoom = next;
+      }
+      fitView();
+    }
+    function refresh() {
+      if (stack.contains(document.activeElement) || context.contains(document.activeElement))
+        root.focus({ preventScroll: true });
+      for (const [k, { n, out }] of Object.entries(sliders)) {
+        n.value = state.doc[k];
+        out.value = format(k, state.doc[k]);
+      }
+      settings();
+      layerList();
+      fitView();
+      schedule();
+    }
+    function drawCrop() {
+      marquee.hidden = !crop || original;
+      if (!crop) return;
+      const [x, y] = state.doc.crop;
+      Object.assign(marquee.style, {
+        left: (crop[0] - x) * ratio + 'px',
+        top: (crop[1] - y) * ratio + 'px',
+        width: crop[2] * ratio + 'px',
+        height: crop[3] * ratio + 'px'
+      });
+    }
+    function applyCrop() {
+      if (!crop || crop[2] < 8 || crop[3] < 8) return;
+      snapshot();
+      state.doc.crop = crop;
+      choose('move');
+      magnify(0);
+    }
+    function coords(e) {
+      const b = sheet.getBoundingClientRect(),
+        [x, y, w, h] = doc().crop;
+      return [
+        x + Math.round(((e.clientX - b.left) * w) / b.width),
+        y + Math.round(((e.clientY - b.top) * h) / b.height)
+      ];
+    }
+    function hit(x, y) {
+      return state.doc.layers.findLastIndex((a) => {
+        if (a.hidden || !a.opacity || x < a.x || y < a.y || x >= a.x + width || y >= a.y + height)
+          return false;
+        return (
+          pixels(a)
+            .getContext('2d')
+            .getImageData(x - a.x, y - a.y, 1, 1).data[3] > 90
+        );
+      });
+    }
+    function sample(x, y) {
+      const [cx, cy] = doc().crop;
+      const data = ctx.getImageData(x - cx, y - cy, 1, 1).data;
+      if (data[3])
+        ink.value = state.ink =
+          '#' + Array.from(data.slice(0, 3), (v) => v.toString(16).padStart(2, '0')).join('');
+    }
+    stage.onpointerdown = (e) => {
+      if (drag || e.button !== 0) return;
+      e.preventDefault();
+      root.focus({ preventScroll: true });
+      const kind = pan ? 'hand' : mode;
+      if (kind === 'zoom') {
+        magnify(e.altKey ? 0.8 : 1.25);
+        return;
+      }
+      if (original && kind !== 'hand') {
+        original = false;
+        fitView();
+        render();
+      }
+      const [x, y] = coords(e),
+        [cx, cy, w, h] = doc().crop;
+      if (kind !== 'hand' && (x < cx || y < cy || x >= cx + w || y >= cy + h)) return;
+      if (kind === 'picker' || (e.altKey && kind === 'brush')) {
+        sample(x, y);
+        return;
+      }
+      if (kind === 'type') {
+        const target = hit(x, y);
+        if (state.doc.layers[target]?.text !== undefined) state.doc.selected = target;
+        else {
+          snapshot();
+          insert({
+            ...base('Type'),
+            text: 'Blue Hour',
+            x: Math.min(x, cx + Math.max(0, w - 360)),
+            y: Math.min(y, cy + Math.max(0, h - 84)),
+            color: state.ink,
+            font: 'Helvetica Neue',
+            size: 72
+          });
+        }
+        refresh();
+        context.querySelector('input').select();
+        return;
+      }
+      if (kind === 'move' && (state.auto ?? true)) {
+        const i = hit(x, y);
+        if (i >= 0 && i !== state.doc.selected) {
+          state.doc.selected = i;
+          refresh();
+        }
+      }
+      let a = current();
+      drag = {
+        id: e.pointerId,
+        kind,
+        x,
+        y,
+        left: a.x,
+        top: a.y,
+        dx: state.dx - e.clientX,
+        dy: state.dy - e.clientY
+      };
+      stage.setPointerCapture(e.pointerId);
+      if (kind === 'crop') {
+        crop = null;
+        drawCrop();
+        settings();
+      }
+      if (kind === 'brush' || kind === 'eraser') {
+        snapshot();
+        if (a.hidden) {
+          insert(base('Paint'));
+          a = current();
+          layerList();
+        }
+        drag.line = {
+          erase: kind === 'eraser',
+          size: state.size,
+          flow: state.flow,
+          ink: state.ink,
+          points: [x - a.x, y - a.y]
+        };
+        a.strokes = [...a.strokes, drag.line];
+        schedule();
+      }
+    };
+    stage.onpointermove = (e) => {
+      if (mode === 'brush' || mode === 'eraser') {
+        const rect = stage.getBoundingClientRect();
+        Object.assign(tip.style, {
+          width: Math.max(3, state.size * ratio) + 'px',
+          left: e.clientX - rect.x + 'px',
+          top: e.clientY - rect.y + 'px'
+        });
+      }
+      const d = drag;
+      if (!d || e.pointerId !== d.id) return;
+      if (d.kind === 'hand') {
+        state.dx = d.dx + e.clientX;
+        state.dy = d.dy + e.clientY;
+        fitView();
+        return;
+      }
+      const [x, y] = coords(e),
+        a = current();
+      if (d.kind === 'crop') {
+        const [cx, cy, w, h] = state.doc.crop,
+          X = clamp(x, cx, cx + w),
+          Y = clamp(y, cy, cy + h);
+        crop = [Math.min(X, d.x), Math.min(Y, d.y), Math.abs(d.x - X), Math.abs(d.y - Y)];
+        drawCrop();
+        return;
+      }
+      if (d.kind === 'move') {
+        if (!d.changed) {
+          snapshot();
+          d.changed = true;
+        }
+        a.x = clamp(d.left + x - d.x, 1 - width, width - 1);
+        a.y = clamp(d.top + y - d.y, 1 - height, height - 1);
+      } else if (d.line) d.line.points.push(x - a.x, y - a.y);
+      schedule();
+    };
+    function finish(e) {
+      if (!drag || drag.id !== e.pointerId) return;
+      drag = null;
+      if (crop && (crop[2] < 8 || crop[3] < 8)) crop = null;
+      if (mode === 'crop') settings();
+      drawCrop();
+      thumbnail(current());
+    }
+    stage.onpointerup = stage.onlostpointercapture = finish;
+    stage.onwheel = (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        magnify(Math.exp(-e.deltaY * 0.008));
+      }
+    };
+    function keys(e) {
+      if (drag || e.altKey) return;
+      if (e.target.closest('input,select,textarea')) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          root.focus({ preventScroll: true });
+        }
+        return;
+      }
+      const k = e.key.toLowerCase();
+      if (e.ctrlKey || e.metaKey) {
+        if (k === 'z') {
+          e.preventDefault();
+          history(!e.shiftKey);
+        }
+        if (k === '0') {
+          e.preventDefault();
+          magnify(0);
+        }
+        return;
+      }
+      if (k === ' ' && !e.target.closest('button')) {
+        e.preventDefault();
+        pan = true;
+        return;
+      }
+      if (k === 'enter' && crop) {
+        e.preventDefault();
+        applyCrop();
+        return;
+      }
+      if (shortcuts[k] && !e.repeat) {
+        e.preventDefault();
+        choose(shortcuts[k]);
+        return;
+      }
+      if (k === 'x') swap();
+      if (k === '[' || k === ']') {
+        state.size = clamp(state.size + (k === '[' ? -5 : 5), 1, 240);
+        settings();
+      }
+      if (k.startsWith('arrow')) {
+        e.preventDefault();
+        if (!e.repeat) snapshot();
+        const step = e.shiftKey ? 10 : 1;
+        current().x += step * ((k === 'arrowright') - (k === 'arrowleft'));
+        current().y += step * ((k === 'arrowdown') - (k === 'arrowup'));
+        fitView();
+        schedule();
+      }
+    }
+    function release(e) {
+      if (e.key === ' ' || e.type === 'blur') pan = false;
+    }
+    esc = () => {
+      if (crop || original || mode === 'crop') {
+        choose('move');
+        return true;
+      }
+      return false;
+    };
+    const observer = new ResizeObserver(fitView);
+    observer.observe(stage);
+    panel.addEventListener('keydown', keys);
+    window.addEventListener('keyup', release);
+    window.addEventListener('blur', release);
+    setTab(false);
+    refresh();
+    root.focus({ preventScroll: true });
+    cleanup = () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      panel.removeEventListener('keydown', keys);
+      window.removeEventListener('keyup', release);
+      window.removeEventListener('blur', release);
+    };
   }
   // Render the three parallax layers once instead of drawing thousands of
   // windows again for every frame and every thumbnail in the timeline.
@@ -3500,9 +4444,10 @@ function createDesktop(root, apps, onActive) {
     launchers[tool](tool);
   }
   function update() {
-    // Give Final Cut and Illustrator the whole simulated display below its menu bar.
+    // Give the creative apps the whole simulated display below its menu bar.
     // Keep the Dock's position stable for the minimize/restore animation.
-    const fillScreen = expanded && ['fcp', 'illustrator'].includes(active?.dataset.tool) && !panel.hidden;
+    const fillScreen =
+      expanded && ['fcp', 'illustrator', 'photoshop'].includes(active?.dataset.tool) && !panel.hidden;
     root.classList.toggle('workspace-full', fillScreen);
     q('.mba-dock-floor').inert = visible && fillScreen;
     panel.classList.toggle('big', expanded);
