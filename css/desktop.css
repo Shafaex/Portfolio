@@ -2823,3 +2823,307 @@
     height: 53px;
   }
 }
+
+/* Figma: keep the canvas tools at screen scale while zooming the frame. */
+#mba-desktop [data-app='figma'] .stage {
+  outline: none;
+  background: var(--sheet);
+}
+#mba-desktop [data-app='figma'] .present .stage {
+  background: light-dark(#eee, #171717);
+}
+#mba-desktop [data-app='figma'] .side {
+  padding: 0 9px;
+  overflow: hidden;
+  font-size: 11px;
+}
+#mba-desktop [data-app='figma'] .side > *:not(.fg-scroll) {
+  flex: none;
+}
+#mba-desktop .fg-scroll {
+  position: relative;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  flex: 1;
+}
+#mba-desktop .fg-file .section,
+#mba-desktop [data-app='figma'] .inspect .section {
+  margin-top: 3px;
+  padding-top: 3px;
+}
+#mba-desktop [data-app='figma'] .inspect .section {
+  margin-inline: 0;
+  padding-inline: 0;
+}
+#mba-desktop [data-app='figma'] .side .row,
+#mba-desktop [data-app='figma'] .side .tabbar {
+  min-height: 28px;
+}
+#mba-desktop [data-app='figma'] .inspect .row:has(select) {
+  display: flex;
+  padding-top: 0;
+}
+#mba-desktop [data-app='figma'] .inspect .row:has(select) select {
+  width: 0;
+  flex: 1.5;
+}
+#mba-desktop [data-app='figma'] .side .ctl {
+  padding: 3px 5px;
+  min-height: 21px;
+  cursor: pointer;
+}
+#mba-desktop [data-app='figma'] .side .ctl:disabled {
+  cursor: default;
+}
+#mba-desktop .fg-file .fg-scroll .row {
+  min-height: 23px;
+  border-radius: 5px;
+  gap: 1px;
+}
+#mba-desktop .fg-file .layer {
+  flex: 1;
+}
+#mba-desktop .fg-file .layer span,
+#mba-desktop .fg-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#mba-desktop .fg-file .fg-active {
+  background: var(--picked);
+}
+#mba-desktop .fg-hidden .layer {
+  opacity: 0.5;
+}
+#mba-desktop .fg-actions {
+  justify-content: space-between;
+  border-top: 1px solid var(--rule);
+}
+#mba-desktop .fg-actions svg,
+#mba-desktop .fg-align svg,
+#mba-desktop .fg-file .row .layer + .ctl svg {
+  width: 13px;
+  height: 13px;
+}
+#mba-desktop .fg-file .fg-frames,
+#mba-desktop .fg-align {
+  display: flex;
+  gap: 5px;
+  margin: 3px 1px 6px;
+}
+#mba-desktop .fg-file .fg-frames .ctl,
+#mba-desktop .fg-assets .ctl,
+#mba-desktop .fg-scroll .fg-target {
+  padding: 0;
+  min-width: 0;
+  border-radius: 4px;
+}
+#mba-desktop .fg-file .fg-frames .ctl {
+  flex: 1;
+}
+#mba-desktop .fg-file canvas,
+#mba-desktop .fg-target canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+#mba-desktop .fg-frames .ctl[aria-pressed='true'] {
+  outline: 1.5px solid var(--blue);
+  outline-offset: 1px;
+}
+#mba-desktop .fg-assets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+#mba-desktop .fg-align {
+  justify-content: space-between;
+  gap: 1px;
+}
+#mba-desktop .side .fg-align .ctl {
+  flex: 1;
+  min-width: 0;
+  padding: 2px;
+}
+#mba-desktop .fg-target,
+#mba-desktop .fg-play,
+#mba-desktop .fg-export {
+  margin-top: 9px;
+  width: 100%;
+}
+#mba-desktop .fg-scroll .fg-play,
+#mba-desktop .fg-scroll .fg-export {
+  padding: 6px;
+}
+#mba-desktop .fg-scroll .fg-export {
+  border: 1px solid var(--rule);
+}
+#mba-desktop .fg-scroll input[type='color'] {
+  margin-left: auto;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+#mba-desktop .fg-scroll input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+#mba-desktop .fg-scroll input[type='color']::-webkit-color-swatch {
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+#mba-desktop .fg-scroll input[aria-label='Hex color'] {
+  width: 72px;
+}
+#mba-desktop .fg-scroll .swatches {
+  padding: 2px;
+}
+#mba-desktop [data-app='figma'] .toolbox {
+  bottom: 11px;
+  padding: 5px;
+  gap: 3px;
+  border-radius: 13px;
+}
+#mba-desktop [data-app='figma'] .toolbox .ctl {
+  cursor: pointer;
+  flex: 1 1 29px;
+}
+#mba-desktop [data-app='figma'] .toolbox .fg-zoom {
+  width: 40px;
+  flex: none;
+  font-size: 10.5px;
+}
+#mba-desktop [data-app='figma'] .toolbox .ctl:first-child svg {
+  fill: currentColor;
+}
+#mba-desktop .fg-badge {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 6px);
+  transform: translateX(-50%);
+  background: #0c8ce9;
+  color: white;
+  border-radius: 3px;
+  font:
+    500 10px/15px -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  padding: 0 4px;
+  white-space: nowrap;
+}
+#mba-desktop .fg-links .ctl {
+  position: absolute;
+  min-height: 0;
+  padding: 0;
+  cursor: pointer;
+  background: #0c8ce92b;
+  outline: 1px solid var(--blue);
+  border-radius: 2px;
+}
+#mba-desktop .present .fg-links .ctl {
+  outline: none;
+  background: transparent;
+}
+#mba-desktop .present .fg-links .ctl:focus-visible {
+  outline: 2px solid #0c8ce9;
+  outline-offset: 3px;
+}
+#mba-desktop .fg-guide {
+  position: absolute;
+  background: #ff3860;
+  pointer-events: none;
+}
+#mba-desktop .fg-x {
+  width: 1px;
+  top: -20px;
+  bottom: -20px;
+}
+#mba-desktop .fg-y {
+  height: 1px;
+  left: -20px;
+  right: -20px;
+}
+#mba-desktop .big[data-app='figma'] .side {
+  font-size: 11.5px;
+}
+#mba-desktop .big[data-app='figma'] .side .row {
+  min-height: 29px;
+}
+#mba-desktop .big[data-app='figma'] .toolbox .ctl:not(.fg-zoom) {
+  height: 33px;
+  width: 33px;
+}
+#mba-desktop [data-app='figma'] .side.pop {
+  display: flex;
+}
+#mba-desktop [data-app='figma'] .present .side {
+  display: none;
+}
+@container (max-width:740px) {
+  #mba-desktop [data-app='figma'] .side .row {
+    min-height: 25px;
+  }
+  #mba-desktop [data-app='figma'] .toolbox {
+    gap: 1px;
+    padding: 4px;
+  }
+  #mba-desktop [data-app='figma'] .toolbox .ctl:not(.fg-zoom) {
+    width: 25px;
+  }
+  #mba-desktop [data-app='figma'] .toolbox hr {
+    margin-inline: 1px;
+  }
+  #mba-desktop .fg-align svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+#mba-desktop .fg-badge.fg-above {
+  top: auto;
+  bottom: calc(100% + 5px);
+}
+#mba-desktop .artboard .fg-inline {
+  position: absolute;
+  z-index: 2;
+  padding: 0;
+  border: none;
+  outline: 1.5px solid var(--blue);
+  border-radius: 0;
+  background: transparent;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#mba-desktop [data-app='figma']:not(.big) .side .row {
+  min-height: 24px;
+}
+#mba-desktop [data-app='figma'] .fg-scroll .fg-active .ctl {
+  color: var(--ink);
+}
+#mba-desktop [data-app='figma'] .fg-file .fg-scroll .row {
+  min-height: 23px;
+}
+#mba-desktop [data-app='figma'] .fg-scroll .row:has(select) {
+  padding-block: 2px;
+}
+#mba-desktop [data-app='figma'] .fg-scroll .pair input {
+  padding-block: 4px;
+}
+#mba-desktop [data-app='figma'] .toolbox .ctl:disabled {
+  cursor: default;
+}
+
+#mba-desktop .present .fg-links .ctl:hover {
+  background: #ffffff1f;
+}
+#mba-desktop .fg-scroll label.row {
+  cursor: pointer;
+}
+#mba-desktop .fg-scroll label.row input {
+  margin: 0;
+  width: 13px;
+  height: 13px;
+}
