@@ -232,49 +232,6 @@ function createDesktop(root, apps, onActive) {
         disk(c, x, y, r, '#37450129');
         disk(c, x - r * 0.23, y - r * 0.4, r * 0.39, '#ffffff7d');
       }
-    } else if (key === 'wings') {
-      c.translate(500, 500);
-      const ink = '#171329';
-      for (const flip of [1, -1]) {
-        c.save();
-        c.scale(flip, 1);
-        path(
-          c,
-          'M-15 30C-120 -430 -540 -450 -476 -246Q-445 -57 -289 35C-474 151 -336 358 -210 352Q-74 346 -15 56Z',
-          ink
-        );
-        for (let i = 0; i < 7; i++) {
-          c.save();
-          c.rotate(i * 0.186 - 0.13);
-          c.scale(1 - i * 0.068, 1 - i * 0.07);
-          path(c, 'M-48 -5 Q-446 -28 -403 -173 Q-369 -228 -48 -5Z', i % 2 ? '#ff5219' : '#ff9435');
-          c.restore();
-        }
-        for (let i = 0; i < 6; i++) {
-          c.save();
-          c.rotate(-i * 0.215);
-          c.scale(1 - i * 0.055, 1);
-          path(c, 'M-39 43 Q-283 19 -316 110 Q-300 179 -39 43Z', i % 2 ? '#f65823' : '#ffa338');
-          c.restore();
-        }
-        for (let i = 0; i < 9; i++) {
-          disk(c, -435 + i * 28, -295 + Math.pow(i - 2, 2) * 2.55, 10 - i * 0.4, '#f9e8c1');
-          disk(c, -319 + i * 23, 207 + sin(i * 0.29) * 109, 9, '#f9e8c1');
-        }
-        disk(c, -313, -192, 52, ink);
-        disk(c, -313, -192, 34, '#8db9ff');
-        disk(c, -313, -192, 22, ink);
-        c.strokeStyle = ink;
-        c.lineWidth = 6;
-        c.beginPath();
-        c.moveTo(0, -62);
-        c.quadraticCurveTo(-9, -140, -87, -205);
-        c.stroke();
-        disk(c, -87, -205, 9, ink);
-        c.restore();
-      }
-      paintRect(c, -18, -80, 36, 277, ink, 18);
-      disk(c, 0, -82, 22, ink);
     } else if (key === 'header') {
       words(c, 'Pera', 23, 51, 42, '#153d24', 800);
       words(c, 'Flavors          Our story          Stockists', 343, 47, 19, '#153d24', 600);
@@ -285,19 +242,11 @@ function createDesktop(root, apps, onActive) {
       paintRect(c, 0, 0, 980, 260, '#123e25', 130);
       words(c, 'Shop the pack', 112, 161, 84, '#fff', 600);
       words(c, '↗', 780, 173, 123, '#fff');
-    } else {
-      c.strokeStyle = '#28213e';
-      c.lineWidth = 2;
-      c.strokeRect(23, 23, 954, 954);
-      words(c, 'LEPIDOPTERA', 55, 87, 24, '#211834', 600);
-      words(c, 'PLATE   04', 803, 87, 24, '#211834', 600);
-      words(c, 'Danaus plexippus', 55, 928, 26, '#211834', 500, 'Georgia');
-      words(c, 'NORTH AMERICA', 749, 928, 23, '#211834', 600);
     }
     cache.set(key, n);
     return n;
   }
-  function design(tool) {
+  function design() {
     const layer = (name, key, x, y, w, h) => ({ name, key, type: 'image', x, y, w, h, hue: 0 });
     const txt = (name, text, x, y, w, h, color, font = 'Arial', weight = 700) => ({
       name,
@@ -313,25 +262,17 @@ function createDesktop(root, apps, onActive) {
     });
     const bg = (color) => ({ name: 'Paper', type: 'rect', x: 0, y: 0, w: 960, h: 640, color });
     return {
-      selected: tool === 'figma' ? 3 : 2,
+      selected: 3,
       z: 1,
-      items:
-        tool === 'figma'
-          ? [
-              bg('#E2F6B6'),
-              layer('Pear soda', 'can', 430, 99, 527, 527),
-              txt('Second line', 'sparkle.', 49, 261, 406, 105, '#123E25'),
-              txt('Headline', 'A little', 49, 166, 390, 105, '#123E25'),
-              txt('Description', 'Real pears. A squeeze of lime.', 55, 406, 375, 23, '#123E25', 'Arial', 500),
-              layer('Shop button', 'button', 55, 474, 208, 55),
-              layer('Navigation', 'header', 28, 16, 910, 93)
-            ]
-          : [
-              bg('#F8EFD8'),
-              layer('Border', 'border', 0, 0, 960, 640),
-              layer('Monarch', 'wings', 170, 49, 620, 513),
-              txt('Species', 'The Monarch', 346, 533, 360, 43, '#19142D', 'Georgia', 500)
-            ]
+      items: [
+        bg('#E2F6B6'),
+        layer('Pear soda', 'can', 430, 99, 527, 527),
+        txt('Second line', 'sparkle.', 49, 261, 406, 105, '#123E25'),
+        txt('Headline', 'A little', 49, 166, 390, 105, '#123E25'),
+        txt('Description', 'Real pears. A squeeze of lime.', 55, 406, 375, 23, '#123E25', 'Arial', 500),
+        layer('Shop button', 'button', 55, 474, 208, 55),
+        layer('Navigation', 'header', 28, 16, 910, 93)
+      ]
     };
   }
   function draw(c, s) {
@@ -368,8 +309,7 @@ function createDesktop(root, apps, onActive) {
   }
   const sessions = {};
   function editor(tool) {
-    const s = (sessions[tool] ??= design(tool)),
-      ai = tool !== 'figma',
+    const s = (sessions[tool] ??= design()),
       history = (s.undo ??= []);
     let mode = 'move',
       show = false,
@@ -378,11 +318,11 @@ function createDesktop(root, apps, onActive) {
       grab = null,
       assets = false;
     const name = symbols[tool],
-      left = box(viewer, ai ? 'rail' : 'side'),
+      left = box(viewer, 'side'),
       stage = box(viewer, 'stage'),
       right = box(viewer, 'side inspect');
     const board = box(stage, 'artboard'),
-      label = box(board, 'boardname', ai ? '01  -  Artboard 1' : 'Desktop  /  Home'),
+      label = box(board, 'boardname', 'Desktop  /  Home'),
       pic = el('canvas'),
       selection = box(board, 'box');
     pic.width = 1440;
@@ -397,12 +337,12 @@ function createDesktop(root, apps, onActive) {
       n.style.top = Math.floor(i / 2) * 100 + '%';
       selection.append(n);
     }
-    const toolbar = ai ? left : box(stage, 'toolbox');
+    const toolbar = box(stage, 'toolbox');
     function pop(side) {
       for (const other of [left, right]) if (other !== side) other.classList.remove('pop');
       side.classList.toggle('pop');
     }
-    if (!ai) button(controls, 'Layers panel', () => pop(left), 'left', '', 'smallonly left');
+    button(controls, 'Layers panel', () => pop(left), 'left', '', 'smallonly left');
     button(controls, 'Properties panel', () => pop(right), 'right', '', 'smallonly right');
     const present = button(controls, 'Present design', () => preview(!show), 'play');
     function preview(value) {
@@ -466,7 +406,7 @@ function createDesktop(root, apps, onActive) {
         () => (key === 'rect' || key === 'type' ? add(key) : choose(key)),
         key
       );
-    if (!ai) toolbar.append(el('hr'));
+    toolbar.append(el('hr'));
     const undo = button(
       toolbar,
       'Undo',
@@ -488,7 +428,7 @@ function createDesktop(root, apps, onActive) {
       fit();
     }
     function fit() {
-      const foot = show || ai ? 0 : 48;
+      const foot = show ? 0 : 48;
       const w =
         Math.min(stage.clientWidth - (show ? 10 : 44), (stage.clientHeight - foot - (show ? 10 : 50)) * 1.5) *
         (show ? 1 : s.z);
@@ -545,7 +485,7 @@ function createDesktop(root, apps, onActive) {
       }
     }
     function panels() {
-      if (!ai) {
+      {
         left.replaceChildren();
         const head = box(left, 'row spread');
         head.innerHTML = ico('layers');
@@ -598,7 +538,7 @@ function createDesktop(root, apps, onActive) {
       right.replaceChildren();
       const head = box(right, 'row spread'),
         a = selected();
-      head.append(el('b', '', ai ? 'Properties' : 'Design'), el('span', 'dim pct'));
+      head.append(el('b', '', 'Design'), el('span', 'dim pct'));
       const info = box(right, 'section'),
         r = box(info, 'row spread');
       r.append(el('b', '', a.name));
@@ -717,11 +657,10 @@ function createDesktop(root, apps, onActive) {
           panels();
           paint();
         });
-        b.style.backgroundColor = a.type === 'image' ? 'hsl(' + (i * 51 + (ai ? 20 : 75)) + ' 76% 58%)' : col;
+        b.style.backgroundColor = a.type === 'image' ? 'hsl(' + (i * 51 + 75) + ' 76% 58%)' : col;
         press(b, a.type === 'image' ? a.hue === i * 51 : a.color === col);
       }
-      if (ai) layers(box(right, 'section'));
-      else {
+      {
         const more = box(right, 'section more');
         more.style.flexDirection = 'column';
         more.append(el('b', 'row', 'Alignment'));
@@ -862,6 +801,1108 @@ function createDesktop(root, apps, onActive) {
     panels();
     paint();
   }
+  // Monarch.ai is built from SVG paths. An anchor stores its position and
+  // the incoming and outgoing control points in the object's local space.
+  function illustrator() {
+    const ink = '#202034',
+      ivory = '#fff4d7',
+      orange = '#ff761d',
+      gold = '#ffbd38',
+      blue = '#308bff';
+    const ns = 'http://www.w3.org/2000/svg';
+    function svg(parent, tag, attrs = {}, text = '') {
+      const n = document.createElementNS(ns, tag);
+      for (const [key, value] of Object.entries(attrs)) n.setAttribute(key, value);
+      if (text) n.textContent = text;
+      parent?.append(n);
+      return n;
+    }
+    const path = (p, d, fill, stroke = 'none', width = 0) =>
+      svg(p, 'path', { d, fill, stroke, 'stroke-width': width });
+    const round = (n) => Math.round(n * 10) / 10;
+    const anchor = (x, y) => [x, y, x, y, x, y];
+    function curve(points, closed) {
+      if (!points.length) return '';
+      let d = 'M' + points[0][0] + ' ' + points[0][1];
+      for (let i = 1; i < points.length + (closed ? 1 : 0); i++) {
+        const a = points[i - 1],
+          b = points[i % points.length];
+        d += 'C' + [a[4], a[5], b[2], b[3], b[0], b[1]].join(' ');
+      }
+      return d + (closed ? 'Z' : '');
+    }
+    function item(name, type, x, y, w, h, fill, extra = {}) {
+      return {
+        name,
+        type,
+        x,
+        y,
+        w,
+        h,
+        fill,
+        stroke: ink,
+        weight: 0,
+        opacity: 100,
+        angle: 0,
+        bw: w,
+        bh: h,
+        closed: true,
+        ...extra
+      };
+    }
+    function makeDocument() {
+      const objects = [
+        item('Specimen plate', 'plate', 0, 0, 960, 640, '#fbf3df', { locked: true }),
+        item('Solar disc', 'ellipse', 293, 117, 374, 374, '#f5dfad')
+      ];
+      const fore = [
+        [0, 197, 20, 123, 10, 215],
+        [124, 260, 65, 255, 219, 267],
+        [284, 190, 248, 231, 323, 143],
+        [335, 27, 355, 62, 317, -16],
+        [173, 54, 240, 11, 96, 100]
+      ];
+      const hind = [
+        [4, 7, -3, 93, 125, -18],
+        [208, 58, 178, 29, 268, 118],
+        [198, 186, 250, 159, 180, 200],
+        [123, 216, 162, 228, 81, 226],
+        [49, 170, 50, 200, 16, 148]
+      ];
+      for (const [label, p, y, w, h, color] of [
+        ['Hindwing', hind, 306, 246, 218, '#ff5826'],
+        ['Forewing', fore, 86, 343, 260, orange]
+      ]) {
+        for (const flip of [true, false])
+          objects.push(
+            item(
+              (flip ? 'Left ' : 'Right ') + label.toLowerCase(),
+              'path',
+              flip ? 480 - w : 480,
+              y,
+              w,
+              h,
+              color,
+              {
+                pattern: label,
+                flip,
+                points: p.map((a) => a.map((v, i) => (flip && i % 2 === 0 ? w - v : v))),
+                stroke: ink,
+                weight: 5
+              }
+            )
+          );
+      }
+      objects.push(
+        item('Body', 'body', 454, 248, 52, 227, ink),
+        item('Caption', 'type', 305, 546, 350, 53, ink, { text: 'The Monarch', font: 'Georgia' })
+      );
+      return { items: objects, selected: 5 };
+    }
+    const s = (sessions.illustrator ??= { doc: makeDocument(), past: [], future: [], zoom: 1, dx: 0, dy: 0 });
+    const selected = () => s.doc.items[s.doc.selected];
+    const wrap = box(viewer, 'ai-editor'),
+      options = box(wrap, 'ai-options'),
+      work = box(wrap, 'ai-work'),
+      rail = box(work, 'ai-tools'),
+      center = box(work, 'ai-center'),
+      stage = box(center, 'ai-space'),
+      foot = box(center, 'ai-foot'),
+      sidebar = box(work, 'ai-side'),
+      tabs = box(sidebar, 'ai-tabs'),
+      properties = box(sidebar, 'ai-props'),
+      layers = box(sidebar, 'ai-layers');
+    wrap.tabIndex = -1;
+    const sheet = box(stage, 'ai-sheet'),
+      caption = box(sheet, 'ai-caption', '01 - Artboard 1');
+    const art = svg(sheet, 'svg', {
+      viewBox: '0 0 960 640',
+      width: 960,
+      height: 640,
+      'aria-label': 'Monarch vector artboard',
+      fill: 'none',
+      stroke: 'none',
+      'stroke-linejoin': 'round',
+      'stroke-linecap': 'round'
+    });
+    const overlay = svg(sheet, 'svg', {
+      viewBox: '0 0 960 640',
+      class: 'ai-overlay',
+      'aria-hidden': true,
+      fill: 'none',
+      stroke: blue
+    });
+    const horizontal = box(stage, 'ai-ruler ai-horizontal'),
+      vertical = box(stage, 'ai-ruler ai-vertical');
+    const groups = [];
+    let guide;
+    let mode = 'direct',
+      point = 3,
+      pen = false,
+      dragging = null,
+      show = false,
+      tab = 'Properties',
+      ratio = 1,
+      panKey = false;
+    const palette = [
+      ink,
+      '#ffffff',
+      '#ee382c',
+      orange,
+      gold,
+      '#67b978',
+      '#009a9c',
+      '#3078dd',
+      '#643fae',
+      '#ee6095'
+    ];
+    function decorate(g, o, index) {
+      const id = 'ai-wing-' + index;
+      const clip = svg(g, 'clipPath', { id });
+      svg(clip, 'path', { d: curve(o.points, true) });
+      const mask = svg(g, 'g', { 'clip-path': 'url(#' + id + ')', 'pointer-events': 'none' });
+      const part = svg(mask, 'g', {
+        transform: o.flip ? 'translate(' + o.bw + ' 0) scale(-1 1)' : 'translate(0 0)'
+      });
+      function spot(x, y, r, fill = ivory) {
+        svg(part, 'circle', { cx: x, cy: y, r, fill });
+      }
+      const vein = (d, w = 5) => path(part, d, 'none', ink, w);
+      if (o.pattern === 'Forewing') {
+        path(part, 'M0 197Q113 68 242 45L236 73Q126 97 0 197M9 204Q140 177 273 158L247 184Z', gold);
+        path(
+          part,
+          'M-20 219Q66 207 168 214Q259 206 267 159L205 158Q242 122 168 105L252 67Q273 42 205 38L306 -27H400V260L92 304Z',
+          ink
+        );
+        path(part, 'M140 158Q257 112 276 141Q284 170 140 158', gold);
+        path(part, 'M156 110Q226 63 240 87Q250 102 156 110', ivory);
+        path(part, 'M0 206Q151 242 216 210Q203 244 114 237Z', '#ed4923');
+        for (const d of [
+          'M-5 205Q130 90 287 32',
+          'M0 198Q86 157 140 157Q215 159 253 100',
+          'M11 197Q143 198 272 157',
+          'M139 156Q129 104 110 84',
+          'M144 157L210 76',
+          'M11 198Q130 213 190 251',
+          'M90 171Q147 201 226 208',
+          'M35 194Q167 115 169 101'
+        ])
+          vein(d);
+        for (let i = 0; i < 12; i++) {
+          const a = i * 0.134;
+          spot(308 - 154 * (1 - Math.cos(a)), 42 + 199 * Math.sin(a), i % 3 === 0 ? 6 : 4.2);
+          if (i < 9) spot(325 - 150 * (1 - Math.cos(a)), 38 + 215 * Math.sin(a), 2.7);
+        }
+        for (const [x, y, r] of [
+          [272, 55, 10],
+          [283, 80, 7],
+          [259, 96, 11],
+          [286, 114, 5],
+          [251, 119, 5],
+          [212, 49, 5]
+        ])
+          spot(x, y, r);
+        path(part, 'M5 191Q26 136 85 83Q30 165 52 160L8 205Z', ink);
+      } else {
+        path(part, 'M0 0Q123 30 216 111Q224 175 130 186Q52 155 0 0', orange);
+        path(part, 'M-20 2Q40 140 116 168Q180 191 202 116L206 85L159 45L260 32V258H-30Z', ink);
+        for (const d of [
+          'M0 0Q66 115 106 190',
+          'M0 0Q130 93 157 183',
+          'M14 23Q141 52 206 146',
+          'M47 42Q103 68 235 87',
+          'M85 86Q102 102 137 91'
+        ])
+          vein(d, 6);
+        for (let i = 0; i < 9; i++) {
+          const a = i * 0.27;
+          spot(43 + i * 22, 133 + 61 * Math.sin(a), i % 2 ? 4 : 6);
+          spot(58 + i * 20, 139 + 66 * Math.sin(a), 2.5);
+        }
+        spot(184, 133, 23, ink);
+        spot(184, 133, 15, '#74c9d2');
+        spot(184, 133, 9, ink);
+        spot(187, 130, 3);
+      }
+    }
+    function paintLayer(g, o, i) {
+      g.replaceChildren();
+      g.setAttribute(
+        'transform',
+        'translate(' +
+          (o.x + o.w / 2) +
+          ' ' +
+          (o.y + o.h / 2) +
+          ') rotate(' +
+          o.angle +
+          ') scale(' +
+          o.w / o.bw +
+          ' ' +
+          o.h / o.bh +
+          ') translate(' +
+          -o.bw / 2 +
+          ' ' +
+          -o.bh / 2 +
+          ')'
+      );
+      g.setAttribute('opacity', o.opacity / 100);
+      g.style.display = o.off ? 'none' : '';
+      g.style.pointerEvents = o.locked ? 'none' : '';
+      const style = { fill: o.fill, stroke: o.stroke, 'stroke-width': o.weight };
+      if (o.type === 'plate') {
+        svg(g, 'rect', { width: 960, height: 640, ...style });
+        for (const n of [20, 26])
+          svg(g, 'rect', {
+            x: n,
+            y: n,
+            width: 960 - 2 * n,
+            height: 640 - 2 * n,
+            stroke: ink,
+            'stroke-width': n === 20 ? 2 : 1
+          });
+        for (const [x, y, label, align] of [
+          [52, 72, 'LEPIDOPTERA', 'start'],
+          [908, 72, 'PLATE 04', 'end'],
+          [52, 584, 'DANAUS PLEXIPPUS', 'start'],
+          [908, 584, 'NORTH AMERICA', 'end']
+        ]) {
+          svg(
+            g,
+            'text',
+            {
+              x,
+              y,
+              'font-size': 17,
+              'font-family': 'Arial',
+              'letter-spacing': 3,
+              fill: ink,
+              'text-anchor': align
+            },
+            label
+          );
+        }
+        for (const x of [82, 878]) {
+          path(g, 'M' + x + ' 272q0 36 23 40q-23 4 -23 40q0 -36 -23 -40q23 -4 23 -40Z', ink);
+          path(g, 'M' + x + ' 234v26m0 105v26', 'none', ink, 1.5);
+        }
+      } else if (o.type === 'body') {
+        for (const d of ['M24 24Q15 -40 -55 -83', 'M28 24Q37 -40 107 -83']) path(g, d, 'none', o.fill, 5);
+        for (const x of [-55, 107]) svg(g, 'circle', { cx: x, cy: -83, r: 6, fill: o.fill });
+        svg(g, 'ellipse', { cx: 26, cy: 114, rx: 18, ry: 109, ...style });
+        svg(g, 'circle', { cx: 26, cy: 19, r: 19, ...style });
+        for (let k = 0; k < 8; k++) path(g, 'M17 ' + (81 + k * 14) + 'q9 6 18 0', 'none', ivory, 2);
+      } else if (o.type === 'path') {
+        path(g, curve(o.points, o.closed), o.closed ? o.fill : 'none', o.stroke, o.weight);
+        if (o.pattern) decorate(g, o, i);
+      } else if (o.type === 'rect') svg(g, 'rect', { width: o.bw, height: o.bh, ...style });
+      else if (o.type === 'ellipse')
+        svg(g, 'ellipse', { cx: o.bw / 2, cy: o.bh / 2, rx: o.bw / 2, ry: o.bh / 2, ...style });
+      else
+        svg(
+          g,
+          'text',
+          {
+            x: o.bw / 2,
+            y: o.bh * 0.8,
+            'text-anchor': 'middle',
+            'font-family': o.font,
+            'font-size': o.bh * 0.96,
+            ...style
+          },
+          o.text
+        );
+    }
+    function render() {
+      art.replaceChildren();
+      groups.length = 0;
+      s.doc.items.forEach((o, i) => {
+        const group = svg(art, 'g', { 'data-item': i });
+        groups.push(group);
+        paintLayer(group, o, i);
+      });
+      handles();
+    }
+    function handle(x, y, attr, circle = false, active = false) {
+      const r = 3.6 / ratio,
+        style = { ...attr, stroke: blue, 'stroke-width': 1 / ratio, fill: active ? blue : '#fff' };
+      if (circle) svg(overlay, 'circle', { cx: x, cy: y, r, ...style });
+      else svg(overlay, 'rect', { x: x - r, y: y - r, width: r * 2, height: r * 2, ...style });
+    }
+    function handles() {
+      overlay.replaceChildren();
+      guide = null;
+      const o = selected();
+      if (!o || o.locked || o.off || show || mode === 'hand') return;
+      const g = groups[s.doc.selected],
+        matrix = g.transform.baseVal.consolidate().matrix;
+      const toBoard = (x, y) => new DOMPoint(x, y).matrixTransform(matrix);
+      if (o.points && (mode === 'direct' || pen)) {
+        svg(overlay, 'path', {
+          d: curve(o.points, o.closed),
+          transform: g.getAttribute('transform'),
+          'stroke-width': 1.2,
+          'vector-effect': 'non-scaling-stroke'
+        });
+        if (pen) guide = svg(overlay, 'path', { 'stroke-width': 1.1, 'vector-effect': 'non-scaling-stroke' });
+        o.points.forEach((p, i) => {
+          const a = toBoard(p[0], p[1]);
+          if (point === i)
+            for (const k of [2, 4]) {
+              if (p[k] === p[0] && p[k + 1] === p[1]) continue;
+              const h = toBoard(p[k], p[k + 1]);
+              svg(overlay, 'line', { x1: a.x, y1: a.y, x2: h.x, y2: h.y, 'stroke-width': 1 / ratio });
+              handle(h.x, h.y, { 'data-grip': k, 'data-point': i }, true, true);
+            }
+          handle(a.x, a.y, { 'data-point': i }, false, i === point);
+        });
+      } else {
+        svg(overlay, 'rect', {
+          width: o.bw,
+          height: o.bh,
+          transform: g.getAttribute('transform'),
+          'stroke-width': 1,
+          'vector-effect': 'non-scaling-stroke'
+        });
+        for (const a of [-1, 0, 1])
+          for (const b of [-1, 0, 1]) {
+            if (!a && !b) continue;
+            const p = toBoard(((a + 1) * o.bw) / 2, ((b + 1) * o.bh) / 2);
+            handle(p.x, p.y, { 'data-scale': [a, b].join(',') });
+          }
+      }
+    }
+    function fit() {
+      const w = stage.clientWidth,
+        h = stage.clientHeight;
+      if (!w || !h) return;
+      const inset = show ? 8 : expanded ? 58 : 43;
+      ratio = Math.max(0.04, Math.min((w - inset) / 960, (h - inset) / 640)) * (show ? 1 : s.zoom);
+      sheet.style.width = 960 * ratio + 'px';
+      sheet.style.height = 640 * ratio + 'px';
+      sheet.style.left = w / 2 + (show ? 0 : s.dx) + 'px';
+      sheet.style.top = h / 2 + (show ? 0 : s.dy) + (show ? 0 : expanded ? 10 : 5) + 'px';
+      scale.textContent = Math.round(ratio * 100) + '%';
+      if (!show && expanded) {
+        for (const [n, side] of [
+          [horizontal, 'left'],
+          [vertical, 'top']
+        ]) {
+          const vert = side === 'top';
+          n.replaceChildren();
+          const gap = ratio < 0.25 ? 500 : ratio < 0.5 ? 200 : ratio < 1 ? 100 : ratio < 2 ? 50 : 20;
+          const origin = (vert ? h / 2 + s.dy + 10 : w / 2 + s.dx) - ratio * (vert ? 320 : 480);
+          const step = gap * ratio;
+          n.style.setProperty('--tick', step / 10 + 'px');
+          n.style.setProperty('--origin', origin + 'px');
+          for (let i = Math.ceil((14 - origin) / step); i * step + origin < (vert ? h : w); i++) {
+            const tick = box(n, '', String(i * gap));
+            tick.style[side] = origin + i * step + 'px';
+          }
+        }
+      }
+      handles();
+    }
+    const icons = {
+      swap: 'M3 8h18l-5-5M21 16H3l5 5',
+      alignX: 'M12 2v20M3 6h18v4H3zM6 14h12v4H6z',
+      alignY: 'M2 12h20M6 3v18h4V3zM14 6v12h4V6z',
+      direct: 'M5 2L19 14l-7 .5L8 21Z',
+      pen: 'M3 3l15 5 2 8-4 4-8-2zM3 3l8 8M15 20l5-5M9 11a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+      redo: 'M16 4l5 5-5 5M21 9H9a5 5 0 0 0 0 10h4',
+      trash: 'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',
+      duplicate: 'M9 9h12v12H9zM15 6V3H3v12h3',
+      download: 'M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6',
+      lock: 'M5 10h14v11H5zM8 10V6a4 4 0 0 1 8 0v4',
+      up: 'M5 15l7-7 7 7',
+      picker: 'M15 6l4-4 3 3-4 4m-6-4 7 7M14 7 4 17l-1 4 4-1L17 10',
+      reset: 'M5 4v6h6M5 10a8 8 0 1 1 0 6',
+      outline: 'M3 3h18v18H3zM3 21 21 3'
+    };
+    function control(p, name, fn, icon = '', text = '', cls = '') {
+      const b = button(p, name, fn, icons[icon] ? '' : icon, text, cls);
+      if (icons[icon]) {
+        const g = svg(null, 'svg', { viewBox: '0 0 24 24', 'aria-hidden': true });
+        path(g, icons[icon], 'none', 'currentColor', 1.7);
+        b.prepend(g);
+      }
+      b.title = name;
+      return b;
+    }
+    function save() {
+      return JSON.stringify({ doc: s.doc, pen, point });
+    }
+    // Only record a field when its value changes. Focusing a field should
+    // leave the redo stack intact.
+    function watchField(input) {
+      let changed = false;
+      input.onfocus = () => {
+        changed = false;
+      };
+      input.addEventListener(
+        'input',
+        () => {
+          if (!changed) snapshot();
+          changed = true;
+        },
+        true
+      );
+    }
+    function snapshot() {
+      s.past.push(save());
+      if (s.past.length > 40) s.past.shift();
+      s.future.length = 0;
+      undo.disabled = false;
+      redo.disabled = true;
+    }
+    function history(back) {
+      const from = back ? s.past : s.future,
+        to = back ? s.future : s.past;
+      if (!from.length) return;
+      to.push(save());
+      const state = JSON.parse(from.pop());
+      s.doc = state.doc;
+      dragging = null;
+      pen = state.pen;
+      point = state.point;
+      refresh();
+      if (pen) choose('pen');
+      wrap.focus({ preventScroll: true });
+    }
+    function edit(fn) {
+      snapshot();
+      fn();
+      refresh();
+    }
+    function updateLayer() {
+      const o = selected();
+      if (o) paintLayer(groups[s.doc.selected], o, s.doc.selected);
+      handles();
+      for (const n of wrap.querySelectorAll('[data-attr]'))
+        if (o && n !== document.activeElement) n.value = round(o[n.dataset.attr]);
+    }
+    function change(name, value) {
+      const o = selected();
+      if (!o || o.locked || (pen && ['x', 'y', 'w', 'h', 'angle'].includes(name))) return;
+      o[name] = value;
+      updateLayer();
+    }
+    function choose(key) {
+      if (pen && key !== 'pen') finishPen(false);
+      mode = key;
+      for (const [id, b] of Object.entries(tools)) press(b, id === key);
+      stage.dataset.mode = mode;
+      status.textContent = tools[key].title.split(' (')[0];
+      handles();
+    }
+    const undo = control(controls, 'Undo', () => history(true), 'undo');
+    const redo = control(controls, 'Redo', () => history(false), 'redo');
+    const present = control(controls, 'Present design', () => preview(!show), 'play');
+    control(
+      controls,
+      'Export SVG',
+      () => {
+        if (pen) finishPen(false);
+        const clean = art.cloneNode(true);
+        clean.removeAttribute('aria-label');
+        for (const n of clean.querySelectorAll('[data-item]')) {
+          if (n.style.display === 'none') n.remove();
+          else {
+            n.removeAttribute('data-item');
+            n.removeAttribute('style');
+          }
+        }
+        const blob = new Blob([new XMLSerializer().serializeToString(clean)], { type: 'image/svg+xml' });
+        const url = URL.createObjectURL(blob);
+        const link = el('a');
+        link.href = url;
+        link.download = 'Monarch.svg';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+      },
+      'download'
+    );
+    function preview(on) {
+      if (pen) finishPen(false);
+      show = on;
+      wrap.classList.toggle('preview', show);
+      present.innerHTML = ico(show ? 'close' : 'play');
+      present.setAttribute('aria-label', (present.title = show ? 'Exit presentation' : 'Present design'));
+      fit();
+    }
+    const tools = {};
+    for (const [id, label, icon] of [
+      ['move', 'Selection (V)', 'move'],
+      ['direct', 'Direct Selection (A)', 'direct'],
+      ['pen', 'Pen (P)', 'pen'],
+      ['type', 'Add text', 'type'],
+      ['rect', 'Rectangle (M)', 'rect'],
+      ['ellipse', 'Ellipse (L)', 'circle'],
+      ['picker', 'Eyedropper (I)', 'picker'],
+      ['hand', 'Hand (H)', 'hand']
+    ])
+      tools[id] = control(
+        rail,
+        label,
+        () => {
+          if (id === 'type') {
+            choose('move');
+            edit(() => {
+              s.doc.items.push(item('Text', 'type', 330, 274, 300, 86, ink, { text: 'Text', font: 'Arial' }));
+              s.doc.selected = s.doc.items.length - 1;
+            });
+            editText();
+          } else choose(id);
+        },
+        icon,
+        '',
+        'ai-' + id
+      );
+    const colors = box(rail, 'ai-paints');
+    function colorPicker(p, key) {
+      const n = field(p, key === 'fill' ? 'Fill color' : 'Stroke color', ink, (v) => change(key, v), 'color');
+      watchField(n);
+      n.title = n.getAttribute('aria-label');
+      n.className = 'ai-' + key;
+      n.onchange = () => refresh();
+      return n;
+    }
+    const stroke = colorPicker(colors, 'stroke'),
+      fill = colorPicker(colors, 'fill');
+    const selectionName = box(options, 'ai-selected');
+    const paintButtons = [fill, stroke].map((input) => {
+      const b = control(
+        options,
+        'Choose ' + input.title.toLowerCase(),
+        () => input.click(),
+        '',
+        '',
+        'ai-color'
+      );
+      b.append(el('span'));
+      return b;
+    });
+    const swap = control(
+      options,
+      'Swap fill and stroke',
+      () =>
+        edit(() => {
+          const a = selected();
+          [a.fill, a.stroke] = [a.stroke, a.fill];
+          if (!a.weight) a.weight = 2;
+        }),
+      'swap'
+    );
+    function number(p, key, label, min, max, short = label) {
+      const pair = el('label', 'ai-num', short);
+      p.append(pair);
+      const input = field(
+        pair,
+        label,
+        0,
+        (v) => {
+          if (v !== '') change(key, clamp(+v, min, max));
+        },
+        'number',
+        min,
+        max
+      );
+      input.dataset.attr = key;
+      watchField(input);
+      input.onblur = () => {
+        if (selected()) input.value = round(selected()[key]);
+      };
+      return input;
+    }
+    const weight = number(options, 'weight', 'Stroke width', 0, 64, 'Stroke');
+    const alpha = number(options, 'opacity', 'Opacity', 0, 100);
+    const outline = control(
+      options,
+      'Outline view',
+      () => {
+        wrap.classList.toggle('outline');
+        press(outline, wrap.classList.contains('outline'));
+      },
+      'outline'
+    );
+    const reset = control(
+      options,
+      'Reset artwork',
+      () => {
+        if (pen) finishPen(false);
+        edit(() => {
+          s.doc = makeDocument();
+          point = 3;
+        });
+        magnify(0);
+        choose('direct');
+      },
+      'reset'
+    );
+    const sideButton = control(
+      options,
+      'Properties panel',
+      () => {
+        wrap.classList.toggle('collapsed');
+        press(sideButton, !wrap.classList.contains('collapsed'));
+      },
+      'right'
+    );
+    press(sideButton, true);
+    function magnify(f) {
+      s.zoom = f ? clamp(s.zoom * f, 0.35, 5) : 1;
+      if (!f) s.dx = s.dy = 0;
+      fit();
+    }
+    control(foot, 'Zoom out', () => magnify(0.8), 'minus');
+    const scale = control(foot, 'Fit artboard', () => magnify(0), '', '100%');
+    control(foot, 'Zoom in', () => magnify(1.25), 'plus');
+    box(foot, 'ai-info', '01   /   01');
+    const status = box(foot, 'ai-tool-name');
+    box(foot, 'ai-info', 'RGB Preview');
+    const pages = ['Properties', 'Layers'];
+    const selectors = pages.map((k) => control(tabs, k, () => setTab(k), '', k));
+    function setTab(key) {
+      tab = key;
+      wrap.dataset.tab = key;
+      selectors.forEach((b, i) => press(b, pages[i] === key));
+    }
+    function select(i) {
+      if (pen) finishPen(false);
+      s.doc.selected = i;
+      point = -1;
+      refresh();
+    }
+    function alterLayer(kind) {
+      if (pen) {
+        finishPen(false);
+        return;
+      }
+      const a = selected(),
+        i = s.doc.selected,
+        items = s.doc.items;
+      if (!a || a.locked) return;
+      edit(() => {
+        if (kind === 'delete') {
+          items.splice(i, 1);
+          s.doc.selected = Math.min(i, items.length - 1);
+        } else if (kind === 'copy') {
+          const copy = structuredClone(a);
+          copy.name += ' copy';
+          copy.x += 18;
+          copy.y += 18;
+          items.splice(i + 1, 0, copy);
+          s.doc.selected++;
+        } else {
+          const target = i + kind;
+          [items[target], items[i]] = [a, items[target]];
+          s.doc.selected = target;
+        }
+      });
+    }
+    function refresh() {
+      // Rebuilding a swatch or layer row removes the focused button.
+      // Keep keyboard shortcuts inside the active editor.
+      if (sidebar.contains(document.activeElement) && !tabs.contains(document.activeElement))
+        wrap.focus({ preventScroll: true });
+      render();
+      const a = selected(),
+        disabled = !a || a.locked;
+      selectionName.textContent = a?.name || 'No selection';
+      selectionName.title = selectionName.textContent;
+      for (const n of [stroke, fill, weight, alpha, swap, ...paintButtons]) n.disabled = disabled;
+      paintButtons[0].firstChild.style.backgroundColor = a?.fill || ivory;
+      paintButtons[1].firstChild.style.borderColor = a?.stroke || ink;
+      stroke.value = a?.stroke || ink;
+      fill.value = a?.fill || ivory;
+      weight.value = a?.weight || 0;
+      alpha.value = a?.opacity ?? 100;
+      undo.disabled = !s.past.length;
+      redo.disabled = !s.future.length;
+      properties.replaceChildren();
+      if (!a) box(properties, 'ai-sub', 'No selection');
+      else if (a.locked) box(properties, 'ai-sub', 'Layer locked');
+      else {
+        if (a.type === 'type') {
+          const r = box(properties, 'ai-text');
+          const n = field(r, 'Edit text', a.text, (v) => change('text', v));
+          watchField(n);
+          n.maxLength = 40;
+          const font = el('select');
+          font.setAttribute('aria-label', 'Font family');
+          for (const name of ['Georgia', 'Arial', 'Helvetica Neue', 'Menlo'])
+            font.append(el('option', '', name));
+          font.value = a.font;
+          font.onchange = () => {
+            snapshot();
+            change('font', font.value);
+          };
+          r.append(font);
+        }
+        box(properties, 'ai-sub', 'Transform');
+        const grid = box(properties, 'ai-grid');
+        for (const [key, label, min, max] of [
+          ['x', 'X', -2000, 2000],
+          ['y', 'Y', -2000, 2000],
+          ['w', 'W', 1, 3000],
+          ['h', 'H', 1, 3000],
+          ['angle', 'Rotation', -360, 360]
+        ]) {
+          const n = number(grid, key, label, min, max, key === 'angle' ? '°' : label);
+          n.value = round(a[key]);
+          n.disabled = pen;
+        }
+        const align = box(grid, 'ai-align');
+        for (const key of ['x', 'y'])
+          control(
+            align,
+            'Center ' + key.toUpperCase(),
+            () =>
+              edit(() => {
+                a[key] = key === 'x' ? (960 - a.w) / 2 : (640 - a.h) / 2;
+              }),
+            key === 'x' ? 'alignX' : 'alignY'
+          );
+        if (pen) for (const b of align.children) b.disabled = true;
+        box(properties, 'ai-sub', 'Swatches');
+        const swatches = box(properties, 'ai-swatches');
+        for (const col of palette) {
+          const b = control(swatches, 'Apply ' + col, () =>
+            edit(() => {
+              if (a.closed) a.fill = col;
+              else a.stroke = col;
+            })
+          );
+          b.style.backgroundColor = col;
+          press(b, (a.closed ? a.fill : a.stroke).toLowerCase() === col.toLowerCase());
+        }
+      }
+      const scroll = layers.querySelector('.ai-stack')?.scrollTop || 0;
+      layers.replaceChildren();
+      box(layers, 'ai-sub', 'Layers');
+      const list = box(layers, 'ai-stack');
+      for (let i = s.doc.items.length - 1; i >= 0; i--) {
+        const obj = s.doc.items[i],
+          row = box(list, 'ai-row');
+        row.classList.toggle('selected', s.doc.selected === i);
+        const eye = control(
+          row,
+          (obj.off ? 'Show ' : 'Hide ') + obj.name,
+          () => edit(() => (obj.off = !obj.off)),
+          'eye'
+        );
+        eye.style.opacity = obj.off ? 0.28 : 1;
+        const lock = control(
+          row,
+          (obj.locked ? 'Unlock ' : 'Lock ') + obj.name,
+          () => edit(() => (obj.locked = !obj.locked)),
+          'lock'
+        );
+        if (pen && s.doc.selected === i) eye.disabled = lock.disabled = true;
+        lock.style.opacity = obj.locked ? 1 : 0.3;
+        const b = control(row, 'Select ' + obj.name, () => select(i), '', obj.name, 'ai-layer');
+        b.style.setProperty('--chip', obj.fill);
+        if (s.doc.selected === i) b.setAttribute('aria-current', 'true');
+      }
+      const buttons = box(layers, 'ai-actions');
+      for (const [id, label, icon] of [
+        [1, 'Bring forward', 'up'],
+        [-1, 'Send backward', 'down'],
+        ['copy', 'Duplicate', 'duplicate'],
+        ['delete', 'Delete', 'trash']
+      ]) {
+        const b = control(buttons, label, () => alterLayer(id), icon);
+        b.disabled =
+          disabled ||
+          pen ||
+          (id === 1 && s.doc.selected === s.doc.items.length - 1) ||
+          (id === -1 && !s.doc.selected);
+      }
+      setTab(tab);
+      list.scrollTop = scroll;
+    }
+    function finishPen(close) {
+      if (!pen) return;
+      pen = false;
+      const a = selected();
+      if (a?.points) {
+        if (a.points.length < 2) {
+          s.doc.items.splice(s.doc.selected, 1);
+          s.doc.selected = s.doc.items.length - 1;
+        } else {
+          a.closed = close;
+          paintLayer(groups[s.doc.selected], a, s.doc.selected);
+          const rect = groups[s.doc.selected].getBBox();
+          a.x = rect.x;
+          a.y = rect.y;
+          a.w = a.bw = Math.max(1, rect.width);
+          a.h = a.bh = Math.max(1, rect.height);
+          a.points = a.points.map((p) => p.map((v, i) => v - (i % 2 ? a.y : a.x)));
+        }
+      }
+      refresh();
+    }
+    function coords(e) {
+      const rect = art.getBoundingClientRect();
+      return { x: (960 * (e.clientX - rect.x)) / rect.width, y: (640 * (e.clientY - rect.y)) / rect.height };
+    }
+    const local = (a, x, y) => {
+      const r = (a.angle * Math.PI) / 180;
+      return { x: x * cos(r) + y * sin(r), y: y * cos(r) - x * sin(r) };
+    };
+    stage.onpointerdown = (e) => {
+      if (e.button !== 0 || show || dragging) return;
+      e.preventDefault();
+      wrap.focus({ preventScroll: true });
+      const p = coords(e),
+        grip = e.target.dataset,
+        index = e.target.closest('[data-item]')?.dataset.item;
+      const d = { ...p, id: e.pointerId, kind: 'move' };
+      if (panKey || mode === 'hand')
+        Object.assign(d, { kind: 'pan', x: e.clientX, y: e.clientY, dx: s.dx, dy: s.dy });
+      else if (mode === 'picker') {
+        if (index != null && selected() && !selected().locked)
+          edit(() => {
+            const a = selected();
+            a[a.closed ? 'fill' : 'stroke'] = s.doc.items[index].fill;
+          });
+        return;
+      } else if (mode === 'pen') {
+        if (pen && grip.point === '0' && selected().points.length >= 3) {
+          snapshot();
+          finishPen(true);
+          choose('direct');
+          return;
+        }
+        if (
+          pen &&
+          selected().points.length > 1 &&
+          Math.hypot(p.x - selected().points.at(-1)[0], p.y - selected().points.at(-1)[1]) * ratio < 2
+        )
+          return;
+        snapshot();
+        if (!pen) {
+          s.doc.items.push(
+            item('Path', 'path', 0, 0, 960, 640, orange, { points: [], weight: 5, closed: false })
+          );
+          s.doc.selected = s.doc.items.length - 1;
+          pen = true;
+        }
+        point = selected().points.push(anchor(p.x, p.y)) - 1;
+        d.kind = 'pen';
+        refresh();
+      } else if (mode === 'ellipse' || mode === 'rect') {
+        snapshot();
+        s.doc.items.push(
+          item(mode === 'ellipse' ? 'Ellipse' : 'Rectangle', mode, p.x, p.y, 100, 100, fill.value)
+        );
+        s.doc.selected = s.doc.items.length - 1;
+        d.kind = 'new';
+        refresh();
+      } else if (grip.point !== undefined) {
+        point = +grip.point;
+        d.kind = 'knot';
+        d.k = +grip.grip || 0;
+        handles();
+      } else if (grip.scale) {
+        d.kind = 'scale';
+        d.axes = grip.scale.split(',').map(Number);
+      } else {
+        if (index == null || s.doc.items[index].locked) {
+          select(-1);
+          return;
+        }
+        if (+index !== s.doc.selected) select(+index);
+      }
+      d.original = structuredClone(selected());
+      dragging = d;
+      stage.setPointerCapture(e.pointerId);
+    };
+    stage.onpointermove = (e) => {
+      const d = dragging;
+      if (!d && guide) {
+        // Trace the next segment as the Pen moves between anchors.
+        const p = coords(e),
+          a = selected().points;
+        const target = e.target.dataset.point === '0' && a.length >= 3 ? a[0] : anchor(p.x, p.y);
+        guide.setAttribute('d', curve([a[a.length - 1], target], false));
+        return;
+      }
+      if (d?.id !== e.pointerId) return;
+      if (d.kind === 'pan') {
+        const xLimit = stage.clientWidth / 2 + 480 * ratio - 40,
+          yLimit = stage.clientHeight / 2 + 320 * ratio - 40;
+        s.dx = clamp(d.dx + e.clientX - d.x, -xLimit, xLimit);
+        s.dy = clamp(d.dy + e.clientY - d.y, -yLimit, yLimit);
+        fit();
+        return;
+      }
+      const p = coords(e),
+        a = selected(),
+        o = d.original;
+      if (!a || !o || o.locked) return;
+      let x = p.x - d.x,
+        y = p.y - d.y;
+      if (!d.moved) {
+        if (Math.hypot(x, y) * ratio < 1) return;
+        if (!['new', 'pen'].includes(d.kind)) snapshot();
+        d.moved = true;
+      }
+      if (d.kind === 'new') {
+        if (e.shiftKey) y = Math.sign(y || 1) * Math.abs(x);
+        a.x = Math.min(d.x, d.x + x);
+        a.y = Math.min(d.y, d.y + y);
+        a.w = Math.max(1, Math.abs(x));
+        a.h = Math.max(1, Math.abs(y));
+      } else if (d.kind === 'move') {
+        a.x = round(o.x + x);
+        a.y = round(o.y + y);
+      } else if (d.kind === 'scale') {
+        const [sx, sy] = d.axes,
+          delta = local(o, x, y);
+        a.w = clamp(o.w + sx * delta.x, 1, 3000);
+        a.h = clamp(o.h + sy * delta.y, 1, 3000);
+        if (e.shiftKey && sx && sy) a.h = (a.w * o.h) / o.w;
+        const dw = a.w - o.w,
+          dh = a.h - o.h;
+        const offset = local({ angle: -o.angle }, (dw * sx) / 2, (dh * sy) / 2);
+        a.x = o.x + offset.x - dw / 2;
+        a.y = o.y + offset.y - dh / 2;
+      } else if (d.kind === 'pen') {
+        a.points[point] = [d.x, d.y, d.x - x, d.y - y, d.x + x, d.y + y];
+      } else {
+        const delta = local(o, x, y);
+        a.points[point] = o.points[point].map((v, k) =>
+          !d.k || k === d.k || k === d.k + 1
+            ? v + (k % 2 ? (delta.y * o.bh) / o.h : (delta.x * o.bw) / o.w)
+            : v
+        );
+      }
+      updateLayer();
+    };
+    function endDrag(e) {
+      if (dragging?.id !== e.pointerId) return;
+      const kind = dragging.kind;
+      dragging = null;
+      if (kind === 'new') {
+        choose('move');
+        refresh();
+      }
+    }
+    stage.onpointerleave = () => guide?.removeAttribute('d');
+    stage.onpointerup = endDrag;
+    stage.onlostpointercapture = endDrag;
+    function editText() {
+      setTab('Properties');
+      wrap.classList.remove('collapsed');
+      press(sideButton, true);
+      properties.querySelector('[aria-label="Edit text"]').select();
+    }
+    stage.ondblclick = (e) => {
+      if (pen) {
+        finishPen(false);
+        choose('direct');
+      } else if (!show && e.target.closest('[data-item]')) {
+        if (selected()?.type === 'type' && !selected().locked) editText();
+        else choose('direct');
+      }
+    };
+    stage.onwheel = (e) => {
+      if (show || !(e.ctrlKey || e.metaKey)) return;
+      e.preventDefault();
+      magnify(Math.exp(-e.deltaY * 0.008));
+    };
+    esc = () => {
+      if (show) {
+        preview(false);
+        return true;
+      }
+      if (pen) {
+        dragging = null;
+        finishPen(false);
+        choose('direct');
+        return true;
+      }
+      return false;
+    };
+    function keys(e) {
+      if (show || dragging || e.target.closest('input,select,textarea') || e.altKey) return;
+      const k = e.key.toLowerCase(),
+        command = e.metaKey || e.ctrlKey;
+      if (command) {
+        if (k === 'z') {
+          e.preventDefault();
+          history(!e.shiftKey);
+        }
+        if (k === '0') {
+          e.preventDefault();
+          magnify(0);
+        }
+        return;
+      }
+      if (k === ' ' && !e.target.closest('button')) {
+        panKey = true;
+        e.preventDefault();
+        return;
+      }
+      if (k === 'enter' && pen) {
+        finishPen(false);
+        choose('direct');
+        e.preventDefault();
+        return;
+      }
+      const shortcut = {
+        v: 'move',
+        a: 'direct',
+        p: 'pen',
+        m: 'rect',
+        l: 'ellipse',
+        h: 'hand',
+        t: 'type',
+        i: 'picker'
+      }[k];
+      if (shortcut && !e.repeat) {
+        e.preventDefault();
+        tools[shortcut].click();
+        return;
+      }
+      if (!selected() || selected().locked) return;
+      if (k === 'delete' || k === 'backspace') {
+        e.preventDefault();
+        pen = false;
+        alterLayer('delete');
+      }
+      if (!pen && k.startsWith('arrow')) {
+        e.preventDefault();
+        if (!e.repeat) snapshot();
+        const n = e.shiftKey ? 10 : 1;
+        selected().x += n * ((k === 'arrowright') - (k === 'arrowleft'));
+        selected().y += n * ((k === 'arrowdown') - (k === 'arrowup'));
+        updateLayer();
+      }
+    }
+    function release(e) {
+      if (e.key === ' ' || e.type === 'blur') panKey = false;
+    }
+    panel.addEventListener('keydown', keys);
+    window.addEventListener('keyup', release);
+    window.addEventListener('blur', release);
+    const observer = new ResizeObserver(fit);
+    observer.observe(stage);
+    refresh();
+    choose(mode);
+    fit();
+    wrap.focus({ preventScroll: true });
+    cleanup = () => {
+      dragging = null;
+      if (pen) finishPen(false);
+      observer.disconnect();
+      panel.removeEventListener('keydown', keys);
+      window.removeEventListener('keyup', release);
+      window.removeEventListener('blur', release);
+    };
+  }
+
   function launch(b) {
     cleanup();
     cleanup = () => {};
@@ -878,7 +1919,8 @@ function createDesktop(root, apps, onActive) {
     viewer.classList.remove('present');
     viewer.replaceChildren();
     controls.replaceChildren();
-    if (['illustrator', 'figma'].includes(tool)) editor(tool);
+    if (tool === 'illustrator') illustrator();
+    else if (tool === 'figma') editor(tool);
     else other(tool);
   }
   root.addEventListener('keydown', (e) => {
@@ -2458,10 +3500,10 @@ function createDesktop(root, apps, onActive) {
     launchers[tool](tool);
   }
   function update() {
-    // Give Final Cut the whole simulated display below its menu bar.
+    // Give Final Cut and Illustrator the whole simulated display below its menu bar.
     // Keep the Dock's position stable for the minimize/restore animation.
-    const fillScreen = expanded && active?.dataset.tool === 'fcp' && !panel.hidden;
-    root.classList.toggle('film-full', fillScreen);
+    const fillScreen = expanded && ['fcp', 'illustrator'].includes(active?.dataset.tool) && !panel.hidden;
+    root.classList.toggle('workspace-full', fillScreen);
     q('.mba-dock-floor').inert = visible && fillScreen;
     panel.classList.toggle('big', expanded);
     zoom.setAttribute('aria-pressed', String(expanded));
@@ -2557,7 +3599,7 @@ function createDesktop(root, apps, onActive) {
     function finish() {
       if (!visible) {
         panel.hidden = true;
-        root.classList.remove('film-full');
+        root.classList.remove('workspace-full');
         viewer.replaceChildren();
         controls.replaceChildren();
         esc = null;
