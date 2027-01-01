@@ -680,28 +680,28 @@ function initTour({project, device, picker, track, companion = null, screens, up
       'Boba after class?', 'Did you eat yet?', 'I’ll have the usual', 'Save me a seat', 'That tea looks good'
     ]},
     {badge: 'vip', user: 'Cristiano Ronaldo', color: '#ffd166', lines: [
-      'One more free kick', 'My penalty?', 'I was onside!', 'What a goal!'
+      'Hala Madrid!', 'Siuuu', 'I miss the Bernabéu', 'Got a CR7 emote?'
     ]},
     {badge: 'verified', user: 'Hiring Manager', color: '#7dd3fc', lines: [
-      'Can you share your CV?', 'Free for a quick call?', 'Which part did you build?', 'How can I reach you?'
+      'Can you share your CV?', 'Free for a quick call?', 'When can you start?', 'How can I reach you?'
     ]},
     {badge: 'mod', user: 'Anonto', color: '#00d26a', lines: [
-      'What’s for dinner?', 'Discord in ten?', 'Check the group chat', 'One more game?', 'Tea after class?'
+      'You still on campus?', 'Discord in ten?', 'Check the group chat', 'One more game?', 'Meet me after class'
     ]},
     {badge: 'mod', user: 'Kishor', color: '#56ccf2', lines: [
-      'Did you fix that bug?', 'Send me the branch', 'I’ll hop on a call', 'Let’s code after dinner', 'Coffee before we start?'
+      'Did you fix that bug?', 'Send me the branch', 'I’ll hop on a call', 'Let’s code after exams', 'Coffee before we start?'
     ]},
     {badge: 'sub', user: 'Zarif', color: '#bf94ff', lines: [
       'Found our old trip photos', 'Remember that boat ride?', 'I miss those sunsets', 'Where are we going next?'
     ]},
     {badge: 'sub', user: 'Rohan', color: '#ff7b89', lines: [
-      'How did you film that?', 'Keep that wide shot', 'I’d let that clip run longer', 'Send me the raw footage', 'Let’s shoot at sunset'
+      'I’ll film, you edit?', 'Keep that wide shot', 'Leave the street sounds in', 'Found a spot for our next shoot', 'Let’s shoot at sunset'
     ]},
     {badge: 'sub', user: 'Rabby', color: '#7dd3fc', lines: [
       'How’s the Sylhet edit?', 'Send the clips at least', 'I miss the tea gardens', 'Still got the group photo?', 'Found that old video'
     ]},
     {badge: 'sub', user: 'Sadid', color: '#fda4af', lines: [
-      'It’s late here in Japan', 'Just got out of class', 'Free for a call later?', 'Send me the photos', 'I miss the tea back home'
+      'It’s late here in Japan', 'Just got out of class', 'Free for a call later?', 'Banasree banasree', 'I miss the hangouts bro'
     ]},
     {badge: 'vip', user: 'Mahi', color: '#c4b5fd', lines: [
       'Iced coffee later?', 'What’s that song?', 'Send me the playlist', 'Any plans this weekend?'
@@ -710,7 +710,7 @@ function initTour({project, device, picker, track, companion = null, screens, up
       'FIFA tonight?', 'I get Madrid this time', 'Best of three?', 'That was never a pen', 'One more FIFA match?'
     ]},
     {badge: 'mod', user: 'Tahmid', color: '#fbbf24', lines: [
-      'Coming over on Friday?', 'I’ll bring the controller', 'Call when you’re free', 'Save me some biryani', 'What time are you leaving?'
+      'Coming over on Friday?', 'I’ll bring the controller', 'Call when you’re free', 'Let’s grab burgers', 'What time are you leaving?'
     ]},
     {badge: 'sub', user: 'Azleen', color: '#60a5fa', lines: [
       'What did I miss?', 'That’s my favorite one', 'Wait, do that again', 'Did you draw all four?'
