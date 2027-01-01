@@ -586,7 +586,7 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
   text-shadow: 0 1px 4px rgb(0 0 0 / 48%);
 }
 
-/* Card 2: About — Living tilted spatial wall of real adaptive app icons over crystal-clear Monterey waves */
+/* Card 2: About - Living tilted spatial wall of real adaptive app icons over crystal-clear Monterey waves */
 .deck-about { background: #14161c; color: #f7f7f8; }
 .deck-about .deck-wp-light {
   z-index: -2;
@@ -682,7 +682,7 @@ p { color: var(--muted); line-height: 1.75; text-align: left; text-wrap: pretty;
 .dw-ico.dw-dual .d-light { opacity: 0; }
 :root[data-theme="light"] .dw-ico.dw-dual .d-light { opacity: 1; }
 
-/* Card 3: Timeline — Living dual-track branching light-streams converging into Exploring Now */
+/* Card 3: Timeline - Living dual-track branching light-streams converging into Exploring Now */
 .deck-timeline { background: #0f1117; color: #f7f7f8; }
 :root[data-theme="light"] .deck-timeline { background: #f3f5fa; color: #141518; }
 .deck-tl-bg {
@@ -2405,7 +2405,7 @@ footer { margin-top: clamp(128px, 15vw, 208px); }
   flex: none;
 }
 
-/* Top-Left: Sample 1–4 selector capsule */
+/* Top-Left: Sample 1-4 selector capsule */
 .br-deck {
   display: inline-flex;
   align-items: center;

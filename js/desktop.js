@@ -31,6 +31,13 @@ function createDesktop(root, apps, onActive) {
   const viewer = q('.su-viewer'),
     controls = q('.su-controls');
   const glyphs = {
+    film: 'M3 3h18v18H3zM7 3v18M17 3v18M3 8h4m10 0h4M3 16h4m10 0h4M7 12h10',
+    timeline: 'M3 4h18v16H3zM3 14h18',
+    bookmark: 'M6 3h12v18l-6-5-6 5z',
+    nextFrame: 'M5 5l11 7-11 7zM19 5v14',
+    backFrame: 'M19 5L8 12l11 7zM5 5v14',
+    muted: 'M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6',
+    volume: 'M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14',
     move: 'M4 2l15 10-7 1.5L8 21z',
     hand: 'M7 11V5a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-13 4L2 12q0-3 3-1l2 2z',
     frame: 'M3 7h18M3 17h18M7 3v18M17 3v18',
@@ -96,10 +103,10 @@ function createDesktop(root, apps, onActive) {
   let cleanup = () => {},
     esc = null;
   const symbols = {
-    figma: 'Pera — Storefront',
+    figma: 'Pera - Storefront',
     illustrator: 'Monarch.ai',
     photoshop: 'Blue Hour.psd',
-    fcp: 'Last train',
+    fcp: 'Last Train',
     excel: 'Roastery.xlsx',
     github: 'northstar / tide',
     html: 'journal.html',
@@ -375,7 +382,7 @@ function createDesktop(root, apps, onActive) {
       stage = box(viewer, 'stage'),
       right = box(viewer, 'side inspect');
     const board = box(stage, 'artboard'),
-      label = box(board, 'boardname', ai ? '01  –  Artboard 1' : 'Desktop  /  Home'),
+      label = box(board, 'boardname', ai ? '01  -  Artboard 1' : 'Desktop  /  Home'),
       pic = el('canvas'),
       selection = box(board, 'box');
     pic.width = 1440;
@@ -545,7 +552,7 @@ function createDesktop(root, apps, onActive) {
         head.firstElementChild.replaceWith(active.querySelector('img').cloneNode());
         head.firstElementChild.className = 'logo';
         head.append(el('span', 'dim', 'Drafts'));
-        box(left, 'doc', 'Pera — Storefront');
+        box(left, 'doc', 'Pera - Storefront');
         const tabs = box(left, 'tabbar');
         for (const t of ['File', 'Assets'])
           press(
@@ -1056,7 +1063,7 @@ function createDesktop(root, apps, onActive) {
     return layers;
   }
 
-  function city(c, time, titles = true) {
+  function city(c, time) {
     paintRect(c, 0, 0, 960, 480, gradient(c, 0, 0, 0, 480, '#10114b', '#863c9e', '#ff8576', '#ffb347'));
     disk(c, 690 - time * 3, 179, 76, '#ffdfa8');
     skyline().forEach((layer, j) => c.drawImage(layer, -time * (7 + j * 12), 0));
@@ -1076,108 +1083,564 @@ function createDesktop(root, apps, onActive) {
     }
     paintRect(c, 0, 112, 960, 4, '#17142a');
     paintRect(c, 0, 134, 960, 2, '#17142a');
-    if (titles && time < 4.4) {
-      c.globalAlpha = clamp((4.4 - time) * 2, 0, 1);
-      c.letterSpacing = '7px';
-      words(c, 'LAST TRAIN', 58, 225, 65, '#fffdf1', 700);
-      c.letterSpacing = '0px';
-      words(c, 'TOKYO    /    23:54', 63, 265, 19, '#fff', 600);
-      c.globalAlpha = 1;
+  }
+  // Four shots from the same rail journey. Reuse the full resolution drawing
+  // functions for the source browser, filmstrips and frame-accurate viewer.
+  function footage(c, frame) {
+    const i = Math.floor(frame / 72),
+      t = (frame % 72) / 24;
+    if (i === 0) return city(c, t + 0.25);
+    const r = seed(87);
+    c.save();
+    if (i === 1) {
+      paintRect(c, 0, 0, 960, 480, gradient(c, 0, 0, 0, 480, '#194379', '#87b2cc', '#ffc193', '#fa8565'));
+      disk(c, 702, 207, 63, '#ffe8c5');
+      c.translate(-t * 13, 0);
+      path(c, 'M0 323 Q260 280 447 94 L486 94 Q620 227 990 312 L1020 480 H0Z', '#545981');
+      path(c, 'M371 163 L447 94 H486 L565 160 L493 124 L513 161 L466 119 L430 154 L440 128Z', '#ffe0ce');
+      for (let k = 0; k < 3; k++) {
+        c.translate(-t * 16, 0);
+        c.beginPath();
+        c.moveTo(0, 480);
+        for (let x = 0; x < 1280; x += 5)
+          c.lineTo(x, 266 + k * 49 + 25 * sin(x / 147 + 2 * k) + 14 * sin(x / 68) + r() * 8);
+        c.lineTo(1280, 480);
+        c.fillStyle = ['#925d7b', '#513f65', '#26253e'][k];
+        c.fill();
+      }
+      c.restore();
+      c.save();
+      for (let i = 0; i < 7; i++) {
+        const x = i * 204 - ((t * 370) % 204);
+        paintRect(c, x, 0, 8, 480, '#201c34');
+        paintRect(c, x - 32, 76, 73, 5, '#201c34');
+      }
+      paintRect(c, 0, 89, 960, 3, '#201c34');
+      paintRect(c, 0, 402, 960, 10, '#12142a');
+    } else if (i === 2) {
+      paintRect(c, 0, 0, 960, 480, gradient(c, 0, 0, 0, 480, '#111138', '#8d4385', '#ef6467'));
+      for (let j = 0; j < 2; j++)
+        for (let k = 0; k < 19; k++) {
+          const x = k * 64 - t * (23 + 18 * j),
+            y = 45 + r() * 140 + 95 * j;
+          paintRect(c, x, y, 65, 480, j ? '#10112c' : '#342354');
+          for (let n = 0; n < 18; n++)
+            paintRect(
+              c,
+              x + 7 + (n % 3) * 18,
+              y + 11 + Math.floor(n / 3) * 21,
+              12,
+              10,
+              r() > 0.6 ? '#ffb28e' : '#5d497f'
+            );
+        }
+      paintRect(c, 0, 338, 960, 142, '#151023');
+      for (let k = 0; k < 30; k++) {
+        const x = k * 40 - ((t * 154) % 40),
+          neon = ['#ff4876', '#04dadc', '#ffa45b'][k % 3];
+        paintRect(c, x, 271, 32, 42, neon);
+        paintRect(c, x, 317, 32, 27, '#482f4a');
+        c.globalAlpha = 0.32;
+        paintRect(c, x, 351, 32, 126, gradient(c, 0, 351, 0, 477, neon, '#08081c'));
+        c.globalAlpha = 1;
+      }
+      const x = 660 - t * 124;
+      paintRect(c, x - 8, 0, 16, 480, '#0e0e1e');
+      paintRect(c, x - 47, 100, 94, 222, '#080818', 39);
+      for (let k = 0; k < 3; k++) {
+        c.shadowColor = '#ff2849';
+        c.shadowBlur = k === 0 ? 28 : 0;
+        disk(c, x, 145 + 65 * k, 27, k === 0 ? '#ff3851' : '#211a30');
+      }
+    } else {
+      paintRect(c, 0, 0, 960, 480, gradient(c, 0, 0, 0, 480, '#090c2c', '#263078', '#ba6294'));
+      for (let n = 0; n < 170; n++) disk(c, r() * 960, r() * 280, r() * 1.6, '#fcf4d6');
+      disk(c, 689, 131, 53, '#fff2d7');
+      c.drawImage(skyline()[2], -27 - t * 8, -84);
+      paintRect(c, 0, 283, 960, 197, '#111127');
+      for (let k = 0; k < 9; k++) {
+        const x = k * 167 - 410 + t * 106;
+        paintRect(c, x, 265, 162, 64, '#adb4da', 7);
+        paintRect(c, x, 308, 162, 8, '#6536a3');
+        for (let i = 0; i < 7; i++) paintRect(c, x + 7 + i * 22, 277, 15, 21, '#ffdcaa', 2);
+      }
+      paintRect(c, 0, 360, 960, 5, '#f4ae60');
+      path(c, 'M0 0H960V30L0 86Z', '#08091a');
+      for (let k = 0; k < 4; k++) {
+        const x = k * 335 - 40;
+        paintRect(c, x, 0, 23, 480, '#070818');
+        paintRect(c, x + 38, 80 - k * 13, 192, 8, '#fff2c4');
+      }
     }
+    c.restore();
+  }
+
+  // A repeating bed of original train and track noise. Its envelope also
+  // drives the waveform displayed in the connected audio clip.
+  function railLevel(t) {
+    const phase = (t * 2) % 1;
+    return (
+      0.14 +
+      0.09 * (1 + sin((t * tau) / 6)) +
+      0.65 * Math.exp(-phase * 14) +
+      0.43 * Math.exp(-Math.abs(phase - 0.24) * 25)
+    );
   }
   function film() {
-    const s = (sessions.fcp ??= { frame: 39 }),
-      wrap = box(viewer, 'col'),
-      head = box(wrap, 'bar');
-    head.append(el('b', '', 'Last train   /   Main timeline'), el('span', 'dim', '24p   •   12s'));
-    const desk = box(wrap, 'desk'),
+    const fps = 24,
+      total = 288;
+    const names = ['Skyline', 'Fuji line', 'Signal lights', 'Platform'];
+    const initial = () => ({ Exposure: 0, Contrast: 100, Saturation: 100, Scale: 100, X: 0, Y: 0 });
+    const s = (sessions.fcp ??= {
+      frame: 39,
+      grades: names.map(initial),
+      title: 'Last Train',
+      titles: true,
+      audio: false,
+      markers: []
+    });
+    const wrap = box(viewer, 'fc'),
+      upper = box(wrap, 'fc-top');
+    const browser = box(upper, 'fc-browser'),
+      monitor = box(upper, 'fc-monitor'),
+      inspect = box(upper, 'fc-inspect');
+    const timeline = box(wrap, 'fc-timeline');
+    const pad = (n) => String(n).padStart(2, '0');
+    const timecode = (n) => '00:00:' + pad(Math.floor(n / fps)) + ':' + pad(n % fps);
+    const shot = () => Math.floor(s.frame / 72);
+    const iconButton = (p, label, fn, icon, text = '', cls = '') => {
+      const b = button(p, label, fn, icon, text, cls);
+      b.title = label;
+      return b;
+    };
+    const toggles = [];
+    for (const [area, name, key] of [
+      [browser, 'Browser', 'left'],
+      [timeline, 'Timeline', 'timeline'],
+      [inspect, 'Inspector', 'right']
+    ]) {
+      const toggle = iconButton(
+        controls,
+        name,
+        () => {
+          if (!area.hidden) {
+            if (area === inspect && wrap.classList.contains('narrow')) browser.hidden = false;
+            area.hidden = true;
+          } else {
+            area.hidden = false;
+            if (wrap.classList.contains('narrow') && area !== timeline)
+              (area === browser ? inspect : browser).hidden = true;
+          }
+          refresh();
+        },
+        key
+      );
+      toggles.push([area, toggle]);
+    }
+    function refresh() {
+      for (const [area, b] of toggles) press(b, !area.hidden);
+    }
+    let narrow;
+    function arrange() {
+      const small = viewer.clientWidth < 690;
+      if (small === narrow) return;
+      narrow = small;
+      wrap.classList.toggle('narrow', small);
+      inspect.hidden = small;
+      refresh();
+    }
+    arrange();
+    const observer = new ResizeObserver(arrange);
+    observer.observe(viewer);
+    const head = box(browser, 'fc-head');
+    head.innerHTML = ico('layers');
+    head.append(el('b', '', 'Tokyo'), el('span', 'fc-muted', '4 clips'));
+    const shelf = box(browser, 'fc-shelf');
+    const thumbs = names.map((name, i) => {
+      const b = iconButton(shelf, 'Jump to clip ' + (i + 1), () => seek(i * 72), '', '', 'fc-source');
+      b.title = name + ' • 3s';
+      const thumb = surface(320, 160),
+        tc = thumb.getContext('2d');
+      tc.scale(1 / 3, 1 / 3);
+      footage(tc, i * 72 + 35);
+      b.append(thumb, el('span', '', name), el('small', '', '00:03:00'));
+      return b;
+    });
+    const meta = box(browser, 'fc-meta');
+    const viewerHead = box(monitor, 'fc-head');
+    viewerHead.append(el('span', '', '24p'), el('b', '', 'Last Train'), el('span', '', 'Fit'));
+    const screen = box(monitor, 'fc-picture'),
       canvas = surface(960, 480),
-      c = canvas.getContext('2d');
-    desk.append(canvas);
-    const row = box(wrap, 'bar'),
-      play = button(row, 'Play', toggle, 'play'),
-      code = el('span', 'mono'),
-      track = box(row, 'fill'),
-      slider = field(
-        track,
-        'Scrub timeline',
-        s.frame,
-        (v) => {
-          s.frame = +v;
+      ctx = canvas.getContext('2d');
+    canvas.setAttribute('aria-label', 'Last Train video preview');
+    screen.append(canvas);
+    const transport = box(monitor, 'fc-transport');
+    iconButton(transport, 'Previous frame', () => seek(s.frame - 1), 'backFrame');
+    const play = iconButton(transport, 'Play', toggle, 'play');
+    iconButton(transport, 'Next frame', () => seek(s.frame + 1), 'nextFrame');
+    const clock = box(transport, 'fc-clock');
+    const cinema = iconButton(
+      transport,
+      'Expand viewer',
+      () => focusViewer(!wrap.classList.contains('cinema')),
+      'fit'
+    );
+    function focusViewer(on) {
+      wrap.classList.toggle('cinema', on);
+      cinema.title = on ? 'Restore workspace' : 'Expand viewer';
+      cinema.setAttribute('aria-label', cinema.title);
+      press(cinema, on);
+      for (const [, b] of toggles) b.disabled = on;
+    }
+    esc = () => {
+      if (!wrap.classList.contains('cinema')) return false;
+      focusViewer(false);
+      return true;
+    };
+    const inspectorHead = box(inspect, 'fc-head'),
+      clipName = el('b');
+    inspectorHead.innerHTML = ico('film');
+    inspectorHead.append(clipName);
+    const settings = box(inspect, 'fc-settings'),
+      fields = {};
+    for (const [group, props] of [
+      [
+        'Color',
+        [
+          ['Exposure', -100, 100],
+          ['Contrast', 0, 200],
+          ['Saturation', 0, 200]
+        ]
+      ],
+      [
+        'Transform',
+        [
+          ['Scale', 100, 210],
+          ['X', -240, 240],
+          ['Y', -120, 120]
+        ]
+      ]
+    ]) {
+      const caption = box(settings, 'fc-group', group);
+      iconButton(
+        caption,
+        'Reset ' + group.toLowerCase(),
+        () => {
+          for (const [key] of props) s.grades[shot()][key] = initial()[key];
+          sync();
           paint();
         },
-        'range',
-        0,
-        287
+        'undo'
       );
-    row.append(code);
-    const strip = box(wrap, 'strip'),
-      cells = [];
-    let id = 0,
-      last = 0;
-    for (let i = 0; i < 8; i++) {
-      const b = button(strip, 'Jump to clip ' + (i + 1), () => {
-        s.frame = i * 36;
-        paint();
-      });
-      cells.push(b);
-      const thumb = surface(192, 96),
-        tc = thumb.getContext('2d');
-      tc.scale(0.2, 0.2);
-      city(tc, i * 1.5);
-      b.append(thumb);
+      for (const [key, min, max] of props) {
+        const row = box(settings, 'fc-prop');
+        box(row, '', key);
+        const value = field(
+          row,
+          key,
+          0,
+          (v) => {
+            s.grades[shot()][key] = +v;
+            sync();
+            paint();
+          },
+          'range',
+          min,
+          max
+        );
+        const out = el('output');
+        row.append(out);
+        fields[key] = [value, out];
+      }
     }
-    const cursor = box(strip, 'line');
-    cursor.style.pointerEvents = 'none';
-    const titleTrack = button(
-      wrap,
+
+    // Expanded workspace exposes the connected title as an editable layer.
+    const editor = box(inspect, 'fc-title-editor');
+    const titleInput = field(editor, 'Edit opening title', s.title, (value) => {
+      s.title = value;
+      sync();
+      paint();
+    });
+    titleInput.maxLength = 28;
+    editor.prepend(el('b', '', 'Opening title'));
+    titleInput.onfocus = () => {
+      if (shot() !== 0) seek(39);
+    };
+    const toolbar = box(timeline, 'fc-tools');
+    const mark = iconButton(toolbar, 'Add marker', marker, 'bookmark');
+    const prev = iconButton(
+      toolbar,
+      'Previous edit',
+      () => seek(Math.floor((s.frame - 1) / 72) * 72),
+      'backFrame'
+    );
+    const next = iconButton(toolbar, 'Next edit', () => seek((shot() + 1) * 72), 'nextFrame');
+    toolbar.append(el('b', '', 'Last Train'), el('span', 'fc-muted', '12:00'));
+    const audio = iconButton(toolbar, 'Enable train ambience', toggleAudio, 'muted');
+    const titleTrack = iconButton(
+      toolbar,
       'Toggle title track',
       () => {
-        s.muted = !s.muted;
+        s.titles = !s.titles;
+        sync();
         paint();
       },
-      'type',
-      'Last train'
+      'type'
     );
-    titleTrack.style.cssText =
-      'margin:3px 8px 6px;width:36%;min-height:20px;padding:1px 6px;background:#653597;color:white;justify-content:start';
-    function paint() {
-      city(c, s.frame / 24, !s.muted);
-      press(titleTrack, !s.muted);
-      titleTrack.style.opacity = s.muted ? 0.45 : 1;
-      slider.value = s.frame;
-      code.textContent =
-        '00:00:' +
-        String(Math.floor(s.frame / 24)).padStart(2, '0') +
-        ':' +
-        String(Math.floor(s.frame % 24)).padStart(2, '0');
-      cells.forEach((b, i) => press(b, i === Math.floor(s.frame / 36)));
-      cursor.style.left = 'calc(8px + (100% - 16px) * ' + s.frame / 288 + ')';
+    const tracks = box(timeline, 'fc-tracks');
+    const ruler = box(tracks, 'fc-ruler');
+    for (let i = 0; i < 12; i++) box(ruler, '', pad(i) + ':00');
+    const slider = field(ruler, 'Scrub timeline', s.frame, (v) => seek(+v), 'range', 0, total - 1);
+    const titles = box(tracks, 'fc-titles');
+    const story = box(tracks, 'fc-story');
+    const cells = names.map((name, i) => {
+      const cell = box(story, 'fc-shot');
+      const strip = surface(640, 80),
+        c = strip.getContext('2d');
+      c.scale(1 / 6, 1 / 6);
+      for (let n = 0; n < 4; n++) {
+        footage(c, i * 72 + n * 18);
+        c.translate(960, 0);
+      }
+      cell.append(strip, el('span', '', name));
+      return cell;
+    });
+    const wave = box(tracks, 'fc-wave'),
+      peaks = surface(1800, 66),
+      wc = peaks.getContext('2d'),
+      r = seed(64);
+    for (let x = 0; x < 1800; x += 2) {
+      const a = (0.35 + r() * 0.65) * railLevel(x / 150) * 35;
+      paintRect(wc, x, 33 - a, 1.8, a * 2, '#76e4ac');
     }
-    // Preserve the 24 fps cadence on 60 Hz and 120 Hz displays.
-    function loop(now) {
-      const elapsed = clamp(now - last, 0, 125);
-      const frames = Math.floor((elapsed * 24) / 1000);
-      if (frames) {
-        s.frame = (s.frame + frames) % 288;
-        last = now - (elapsed - (frames * 1000) / 24);
+    wave.append(peaks, el('span', '', 'Rail ambience'));
+    const marks = box(tracks, 'fc-marks'),
+      cursor = box(tracks, 'fc-cursor');
+    function marker() {
+      const i = s.markers.indexOf(s.frame);
+      if (i < 0) s.markers.push(s.frame);
+      else s.markers.splice(i, 1);
+      renderMarkers();
+    }
+    function renderMarkers() {
+      marks.replaceChildren();
+      for (const frame of s.markers) {
+        const b = iconButton(marks, 'Go to ' + timecode(frame), () => seek(frame), '', '', 'fc-marker');
+        b.style.left = (frame / total) * 100 + '%';
+      }
+      updateMarker();
+    }
+    function updateMarker() {
+      const on = s.markers.includes(s.frame);
+      if (on === mark.hasAttribute('data-marked')) return;
+      mark.toggleAttribute('data-marked', on);
+      mark.title = on ? 'Remove marker' : 'Add marker';
+      mark.setAttribute('aria-label', mark.title);
+      press(mark, on);
+    }
+    function drag(e) {
+      const rect = tracks.getBoundingClientRect();
+      seek(Math.floor(((e.clientX - rect.x) / rect.width) * total));
+    }
+    tracks.onpointerdown = (e) => {
+      if (e.button !== 0 || e.target.closest('button,input')) return;
+      tracks.setPointerCapture(e.pointerId);
+      drag(e);
+    };
+    tracks.onpointermove = (e) => {
+      if (tracks.hasPointerCapture(e.pointerId)) drag(e);
+    };
+    let context, source, buffer;
+    function silence() {
+      if (source) {
+        source.stop();
+        source.disconnect();
+        source = null;
+      }
+    }
+    function sound() {
+      silence();
+      if (!id || !s.audio || rate < 0) return;
+      try {
+        context ??= new AudioContext();
+        if (!buffer) {
+          const rate = 22050,
+            random = seed(211);
+          buffer = context.createBuffer(1, rate * 12, rate);
+          const samples = buffer.getChannelData(0);
+          let low = 0;
+          for (let i = 0; i < samples.length; i++) {
+            low = low * 0.95 + (random() - 0.5) * 0.05;
+            samples[i] = low * railLevel(i / rate) * 1.7;
+          }
+        }
+        source = context.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true;
+        source.connect(context.destination);
+        source.start(0, s.frame / fps);
+        context.resume().catch(() => {
+          silence();
+          s.audio = false;
+          sync();
+        });
+      } catch {
+        source = null;
+        s.audio = false;
+        sync();
+      }
+    }
+    function toggleAudio() {
+      s.audio = !s.audio;
+      sound();
+      sync();
+    }
+    function sync() {
+      const i = shot();
+      clipName.textContent = names[i];
+      titles.textContent = 'T   ' + s.title;
+      meta.textContent = pad(i + 1) + ' / 04   •   3s';
+      titleInput.disabled = !s.titles;
+      cells.forEach((cell, j) => {
+        cell.classList.toggle('chosen', j === i);
+        press(thumbs[j], j === i);
+      });
+      for (const [key, [input, out]] of Object.entries(fields)) {
+        const v = s.grades[i][key];
+        input.value = v;
+        out.textContent = v + (['Scale', 'Contrast', 'Saturation'].includes(key) ? '%' : '');
+      }
+      press(titleTrack, s.titles);
+      titles.classList.toggle('off', !s.titles);
+      press(audio, s.audio);
+      wave.classList.toggle('off', !s.audio);
+      audio.title = s.audio ? 'Mute train ambience' : 'Enable train ambience';
+      audio.setAttribute('aria-label', audio.title);
+      audio.innerHTML = ico(s.audio ? 'volume' : 'muted');
+    }
+    let painted = -1,
+      lastGrade = '';
+    function paint() {
+      const i = shot(),
+        g = s.grades[i];
+      if (i !== painted) {
+        sync();
+        painted = i;
+      }
+      ctx.save();
+      ctx.fillStyle = 'black';
+      ctx.fillRect(0, 0, 960, 480);
+      ctx.translate(480 + g.X, 240 + g.Y);
+      ctx.scale(g.Scale / 100, g.Scale / 100);
+      ctx.translate(-480, -240);
+      footage(ctx, s.frame);
+      ctx.restore();
+      const grade =
+        'brightness(' +
+        Math.pow(2, g.Exposure / 100) +
+        ') contrast(' +
+        g.Contrast +
+        '%) saturate(' +
+        g.Saturation +
+        '%)';
+      if (lastGrade !== grade) {
+        canvas.style.filter = grade;
+        lastGrade = grade;
+      }
+      if (s.titles && i === 0) {
+        ctx.globalAlpha = clamp((72 - s.frame) / 12, 0, 1);
+        ctx.letterSpacing = '7px';
+        words(ctx, s.title.toUpperCase(), 58, 225, 65, '#fffdf1', 700, 'Helvetica Neue, Arial', 844);
+        ctx.letterSpacing = '0px';
+        words(ctx, 'TOKYO    /    23:54', 63, 265, 19, '#fff', 600);
+        ctx.globalAlpha = 1;
+      }
+      clock.textContent = timecode(s.frame);
+      slider.value = s.frame;
+      slider.setAttribute('aria-valuetext', clock.textContent);
+      cursor.style.transform = 'translateX(' + (s.frame / total) * 100 + 'cqw)';
+      prev.disabled = s.frame === 0;
+      next.disabled = i === 3;
+      updateMarker();
+    }
+    let id = 0,
+      start = 0,
+      origin = 0,
+      rate = 1;
+    function seek(n) {
+      stop();
+      s.frame = clamp(n, 0, total - 1);
+      paint();
+    }
+    function tick(now) {
+      const delta = Math.floor((Math.max(0, now - start) * fps) / 1000);
+      const f = (origin + ((rate * delta) % total) + total) % total;
+      if (f !== s.frame) {
+        s.frame = f;
         paint();
       }
-      id = requestAnimationFrame(loop);
+      id = requestAnimationFrame(tick);
+    }
+    function stop() {
+      if (!id) return;
+      cancelAnimationFrame(id);
+      id = 0;
+      silence();
+      play.innerHTML = ico('play');
+      play.setAttribute('aria-label', 'Play');
+      play.title = 'Play';
     }
     function toggle() {
-      if (id) {
-        cancelAnimationFrame(id);
-        id = 0;
-      } else {
-        last = performance.now();
-        id = requestAnimationFrame(loop);
-      }
-      play.innerHTML = ico(id ? 'pause' : 'play');
-      play.setAttribute('aria-label', id ? 'Pause' : 'Play');
+      if (id) stop();
+      else run(1);
     }
+    function run(direction) {
+      stop();
+      rate = direction;
+      origin = s.frame;
+      start = performance.now();
+      id = requestAnimationFrame(tick);
+      play.innerHTML = ico('pause');
+      play.setAttribute('aria-label', 'Pause');
+      play.title = 'Pause';
+      sound();
+    }
+    function keydown(e) {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.target.matches('input,textarea,select')) return;
+      if (e.key === ' ' && e.target.closest('button:focus-visible')) return;
+      const action = {
+        ' ': toggle,
+        ArrowLeft: () => seek(s.frame - 1),
+        ArrowRight: () => seek(s.frame + 1),
+        m: marker,
+        k: stop,
+        l: () => run(1),
+        j: () => run(-1)
+      }[e.key];
+      if (typeof action === 'function') {
+        e.preventDefault();
+        if (!e.repeat || e.key.startsWith('Arrow')) action();
+      }
+    }
+    function visibility() {
+      if (document.hidden) stop();
+    }
+    panel.addEventListener('keydown', keydown);
+    document.addEventListener('visibilitychange', visibility);
+    wrap.tabIndex = -1;
+    wrap.onpointerdown = (e) => {
+      if (!e.target.closest('button,input')) wrap.focus({ preventScroll: true });
+    };
+    renderMarkers();
     paint();
-    cleanup = () => cancelAnimationFrame(id);
+    wrap.focus({ preventScroll: true });
+    cleanup = () => {
+      stop();
+      observer.disconnect();
+      panel.removeEventListener('keydown', keydown);
+      document.removeEventListener('visibilitychange', visibility);
+      if (context) context.close().catch(() => {});
+    };
   }
   function repo() {
     const wrap = box(viewer, 'col'),
@@ -1191,7 +1654,7 @@ function createDesktop(root, apps, onActive) {
         'Tide',
         'A tiny tool for planning beach walks.',
         'Pass a time and a harbour to find the next low tide.',
-        'tide next --port dover',
+        'tide next -p dover',
         'Times are shown in the local time zone.'
       ],
       'index.ts': [
@@ -1213,7 +1676,7 @@ function createDesktop(root, apps, onActive) {
     const diffs = {
       'Show local time': ['- console.log(result.time)', '+ console.log(result.localTime)'],
       'Filter by port': ['- return forecasts.find(event =>', '+ return forecasts[port].find(event =>'],
-      'Document usage': ['+ tide next --port dover']
+      'Document usage': ['+ tide next -p dover']
     };
     tabs(tab, ['Code', 'Commits'], 'Code', (tab) => {
       body.replaceChildren();
@@ -1995,6 +2458,11 @@ function createDesktop(root, apps, onActive) {
     launchers[tool](tool);
   }
   function update() {
+    // Give Final Cut the whole simulated display below its menu bar.
+    // Keep the Dock's position stable for the minimize/restore animation.
+    const fillScreen = expanded && active?.dataset.tool === 'fcp' && !panel.hidden;
+    root.classList.toggle('film-full', fillScreen);
+    q('.mba-dock-floor').inert = visible && fillScreen;
     panel.classList.toggle('big', expanded);
     zoom.setAttribute('aria-pressed', String(expanded));
     zoom.setAttribute('aria-label', expanded ? 'Exit full screen' : 'Enter full screen');
@@ -2089,6 +2557,7 @@ function createDesktop(root, apps, onActive) {
     function finish() {
       if (!visible) {
         panel.hidden = true;
+        root.classList.remove('film-full');
         viewer.replaceChildren();
         controls.replaceChildren();
         esc = null;

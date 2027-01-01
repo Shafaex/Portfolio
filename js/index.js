@@ -1652,10 +1652,12 @@ navigate();
     if (event.key === 'Escape') pendingApp = null;
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
-    let next = rovingIndex;
+    // After restoring a window the focused button can precede the last clicked icon.
+    const current = apps.indexOf(event.target);
+    let next = current < 0 ? rovingIndex : current;
     if (event.key === 'Home') next = 0;
     else if (event.key === 'End') next = apps.length - 1;
-    else next = (rovingIndex + (event.key === 'ArrowRight' ? 1 : -1) + apps.length) % apps.length;
+    else next = (next + (event.key === 'ArrowRight' ? 1 : -1) + apps.length) % apps.length;
     rovingIndex = next;
     syncRoving();
     apps[next].focus();
@@ -2590,7 +2592,7 @@ if (printDetail && foldSlider) {
       return;
     }
 
-    // Scene 4: Performance Marketing — animated funnel bars + hover-scrubbable curve
+    // Scene 4: Performance Marketing - animated funnel bars + hover-scrubbable curve
     const pts = [
       { x: 46,  y: 88, h: 28, stage: 'Creative', note: 'Hook & visual' },
       { x: 132, y: 66, h: 50, stage: 'Clicks',   note: 'Ad intent' },
