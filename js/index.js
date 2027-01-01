@@ -1101,23 +1101,12 @@ navigate();
   const toolkit = find('.toolkit');
   if (!toolkit) return;
   const screen = toolkit.querySelector('.mba-screen');
-  const appNameEl = toolkit.querySelector('#mba-app-name');
-  const winEl = toolkit.querySelector('#mba-window');
-  const winTitle = toolkit.querySelector('#mba-win-title');
-  const winBody = toolkit.querySelector('#mba-win-body');
-  const closeBtn = toolkit.querySelector('#mba-close');
-  const minBtn = toolkit.querySelector('#mba-min');
-  const expandBtn = toolkit.querySelector('#mba-expand');
-  const menuItems = [...toolkit.querySelectorAll('.mba-mb-item')];
   const clockEl = toolkit.querySelector('#mba-clock');
 
   const stage = toolkit.querySelector('.tk-stage');
   const shelf = stage.querySelector('.tk-shelf');
   const dot = stage.querySelector('.tk-dot');
   const tip = stage.querySelector('.tk-tip');
-  const revealWrap = toolkit.querySelector('.tk-reveal');
-  const card = toolkit.querySelector('.tk-card');
-  const detailsRoot = toolkit.querySelector('.tk-details');
   const nodes = [...stage.children].filter(el => el.classList.contains('tk-app') || el.classList.contains('tk-sep'));
   const apps = nodes.filter(el => el.classList.contains('tk-app'));
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
@@ -1150,10 +1139,9 @@ navigate();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) updateMacClock(true); });
 
   let pinnedIndex = -1;
-  let shownIndex = -1;
   let rovingIndex = 0;
-  let cardHovered = false;
-  let hideTimer = 0;
+  const desktopBase = new URL('../', document.currentScript.src);
+  let desktop, desktopReady, pendingApp;
 
   let mode = ''; // 'dock' | 'scroll'
   let stageWidth = 0;
@@ -1191,17 +1179,11 @@ navigate();
   let activity = 0;
   let hoverIndex = -1;
   let focusIndex = -1;
-  let waveStart = 0;
-  const waveDuration = 880;
-
   let rafId = 0;
   let resizeFrame = 0;
   let lastTime = 0;
-  let blueprintTimer = 0;
   let introBounceTimer = 0;
-
-  const detailsMap = new Map();
-  for (const item of detailsRoot.children) detailsMap.set(item.dataset.tool, item);
+  let invited = false;
 
   // Authentic macOS multi-hop gravity launch bounce.
   function bounce(app) {
@@ -1230,135 +1212,62 @@ navigate();
     ], {duration: 740});
   }
 
-  function syncThemeChip() {
-    for (const chip of toolkit.querySelectorAll('[data-action="theme"] use')) {
-      chip.setAttribute('href', root.dataset.theme === 'dark' ? '#i-sun' : '#i-moon');
-    }
-  }
-
   function syncRoving() {
     apps.forEach((app, i) => {
-      app.setAttribute('aria-pressed', i === pinnedIndex ? 'true' : 'false');
       app.tabIndex = i === rovingIndex ? 0 : -1;
     });
   }
 
-  function showTool(index, {animateSwap = true} = {}) {
-    clearTimeout(hideTimer);
-    const app = index >= 0 ? apps[index] : null;
-    const cat = app?.dataset.cat || '';
-    menuItems.forEach(m => m.classList.toggle('is-lit', m.dataset.cat === cat));
-    if (appNameEl) appNameEl.textContent = app ? (app.dataset.mb || app.getAttribute('aria-label')) : 'Essentials';
-
-    if (app && mode === 'dock') {
-      const pct = stageWidth ? ((liveCenters[index] || restCenters[index]) / stageWidth) * 100 : 50;
-      winEl.style.setProperty('--win-ox', Math.max(15, Math.min(85, pct)).toFixed(1) + '%');
-    }
-
-    if (index < 0) {
-      shownIndex = -1;
-      screen.classList.remove('has-window');
-      winEl.classList.remove('is-pinned', 'is-expanded');
-      revealWrap.classList.remove('is-open');
-      revealWrap.setAttribute('aria-hidden', 'true');
-      return;
-    }
-
-    const changed = index !== shownIndex;
-    shownIndex = index;
-    winEl.classList.toggle('is-pinned', pinnedIndex === index);
-
-    if (changed || !winBody.children.length || !card.children.length) {
-      const detail = detailsMap.get(app.dataset.tool);
-      if (!detail) return;
-
-      // Desktop MacBook Air floating window content.
-      const eyebrow = detail.querySelector('.tk-eyebrow');
-      winTitle.textContent = eyebrow ? eyebrow.textContent : '';
-      const iconBox = document.createElement('div');
-      iconBox.className = 'mba-win-icon';
-      iconBox.append(app.querySelector('.tk-icon').cloneNode(true));
-      const winContent = detail.cloneNode(true);
-      winContent.removeAttribute('data-tool');
-      winContent.className = 'mba-win-content';
-      winContent.querySelector('.tk-eyebrow')?.remove();
-      winBody.replaceChildren(iconBox, winContent);
-      if (animateSwap && motion.matches && mode === 'dock') {
-        winBody.classList.remove('is-swapping');
-        void winBody.offsetWidth;
-        winBody.classList.add('is-swapping');
-      }
-
-      // Mobile frameless reveal content.
-      const mobileBody = detail.cloneNode(true);
-      mobileBody.removeAttribute('data-tool');
-      mobileBody.className = 'tk-card-body';
-      card.replaceChildren(mobileBody);
-      if (animateSwap && motion.matches && mode === 'scroll') {
-        card.classList.remove('is-swapping');
-        void card.offsetWidth;
-        card.classList.add('is-swapping');
-      }
-      syncThemeChip();
-    }
-
-    if (mode === 'scroll') {
-      screen.classList.remove('has-window');
-      revealWrap.classList.add('is-open');
-      revealWrap.setAttribute('aria-hidden', 'false');
-    } else {
-      revealWrap.classList.remove('is-open');
-      revealWrap.setAttribute('aria-hidden', 'true');
-      screen.classList.add('has-window');
-    }
-  }
-
-  function syncDisplay() {
-    clearTimeout(hideTimer);
-    const target = hoverIndex >= 0 ? hoverIndex : (focusIndex >= 0 ? focusIndex : pinnedIndex);
-    if (target >= 0) {
-      showTool(target);
-      return;
-    }
-    if (cardHovered) return;
-    // Brief grace delay lets a mouse glide from an icon up to the macOS window chips.
-    hideTimer = setTimeout(() => {
-      if (hoverIndex < 0 && focusIndex < 0 && pinnedIndex < 0 && !cardHovered) {
-        showTool(-1);
-      }
-    }, 180);
-  }
-
-  function pin(index, {bounceIcon = false, focus = false, scroll = false} = {}) {
-    clearTimeout(hideTimer);
-    clearTimeout(introBounceTimer);
+  function setActive(index) {
+    if (pinnedIndex === index) return;
     pinnedIndex = index;
-    if (index >= 0) rovingIndex = index;
-    syncRoving();
-    if (index >= 0) {
-      if (bounceIcon) bounce(apps[index]);
-      if (focus) apps[index].focus();
-      showTool(index);
-      if (mode === 'dock') {
-        dot.classList.add('is-on');
-        if (!motion.matches || !dotReady) {
-          dotX = liveCenters[index];
-          dotVel = 0;
-          dotReady = true;
-          render();
-        } else {
-          startLoop();
-        }
-      } else if (scroll && mode === 'scroll') {
-        apps[index].scrollIntoView({behavior: motion.matches ? 'smooth' : 'auto', inline: 'center', block: 'nearest'});
-      }
-    } else {
-      dot.classList.remove('is-on');
-      dotReady = false;
-      winEl.classList.remove('is-pinned', 'is-expanded');
-      if (hoverIndex < 0 && focusIndex < 0) showTool(-1);
-      else syncDisplay();
-    }
+    dot.classList.toggle('is-on', index >= 0);
+    if (index < 0) dotReady = false;
+    else startLoop();
+  }
+
+  // Warm the editors near the desktop Dock. A slow load should only open
+  // the last app requested, and never reopen a window after navigation.
+  function prepareDesktop() {
+    if (mobile.matches || aboutSection.hidden || desktopReady) return;
+    const styles = document.createElement('link');
+    styles.rel = 'stylesheet';
+    styles.href = new URL('css/desktop.css', desktopBase);
+    const script = document.createElement('script');
+    script.src = new URL('js/desktop.js', desktopBase);
+    desktopReady = Promise.all([styles, script].map(asset => new Promise((resolve, reject) => {
+      asset.onload = resolve;
+      asset.onerror = reject;
+      document.head.append(asset);
+    }))).then(() => {
+      desktop = createDesktop(screen, apps, setActive);
+      if (pendingApp && !mobile.matches && !aboutSection.hidden) desktop.open(pendingApp);
+      pendingApp = null;
+    }, () => {
+      styles.remove();
+      script.remove();
+      desktopReady = null;
+      if (!pendingApp) return;
+      pendingApp = null;
+      tip.textContent = 'Could not load preview. Click to retry.';
+      tip.classList.add('is-on');
+    });
+  }
+
+  function resetDesktop() {
+    clearTimeout(introBounceTimer);
+    pendingApp = null;
+    desktop?.reset();
+    focusIndex = -1;
+    stopLoop();
+    tip.classList.remove('is-on');
+  }
+
+  if ('IntersectionObserver' in window) {
+    const preload = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) prepareDesktop();
+    }, {rootMargin: '450px 0px'});
+    preload.observe(stage);
   }
 
   function computeMetrics() {
@@ -1383,12 +1292,10 @@ navigate();
         tip.classList.remove('is-on');
         tipVisible = false;
         dotReady = false;
-        if (shownIndex >= 0) showTool(shownIndex, {animateSwap: false});
       }
       return true;
     }
 
-    const prevMode = mode;
     mode = 'dock';
     stage.classList.remove('is-scroll');
     stage.classList.add('is-ready');
@@ -1451,7 +1358,6 @@ navigate();
       dotReady = true;
       dot.style.transform = `translate3d(${(dotX - 2).toFixed(2)}px,0,0)`;
     }
-    if (prevMode === 'scroll' && shownIndex >= 0) showTool(shownIndex, {animateSwap: false});
     return true;
   }
 
@@ -1511,21 +1417,6 @@ navigate();
     const dt = lastTime ? Math.min(.032, (now - lastTime) / 1000) : 1 / 60;
     lastTime = now;
 
-    // Optional synthetic ripple wave triggered by the JavaScript chip.
-    let waveActive = false;
-    let waveX = 0;
-    let waveAmp = 0;
-    if (waveStart) {
-      const p = (now - waveStart) / waveDuration;
-      if (p < 1) {
-        waveActive = true;
-        waveX = restLeft - influence * .55 + p * (restRight - restLeft + influence * 1.1);
-        waveAmp = Math.sin(Math.PI * p);
-      } else {
-        waveStart = 0;
-      }
-    }
-
     const targetActivity = pointerInside ? 1 : 0;
     const actAlpha = 1 - Math.exp(-(pointerInside ? 55 : 28) * dt);
     activity += (targetActivity - activity) * actAlpha;
@@ -1551,13 +1442,6 @@ navigate();
           if (d < influence) {
             const c = Math.cos((d / influence) * (Math.PI / 2));
             target = Math.max(target, 1 + (maxScale - 1) * activity * c * c);
-          }
-        }
-        if (waveActive) {
-          const dw = Math.abs(waveX - restCenters[i]);
-          if (dw < influence * .95) {
-            const cw = Math.cos((dw / (influence * .95)) * (Math.PI / 2));
-            target = Math.max(target, 1 + (maxScale - 1) * .95 * waveAmp * cw * cw);
           }
         }
         if (!pointerInside && focusIndex === i) {
@@ -1629,7 +1513,7 @@ navigate();
       }
     }
 
-    // Identify closest icon for hover preview and floating macOS tooltip.
+    // Hover magnifies the Dock and labels the icon without opening a window.
     const prevHover = hoverIndex;
     if (pointerInside) {
       let best = -1;
@@ -1646,7 +1530,6 @@ navigate();
     } else {
       hoverIndex = -1;
     }
-    if (hoverIndex !== prevHover) syncDisplay();
 
     // Track & pop the floating macOS tooltip crisply above the hovered icon.
     const tipIndex = hoverIndex >= 0 ? hoverIndex : focusIndex;
@@ -1680,7 +1563,7 @@ navigate();
 
     render();
 
-    if (waveActive || maxEnergy > .0006) {
+    if (maxEnergy > .0006) {
       rafId = requestAnimationFrame(tick);
     } else {
       lastTime = 0;
@@ -1700,7 +1583,6 @@ navigate();
     pointerInside = false;
     hoverIndex = -1;
     activity = 0;
-    waveStart = 0;
     tipVisible = false;
     tipScale = .92;
     liveScales.fill(1);
@@ -1723,7 +1605,6 @@ navigate();
     } else if (pointerInside) {
       pointerInside = false;
       hoverIndex = -1;
-      syncDisplay();
       startLoop();
     }
   });
@@ -1732,57 +1613,43 @@ navigate();
     if (!pointerInside) return;
     pointerInside = false;
     hoverIndex = -1;
-    syncDisplay();
     startLoop();
   });
 
-  // Keep hovered tool open while moving onto the floating macOS window or mobile chips.
-  for (const area of [winEl, revealWrap]) {
-    area.addEventListener('pointerenter', event => {
-      if (event.pointerType !== 'mouse') return;
-      clearTimeout(hideTimer);
-      cardHovered = true;
-    });
-    area.addEventListener('pointerleave', event => {
-      if (event.pointerType !== 'mouse') return;
-      cardHovered = false;
-      syncDisplay();
-    });
-  }
-
-  // Traffic light buttons on the floating macOS window.
-  closeBtn?.addEventListener('click', () => { cardHovered = false; pin(-1); });
-  minBtn?.addEventListener('click', () => { cardHovered = false; pin(-1); });
-  expandBtn?.addEventListener('click', () => { winEl.classList.toggle('is-expanded'); });
-
   apps.forEach((app, index) => {
+    app.setAttribute('aria-expanded', 'false');
+    app.setAttribute('aria-controls', 'mba-window');
     app.addEventListener('click', () => {
-      if (pinnedIndex === index) pin(-1);
-      else pin(index, {bounceIcon: true, scroll: true});
+      if (aboutSection.hidden || mobile.matches) return;
+      clearTimeout(introBounceTimer);
+      invited = true;
+      rovingIndex = index;
+      syncRoving();
+      bounce(app);
+      if (desktop) desktop.open(app);
+      else {
+        pendingApp = app;
+        prepareDesktop();
+      }
     });
     app.addEventListener('focus', () => {
       rovingIndex = index;
       syncRoving();
       if (app.matches(':focus-visible')) {
         focusIndex = index;
-        syncDisplay();
         startLoop();
       }
     });
     app.addEventListener('blur', () => {
       if (focusIndex === index) {
         focusIndex = -1;
-        syncDisplay();
         startLoop();
       }
     });
   });
 
   stage.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && pinnedIndex >= 0) {
-      pin(-1);
-      return;
-    }
+    if (event.key === 'Escape') pendingApp = null;
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
     let next = rovingIndex;
@@ -1793,40 +1660,6 @@ navigate();
     syncRoving();
     apps[next].focus();
   });
-
-  // Clicking outside the dock and tool readout unpins the active tool.
-  document.addEventListener('pointerdown', event => {
-    if (pinnedIndex < 0) return;
-    if (stage.contains(event.target) || winEl.contains(event.target) || card.contains(event.target)) return;
-    pin(-1);
-  });
-
-  // Creative actions on the HTML, CSS and JavaScript detail chips.
-  for (const container of [winBody, card]) {
-    container.addEventListener('click', event => {
-      const btn = event.target.closest('button[data-action]');
-      if (!btn) return;
-      const action = btn.dataset.action;
-      if (action === 'theme') {
-        switchTheme();
-        syncThemeChip();
-      } else if (action === 'wave') {
-        if (mode === 'dock' && motion.matches) {
-          waveStart = performance.now();
-          startLoop();
-        } else {
-          apps.forEach((app, i) => setTimeout(() => bounce(app), i * 45));
-        }
-      } else if (action === 'blueprint') {
-        clearTimeout(blueprintTimer);
-        const next = !toolkit.classList.contains('is-blueprint');
-        toolkit.classList.toggle('is-blueprint', next);
-        if (next) blueprintTimer = setTimeout(() => toolkit.classList.remove('is-blueprint'), 1800);
-      }
-    });
-  }
-
-  for (const button of themeButtons) button.addEventListener('click', syncThemeChip);
 
   // Schedule metrics on next rAF so ResizeObserver never triggers Chromium loop notices.
   function scheduleMetrics() {
@@ -1842,38 +1675,51 @@ navigate();
     }).observe(stage);
   }
   window.addEventListener('resize', scheduleMetrics);
-  mobile.addEventListener('change', scheduleMetrics);
+  mobile.addEventListener('change', () => {
+    if (mobile.matches) resetDesktop();
+    scheduleMetrics();
+  });
   motion.addEventListener('change', () => {
     clearTimeout(introBounceTimer);
+    if (!motion.matches) {
+      stage.classList.remove('is-waiting', 'is-rising');
+      for (const animation of screen.getAnimations({subtree: true})) {
+        if (animation.effect?.target?.matches('.tk-icon, .su-panel, .su-viewer')) animation.finish();
+      }
+    }
     stopLoop();
     computeMetrics();
   });
 
-  // Gentle rise-in + single subtle macOS hop on the first icon when scrolled into view.
-  if ('IntersectionObserver' in window && motion.matches) {
-    stage.classList.add('is-waiting');
+  // One invitation per desktop visit. The other apps stay still until input.
+  const finalCut = apps.find(app => app.dataset.tool === 'fcp');
+  if ('IntersectionObserver' in window && finalCut) {
+    if (motion.matches) stage.classList.add('is-waiting');
     const reveal = new IntersectionObserver(entries => {
-      if (!entries.some(e => e.isIntersecting)) return;
-      stage.classList.add('is-rising');
-      stage.classList.remove('is-waiting');
-      stage.addEventListener('transitionend', () => stage.classList.remove('is-rising'), {once: true});
-      reveal.disconnect();
+      const entry = entries[entries.length - 1];
       clearTimeout(introBounceTimer);
+      if (entry.intersectionRatio < .15 || aboutSection.hidden || mobile.matches) return;
+      if (stage.classList.contains('is-waiting')) {
+        stage.classList.add('is-rising');
+        stage.classList.remove('is-waiting');
+        stage.addEventListener('transitionend', () => stage.classList.remove('is-rising'), {once: true});
+      }
+      if (invited || !motion.matches) return;
       introBounceTimer = setTimeout(() => {
-        if (!motion.matches || pointerInside || pinnedIndex >= 0 || find('#view-about').hidden) return;
-        bounce(apps[0]);
+        invited = true;
+        if (document.hidden || aboutSection.hidden || mobile.matches || pointerInside ||
+            focusIndex >= 0 || pendingApp || pinnedIndex >= 0) return;
+        bounce(finalCut);
       }, 420);
     }, {threshold: .15});
     reveal.observe(stage);
   }
 
+  window.addEventListener('pagehide', resetDesktop);
   window.addEventListener('portfolio:navigate', () => {
-    clearTimeout(introBounceTimer);
-    stopLoop();
-    cardHovered = false;
-    pin(-1);
-    toolkit.classList.remove('is-blueprint');
-    if (!find('#view-about').hidden) scheduleMetrics();
+    resetDesktop();
+    invited = false;
+    if (!aboutSection.hidden) scheduleMetrics();
   });
 
   syncRoving();

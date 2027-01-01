@@ -4149,159 +4149,29 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
 
 /* Desktop workspace: clean wallpaper canvas <-> compact Liquid Glass 2.0 macOS window. */
 .mba-workspace {
+  contain: size;
+  container-type: inline-size;
   position: relative;
   z-index: 5;
   flex: 1;
   display: grid;
   place-items: center;
-  padding: 24px 28px 14px;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
 }
-/* Desktop shows pure wallpaper + menu bar + dock; mobile restores heading below 600px. */
 .toolkit-heading { display: none; }
 
-/* Compact Liquid Glass 2.0 macOS floating window (authentic Quick Look width). */
-.mba-window {
-  --win-ox: 50%;
-  grid-area: 1 / 1;
-  width: min(444px, 92%);
-  border-radius: 19px;
-  overflow: hidden;
-  background: rgb(24 25 30 / 80%);
-  color: #f7f7f8;
-  box-shadow:
-    inset 0 0 0 .5px rgb(255 255 255 / 24%),
-    inset 0 1px 0 rgb(255 255 255 / 26%),
-    0 0 0 .5px rgb(0 0 0 / 60%),
-    0 32px 68px -14px rgb(0 0 0 / 86%);
-  -webkit-backdrop-filter: saturate(1.9) blur(26px);
-  backdrop-filter: saturate(1.9) blur(26px);
-  transform-origin: var(--win-ox) 120%;
-  opacity: 0;
-  visibility: hidden;
-  transform: translate3d(0, 18px, 0) scale(.92);
-  pointer-events: none;
-  transition:
-    width .34s cubic-bezier(.22,1,.36,1),
-    opacity .22s ease,
-    transform .36s cubic-bezier(.22,1,.36,1),
-    visibility 0s linear .22s;
-  will-change: opacity, transform;
-}
-.mba-window.is-expanded { width: min(532px, 94%); }
-.mba-screen.has-window .mba-window {
-  opacity: 1;
-  visibility: visible;
-  transform: translate3d(0, 0, 0) scale(1);
-  pointer-events: auto;
-  transition:
-    width .34s cubic-bezier(.22,1,.36,1),
-    opacity .24s ease,
-    transform .38s cubic-bezier(.22,1,.36,1),
-    visibility 0s linear 0s;
-}
-.mba-win-bar {
-  display: grid;
-  grid-template-columns: 70px 1fr 70px;
-  align-items: center;
-  height: 34px;
-  padding: 0 13px;
-  border-bottom: .5px solid rgb(255 255 255 / 11%);
-  background: linear-gradient(180deg, rgb(255 255 255 / 6%), rgb(255 255 255 / 1.5%));
-}
-.mba-lights { display: flex; align-items: center; gap: 7px; }
-.mba-light {
-  width: 11.5px;
-  height: 11.5px;
+/* Retain the running indicator for minimized apps. */
+.tk-stage.is-ready .tk-app[data-minimized]::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 2px);
+  bottom: -8px;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
-  display: grid;
-  place-items: center;
-  box-shadow: inset 0 0 0 .5px rgb(0 0 0 / 24%);
-  transition: filter .15s;
-}
-.mba-light.red { background: #ff5f57; }
-.mba-light.yellow { background: #febc2e; }
-.mba-light.green { background: #28c840; }
-.mba-light svg { width: 6.5px; height: 6.5px; stroke-width: 2.5; opacity: 0; transition: opacity .12s; }
-.mba-light.red svg { stroke: #5a0000; }
-.mba-light.yellow svg { stroke: #6e4400; }
-.mba-light.green svg { stroke: #004d0a; }
-.mba-lights:hover .mba-light svg,
-.mba-light:focus-visible svg { opacity: .88; }
-.mba-light:active { filter: brightness(.82); }
-.mba-win-title {
-  text-align: center;
-  font-size: 12px;
-  font-weight: 580;
-  letter-spacing: -.012em;
-  color: rgb(255 255 255 / 72%);
-}
-.mba-pin-badge {
-  justify-self: end;
-  font-size: 10px;
-  font-weight: 560;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: rgb(102 186 255 / 18%);
-  color: #66baff;
-  opacity: 0;
-  transform: scale(.9);
-  transition: opacity .2s, transform .22s var(--ease-out);
-}
-.mba-window.is-pinned .mba-pin-badge { opacity: 1; transform: none; }
-.mba-win-body {
-  display: grid;
-  grid-template-columns: 50px minmax(0, 1fr);
-  gap: 15px;
-  align-items: start;
-  padding: 16px 18px 18px;
-  text-align: left;
-}
-.mba-win-icon { position: relative; width: 50px; height: 50px; flex: none; }
-.mba-win-icon .tk-icon { position: absolute; inset: 0; }
-.mba-win-content h3 {
-  font-size: 18px;
-  font-weight: 620;
-  letter-spacing: -.03em;
-  line-height: 1.22;
-  color: #f7f7f8;
-}
-.mba-win-content p {
-  margin-top: 3px;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: #a3a3a8;
-}
-.mba-win-content .tk-chips {
-  justify-content: flex-start;
-  margin-top: 12px;
-  gap: 7px;
-}
-.mba-win-content .tk-chip {
-  color: #f7f7f8;
-  background: rgb(255 255 255 / 9%);
-  box-shadow: inset 0 0 0 .5px rgb(255 255 255 / 16%);
-}
-.mba-win-content .tk-chip.is-note {
-  background: transparent;
-  color: #a3a3a8;
-  box-shadow: inset 0 0 0 .5px rgb(255 255 255 / 14%);
-}
-.mba-win-content .tk-glyph { background: rgb(255 255 255 / 8%); color: #a3a3a8; }
-.mba-win-content .tk-chip img.fit { background: rgb(255 255 255 / 10%); }
-@media (hover:hover) {
-  .mba-win-content :is(a, button).tk-chip:hover {
-    color: #66baff;
-    box-shadow: inset 0 0 0 1px rgb(102 186 255 / 48%);
-  }
-  .mba-win-content :is(a, button).tk-chip:hover .tk-glyph { color: #66baff; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .mba-win-body.is-swapping > * {
-    animation: mba-swap .28s cubic-bezier(.22,1,.36,1) backwards;
-  }
-  @keyframes mba-swap {
-    from { opacity: 0; transform: translateY(4px); filter: blur(2px); }
-  }
+  background: currentColor;
+  opacity: .82;
 }
 
 /* Dock floor anchored cleanly over the bottom of the MacBook Air screen. */
@@ -4433,7 +4303,7 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   transform: scale(.5);
   transition: opacity .22s, transform .22s var(--ease-out);
 }
-.tk-stage.is-scroll .tk-app[aria-pressed="true"]::after { opacity: .75; transform: none; }
+.tk-stage.is-scroll .tk-app:is([aria-expanded="true"], [data-minimized])::after { opacity: .75; transform: none; }
 .tk-stage.is-scroll .tk-sep {
   display: block;
   flex: none;
@@ -4517,41 +4387,6 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
     inset 0 0 0 .5px rgb(15 23 42 / 10%),
     0 8px 20px -8px rgb(15 23 42 / 26%);
 }
-:root[data-theme="light"] .mba-window {
-  background: rgb(252 252 254 / 86%);
-  color: #141518;
-  box-shadow:
-    inset 0 0 0 .5px rgb(255 255 255 / 88%),
-    inset 0 1px 0 rgb(255 255 255 / 95%),
-    0 0 0 .5px rgb(15 23 42 / 10%),
-    0 28px 60px -16px rgb(15 23 42 / 28%);
-}
-:root[data-theme="light"] .mba-win-bar {
-  border-bottom-color: rgb(15 23 42 / 8%);
-  background: linear-gradient(180deg, rgb(255 255 255 / 72%), rgb(245 246 250 / 45%));
-}
-:root[data-theme="light"] .mba-win-title { color: rgb(20 21 24 / 64%); }
-:root[data-theme="light"] .mba-win-content h3 { color: #141518; }
-:root[data-theme="light"] .mba-win-content p { color: #5c5c64; }
-:root[data-theme="light"] .mba-win-content .tk-chip {
-  color: #141518;
-  background: rgb(15 23 42 / 6%);
-  box-shadow: inset 0 0 0 .5px rgb(15 23 42 / 11%);
-}
-:root[data-theme="light"] .mba-win-content .tk-chip.is-note {
-  background: transparent;
-  color: #5c5c64;
-  box-shadow: inset 0 0 0 .5px rgb(15 23 42 / 11%);
-}
-:root[data-theme="light"] .mba-win-content .tk-glyph {
-  background: rgb(15 23 42 / 7%);
-  color: #5c5c64;
-}
-:root[data-theme="light"] .mba-win-content :is(a, button).tk-chip:hover {
-  color: #116cb5;
-  box-shadow: inset 0 0 0 1px rgb(17 108 181 / 42%);
-}
-:root[data-theme="light"] .mba-win-content :is(a, button).tk-chip:hover .tk-glyph { color: #116cb5; }
 .tk-app:focus-visible { outline: none; }
 .tk-app:focus-visible .tk-icon { outline: 2px solid var(--accent); outline-offset: 3px; }
 
@@ -4662,19 +4497,8 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
 .ios-eq i:nth-child(3) { height: 6px; animation-delay: .44s; }
 @keyframes eqBar { from { transform: scaleY(.45); } to { transform: scaleY(1.1); } }
 
-/* Mobile-only iPhone Essentials & legacy reveal (hidden on desktop). */
-.tk-reveal, .ios-ess { display: none; }
-
-/* Subtle HTML blueprint preview triggered by the "Built right here" chip. */
-.toolkit.is-blueprint .mba-menubar,
-.toolkit.is-blueprint .mba-window,
-.toolkit.is-blueprint .tk-card,
-.toolkit.is-blueprint .tk-chips,
-.toolkit.is-blueprint .tk-shelf,
-.toolkit.is-blueprint .tk-stage.is-scroll {
-  outline: 1px dashed color-mix(in srgb, var(--accent) 56%, transparent);
-  outline-offset: 3px;
-}
+/* Mobile-only iPhone Essentials */
+.ios-ess { display: none; }
 
 @media (max-width: 1040px) {
   .mba-mb-item, .mba-mb-extra { display: none; }
@@ -4696,7 +4520,7 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
     padding-bottom: 24px;
     border-top: 1px solid var(--line);
   }
-  .mba-lid, .tk-reveal { display: none !important; }
+  .mba-lid { display: none !important; }
   .ios-ess {
     display: flex;
     justify-content: center;

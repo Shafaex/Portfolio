@@ -7,11 +7,13 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const files = [
   'css/index.css',
+  'css/desktop.css',
   'css/transitions.css',
   'css/emotes.css',
   'css/rydeksa.css',
   'css/contact.css',
   'js/index.js',
+  'js/desktop.js',
   'js/emotes.js',
   'js/projects.js',
   'js/contact.js',

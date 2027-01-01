@@ -356,26 +356,26 @@
                   <span class="mba-clock" id="mba-clock"></span>
                 </div>
               </div>
-              <div class="mba-workspace">
+              <div class="mba-workspace" id="mba-desktop">
                 <div class="toolkit-heading">
                   <h2 id="essentials-title">Essentials</h2>
                   <p class="tk-lead">The stuff that stays in my dock.</p>
                 </div>
-                <div class="mba-window" id="mba-window" role="region" aria-live="polite" aria-label="Tool details">
-                  <div class="mba-win-bar">
-                    <div class="mba-lights">
-                      <button type="button" class="mba-light red" id="mba-close" aria-label="Close window"><svg viewBox="0 0 24 24"><use href="#i-xmark"/></svg></button>
-                      <button type="button" class="mba-light yellow" id="mba-min" aria-label="Minimize window"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-                      <button type="button" class="mba-light green" id="mba-expand" aria-label="Toggle window size"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M11 7h6v6M13 17H7v-6"/></svg></button>
+                <div id="mba-window" class="su-panel" role="region" aria-label="App preview" hidden>
+                  <div class="su-header">
+                    <div class="su-traffic">
+                      <button type="button" aria-label="Close window"><i></i></button>
+                      <button type="button" aria-label="Minimize window"><i></i></button>
+                      <button type="button" aria-label="Enter full screen" aria-pressed="false"><i></i></button>
                     </div>
-                    <span class="mba-win-title" id="mba-win-title"></span>
-                    <span class="mba-pin-badge">Pinned</span>
+                    <div class="su-category"></div>
+                    <div class="su-controls"></div>
                   </div>
-                  <div class="mba-win-body" id="mba-win-body"></div>
+                  <div class="su-viewer" hidden></div>
                 </div>
               </div>
               <div class="mba-dock-floor">
-                <div class="tk-stage" role="toolbar" aria-label="Essentials" aria-controls="mba-window tk-card">
+                <div class="tk-stage" role="toolbar" aria-label="Essentials" aria-controls="mba-window">
                   <span class="tk-shelf" aria-hidden="true"></span>
                   <button type="button" class="tk-app" data-tool="fcp" data-cat="creative" aria-label="Final Cut Pro"><span class="tk-icon tile-bare"><img src="assets/img/skills/final-cut-pro.png" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
                   <button type="button" class="tk-app" data-tool="illustrator" data-cat="creative" data-mb="Illustrator" aria-label="Adobe Illustrator"><span class="tk-icon tile-full"><img src="assets/img/skills/ils.webp" width="34" height="34" alt="" loading="lazy" draggable="false"></span></button>
@@ -401,9 +401,6 @@
               </div>
             </div>
           </div>
-        </div>
-        <div class="tk-reveal" aria-hidden="true">
-          <div class="tk-card" id="tk-card" aria-live="polite"></div>
         </div>
         <div class="ios-ess" id="ios-ess">
           <div class="ios-phone">
