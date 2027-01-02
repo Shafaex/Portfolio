@@ -4161,17 +4161,37 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
 }
 .toolkit-heading { display: none; }
 
-/* Retain the running indicator for minimized apps. */
-.tk-stage.is-ready .tk-app[data-minimized]::after {
-  content: "";
+/* Per-app running indicators sit on the fixed Dock rail (never distorted by icon scaling). */
+.tk-stage.is-ready .tk-run-dot {
+  display: block;
   position: absolute;
-  left: calc(50% - 2px);
-  bottom: -8px;
+  left: 0;
+  bottom: 0;
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: currentColor;
-  opacity: .82;
+  background: rgb(255 255 255 / 92%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s ease, background-color .3s ease, box-shadow .22s ease;
+  will-change: transform, opacity;
+}
+.tk-stage.is-ready .tk-run-dot.is-running {
+  opacity: .78;
+}
+.tk-stage.is-ready .tk-run-dot.is-min {
+  opacity: .78;
+}
+.tk-stage.is-ready .tk-run-dot.is-active {
+  opacity: .96;
+  box-shadow: 0 0 6px rgb(255 255 255 / 45%);
+}
+:root[data-theme="light"] .tk-stage.is-ready .tk-run-dot {
+  background: rgb(20 21 24 / 88%);
+}
+:root[data-theme="light"] .tk-stage.is-ready .tk-run-dot.is-active {
+  opacity: .92;
+  box-shadow: none;
 }
 
 /* Dock floor anchored cleanly over the bottom of the MacBook Air screen. */
@@ -4223,40 +4243,30 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
 }
 .tk-shelf {
   overflow: hidden;
-  background: rgb(28 29 34 / 52%);
+  background: rgb(28 30 36 / 54%);
   box-shadow:
-    inset 0 0 0 .5px rgb(255 255 255 / 26%),
-    inset 0 1px 0 rgb(255 255 255 / 28%),
+    inset 0 0 0 .5px rgb(255 255 255 / 28%),
+    inset 0 1px 0 rgb(255 255 255 / 32%),
     inset 0 -1px 0 rgb(255 255 255 / 8%),
-    0 0 0 .5px rgb(0 0 0 / 48%),
-    0 22px 48px -12px rgb(0 0 0 / 82%);
-  -webkit-backdrop-filter: saturate(1.9) blur(24px);
-  backdrop-filter: saturate(1.9) blur(24px);
+    0 0 0 .5px rgb(0 0 0 / 50%),
+    0 22px 48px -12px rgb(0 0 0 / 80%);
+  -webkit-backdrop-filter: saturate(1.8) blur(20px);
+  backdrop-filter: saturate(1.8) blur(20px);
   transition: background-color .38s ease, box-shadow .38s ease;
   will-change: transform, width;
 }
 :root[data-theme="light"] .tk-shelf {
-  background: rgb(255 255 255 / 54%);
+  background: rgb(250 251 253 / 60%);
   box-shadow:
-    inset 0 0 0 .5px rgb(255 255 255 / 78%),
-    inset 0 1px 0 rgb(255 255 255 / 92%),
+    inset 0 0 0 .5px rgb(255 255 255 / 86%),
+    inset 0 1px 0 rgb(255 255 255 / 96%),
     inset 0 -1px 0 rgb(15 23 42 / 7%),
-    0 0 0 .5px rgb(15 23 42 / 10%),
-    0 18px 42px -12px rgb(15 23 42 / 24%);
+    0 0 0 .5px rgb(15 23 42 / 11%),
+    0 18px 40px -12px rgb(15 23 42 / 24%);
 }
-.tk-sep { width: 1px; background: rgb(255 255 255 / 20%); transition: background-color .38s ease; will-change: transform; }
+.tk-sep { width: 1px; background: rgb(255 255 255 / 22%); transition: background-color .38s ease; will-change: transform; }
 :root[data-theme="light"] .tk-sep { background: rgb(15 23 42 / 18%); }
-.tk-dot {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #fff;
-  opacity: 0;
-  transition: opacity .25s, background-color .38s ease;
-  will-change: transform;
-}
-:root[data-theme="light"] .tk-dot { background: #141518; }
-.tk-dot.is-on { opacity: .82; }
+.tk-dot { display: none !important; }
 
 /* Compact / mobile scroll dock: native inertial macOS glass pill. */
 .tk-stage.is-scroll {
@@ -4381,33 +4391,37 @@ dialog button { display: grid; place-items: center; width: 44px; height: 44px; }
   filter: drop-shadow(0 3px 5px rgb(0 0 0 / 32%));
 }
 :root[data-theme="light"] .mba-screen .tk-tip {
-  background: rgb(250 250 253 / 92%);
+  background: rgb(252 252 255 / 88%);
   color: #141518;
   box-shadow:
-    inset 0 0 0 .5px rgb(15 23 42 / 10%),
-    0 8px 20px -8px rgb(15 23 42 / 26%);
+    inset 0 0 0 .5px rgb(255 255 255 / 90%),
+    0 0 0 .5px rgb(15 23 42 / 10%),
+    0 10px 24px -8px rgb(15 23 42 / 26%);
 }
 .tk-app:focus-visible { outline: none; }
 .tk-app:focus-visible .tk-icon { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-/* Floating macOS Dock tooltip with centered caret and spring pop. */
+/* Floating macOS Liquid Glass Dock tooltip with centered caret and spring pop. */
 .tk-tip {
   padding: 0 11px;
-  border-radius: 7px;
-  background: rgb(36 37 42 / 90%);
+  border-radius: 8px;
+  background: rgb(32 34 40 / 82%);
   color: #f5f5f7;
   box-shadow:
-    inset 0 0 0 .5px rgb(255 255 255 / 18%),
-    0 8px 20px -8px rgb(0 0 0 / 70%);
-  -webkit-backdrop-filter: saturate(1.6) blur(16px);
-  backdrop-filter: saturate(1.6) blur(16px);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 27px;
-  letter-spacing: -.01em;
+    inset 0 0 0 .5px rgb(255 255 255 / 24%),
+    inset 0 1px 0 rgb(255 255 255 / 16%),
+    0 0 0 .5px rgb(0 0 0 / 42%),
+    0 10px 24px -8px rgb(0 0 0 / 72%);
+  -webkit-backdrop-filter: saturate(1.85) blur(20px);
+  backdrop-filter: saturate(1.85) blur(20px);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif;
+  font-size: 12.5px;
+  font-weight: 520;
+  line-height: 26px;
+  letter-spacing: -.012em;
   white-space: nowrap;
   opacity: 0;
-  transition: opacity .15s ease;
+  transition: opacity .14s ease;
   will-change: transform, opacity;
 }
 .tk-tip::after {

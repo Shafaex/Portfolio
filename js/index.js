@@ -1109,6 +1109,13 @@ navigate();
   const tip = stage.querySelector('.tk-tip');
   const nodes = [...stage.children].filter(el => el.classList.contains('tk-app') || el.classList.contains('tk-sep'));
   const apps = nodes.filter(el => el.classList.contains('tk-app'));
+  const runDots = apps.map(() => {
+    const el = document.createElement('span');
+    el.className = 'tk-run-dot';
+    el.setAttribute('aria-hidden', 'true');
+    stage.insertBefore(el, tip);
+    return el;
+  });
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 
@@ -1139,6 +1146,8 @@ navigate();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) updateMacClock(true); });
 
   let pinnedIndex = -1;
+  const runningIndices = new Set();
+  const minimizedIndices = new Set();
   let rovingIndex = 0;
   const desktopBase = new URL('../', document.currentScript.src);
   let desktop, desktopReady, pendingApp;
@@ -1151,7 +1160,7 @@ navigate();
   let padX = 14;
   let padTop = 10;
   let padBottom = 14;
-  let maxScale = 1.66;
+  let maxScale = 1.68;
   let maxLift = 10;
   let influence = 164;
 
@@ -1165,14 +1174,12 @@ navigate();
   let shelfLeft = 0;
   let shelfWidth = 0;
 
-  // Spring-glided active dot & floating macOS tooltip coordinates.
-  let dotX = 0;
-  let dotVel = 0;
-  let dotReady = false;
+  // Floating macOS tooltip coordinates.
   let tipX = 0;
   let tipY = 0;
-  let tipScale = .92;
+  let tipScale = .94;
   let tipVisible = false;
+  let tipHalfWidth = 40;
 
   let pointerInside = false;
   let pointerX = 0;
@@ -1185,8 +1192,10 @@ navigate();
   let introBounceTimer = 0;
   let invited = false;
 
-  // Authentic macOS multi-hop gravity launch bounce.
-  function bounce(app) {
+  // Authentic macOS Dock bounce choreography:
+  // 'launch' = rhythmic 2-hop opening bounce, 'invite' = FCP attention hop,
+  // 'restore' = gentle lift from Dock, 'focus' = subtle tactile acknowledgment.
+  function bounce(app, kind = 'launch') {
     if (!motion.matches) return;
     const icon = app.querySelector('.tk-icon');
     if (!icon?.animate) return;
@@ -1201,15 +1210,44 @@ navigate();
       ], {duration: 500});
       return;
     }
+    if (kind === 'focus') {
+      icon.animate([
+        {transform: 'translateY(0) scale(1)', easing: 'cubic-bezier(.22,.84,.36,1)'},
+        {transform: 'translateY(-8%) scale(1.02)', offset: .42, easing: 'cubic-bezier(.45,0,.68,.28)'},
+        {transform: 'translateY(0) scale(1)'}
+      ], {duration: 210});
+      return;
+    }
+    if (kind === 'restore') {
+      icon.animate([
+        {transform: 'translateY(0) scale(1, 1)', easing: 'cubic-bezier(.22,.86,.36,1)'},
+        {transform: 'translateY(-22%) scale(.98, 1.03)', offset: .42, easing: 'cubic-bezier(.52,.06,.7,.24)'},
+        {transform: 'translateY(0) scale(1.02, .98)', offset: .78, easing: 'ease-out'},
+        {transform: 'translateY(0) scale(1, 1)'}
+      ], {duration: 340});
+      return;
+    }
+    if (kind === 'invite') {
+      icon.animate([
+        {transform: 'translateY(0) scale(1, 1)', easing: 'cubic-bezier(.28,.84,.42,1)'},
+        {transform: 'translateY(-40%) scale(.97, 1.04)', offset: .26, easing: 'cubic-bezier(.55,.06,.68,.19)'},
+        {transform: 'translateY(0) scale(1.04, .95)', offset: .52, easing: 'cubic-bezier(.28,.84,.42,1)'},
+        {transform: 'translateY(-15%) scale(.99, 1.02)', offset: .70, easing: 'cubic-bezier(.55,.06,.68,.19)'},
+        {transform: 'translateY(0) scale(1.02, .98)', offset: .84, easing: 'cubic-bezier(.28,.84,.42,1)'},
+        {transform: 'translateY(-4%) scale(1, 1)', offset: .93, easing: 'ease-in'},
+        {transform: 'translateY(0) scale(1, 1)'}
+      ], {duration: 740});
+      return;
+    }
     icon.animate([
-      {transform: 'translateY(0) scale(1, 1)', easing: 'cubic-bezier(.28,.84,.42,1)'},
-      {transform: 'translateY(-40%) scale(.97, 1.04)', offset: .26, easing: 'cubic-bezier(.55,.06,.68,.19)'},
-      {transform: 'translateY(0) scale(1.04, .95)', offset: .52, easing: 'cubic-bezier(.28,.84,.42,1)'},
-      {transform: 'translateY(-15%) scale(.99, 1.02)', offset: .70, easing: 'cubic-bezier(.55,.06,.68,.19)'},
-      {transform: 'translateY(0) scale(1.02, .98)', offset: .84, easing: 'cubic-bezier(.28,.84,.42,1)'},
-      {transform: 'translateY(-4%) scale(1, 1)', offset: .93, easing: 'ease-in'},
+      {transform: 'translateY(0) scale(1, 1)', easing: 'cubic-bezier(.22,.86,.36,1)'},
+      {transform: 'translateY(-46%) scale(.96, 1.05)', offset: .22, easing: 'cubic-bezier(.55,.06,.7,.22)'},
+      {transform: 'translateY(0) scale(1.05, .94)', offset: .44, easing: 'cubic-bezier(.22,.86,.36,1)'},
+      {transform: 'translateY(-24%) scale(.98, 1.03)', offset: .64, easing: 'cubic-bezier(.55,.06,.7,.22)'},
+      {transform: 'translateY(0) scale(1.03, .97)', offset: .82, easing: 'cubic-bezier(.24,.84,.38,1)'},
+      {transform: 'translateY(-6%) scale(1, 1.01)', offset: .91, easing: 'ease-in'},
       {transform: 'translateY(0) scale(1, 1)'}
-    ], {duration: 740});
+    ], {duration: 840});
   }
 
   function syncRoving() {
@@ -1218,12 +1256,32 @@ navigate();
     });
   }
 
-  function setActive(index) {
-    if (pinnedIndex === index) return;
-    pinnedIndex = index;
-    dot.classList.toggle('is-on', index >= 0);
-    if (index < 0) dotReady = false;
-    else startLoop();
+  function paintRunDots() {
+    runDots.forEach((el, i) => {
+      const active = i === pinnedIndex;
+      const running = runningIndices.has(i) || active;
+      const min = minimizedIndices.has(i) && !active;
+      el.classList.toggle('is-running', running);
+      el.classList.toggle('is-active', active);
+      el.classList.toggle('is-min', min);
+    });
+  }
+
+  function setDockState(state) {
+    if (typeof state === 'number') {
+      pinnedIndex = state;
+      runningIndices.clear();
+      minimizedIndices.clear();
+      if (state >= 0) runningIndices.add(state);
+    } else if (state) {
+      pinnedIndex = typeof state.activeIndex === 'number' ? state.activeIndex : -1;
+      runningIndices.clear();
+      minimizedIndices.clear();
+      if (state.running) for (const idx of state.running) runningIndices.add(idx);
+      if (state.minimized) for (const idx of state.minimized) minimizedIndices.add(idx);
+    }
+    paintRunDots();
+    render();
   }
 
   // Warm the editors near the desktop Dock. A slow load should only open
@@ -1240,7 +1298,7 @@ navigate();
       asset.onerror = reject;
       document.head.append(asset);
     }))).then(() => {
-      desktop = createDesktop(screen, apps, setActive);
+      desktop = createDesktop(screen, apps, setDockState);
       if (pendingApp && !mobile.matches && !aboutSection.hidden) desktop.open(pendingApp);
       pendingApp = null;
     }, () => {
@@ -1289,9 +1347,9 @@ navigate();
         }
         shelf.style.cssText = '';
         dot.style.cssText = '';
+        for (const el of runDots) el.style.cssText = '';
         tip.classList.remove('is-on');
         tipVisible = false;
-        dotReady = false;
       }
       return true;
     }
@@ -1307,9 +1365,9 @@ navigate();
     padX = Math.max(9, Math.round(base * .23));
     padTop = Math.max(8, Math.round(base * .17));
     padBottom = Math.max(12, Math.round(base * .25));
-    maxScale = motion.matches ? 1.72 : 1;
-    maxLift = motion.matches ? Math.round(base * .14) : 0;
-    influence = base * 2.75;
+    maxScale = motion.matches ? 1.68 : 1;
+    maxLift = motion.matches ? Math.round(base * .18) : 0;
+    influence = base * 3.15;
 
     const shelfHeight = base + padTop + padBottom;
     const stageHeight = Math.ceil(base * maxScale + maxLift + padBottom + 38);
@@ -1328,8 +1386,9 @@ navigate();
         node.style.bottom = sepBottom + 'px';
       }
     }
-    dot.style.bottom = Math.max(3, Math.round((padBottom - 4) / 2)) + 'px';
-    dot.classList.toggle('is-on', pinnedIndex >= 0);
+    const dotBottom = Math.max(3, Math.round((padBottom - 4) / 2)) + 'px';
+    for (const el of runDots) el.style.bottom = dotBottom;
+    paintRunDots();
 
     // Compute static unmagnified icon centers once for oscillation-free magnification.
     let totalRest = padX * 2;
@@ -1350,14 +1409,7 @@ navigate();
       if (idx < nodes.length - 1) cursor += gap;
     });
     restRight = cursor;
-    dotReady = false;
     render();
-    if (pinnedIndex >= 0) {
-      dotX = liveCenters[pinnedIndex];
-      dotVel = 0;
-      dotReady = true;
-      dot.style.transform = `translate3d(${(dotX - 2).toFixed(2)}px,0,0)`;
-    }
     return true;
   }
 
@@ -1385,6 +1437,7 @@ navigate();
         const lift = maxScale > 1 ? Math.max(0, (s - 1) / (maxScale - 1)) * maxLift : 0;
         liveCenters[appIdx] = center;
         node.style.transform = `translate3d(${(center - base / 2).toFixed(2)}px,${(-padBottom - lift).toFixed(2)}px,0) scale(${s.toFixed(4)})`;
+        runDots[appIdx].style.transform = `translate3d(${(center - 2).toFixed(2)}px,0,0)`;
         cursor += slotW;
         appIdx++;
       } else {
@@ -1395,16 +1448,15 @@ navigate();
       if (idx < nodes.length - 1) cursor += gap;
     });
 
-    if (pinnedIndex >= 0) {
-      const activeDotX = dotReady ? dotX : liveCenters[pinnedIndex];
-      dot.style.transform = `translate3d(${(activeDotX - 2).toFixed(2)}px,0,0)`;
-    }
-
     const tipIndex = hoverIndex >= 0 ? hoverIndex : focusIndex;
     if (tipIndex >= 0) {
       const label = apps[tipIndex].getAttribute('aria-label');
-      if (tip.textContent !== label) tip.textContent = label;
-      tip.style.transform = `translate3d(${tipX.toFixed(2)}px,${tipY.toFixed(2)}px,0) translateX(-50%) scale(${tipScale.toFixed(4)})`;
+      if (tip.textContent !== label) {
+        tip.textContent = label;
+        tipHalfWidth = Math.max(24, (label.length * 7.2 + 24) / 2);
+      }
+      const clampedTipX = Math.max(tipHalfWidth + 8, Math.min(stageWidth - tipHalfWidth - 8, tipX));
+      tip.style.transform = `translate3d(${clampedTipX.toFixed(2)}px,${tipY.toFixed(2)}px,0) translateX(-50%) scale(${tipScale.toFixed(4)})`;
       tip.classList.add('is-on');
     } else {
       tip.classList.remove('is-on');
@@ -1418,7 +1470,7 @@ navigate();
     lastTime = now;
 
     const targetActivity = pointerInside ? 1 : 0;
-    const actAlpha = 1 - Math.exp(-(pointerInside ? 55 : 28) * dt);
+    const actAlpha = 1 - Math.exp(-(pointerInside ? 42 : 24) * dt);
     activity += (targetActivity - activity) * actAlpha;
     if (Math.abs(targetActivity - activity) < .001) activity = targetActivity;
 
@@ -1428,9 +1480,9 @@ navigate();
     const relX = (pointerX - (shelfLeft + padX)) / innerLive;
     const mappedX = restLeft + Math.max(-.15, Math.min(1.15, relX)) * innerRest;
 
-    // Feather-light critically damped macOS spring (zeta = 0.995, 3 substeps for 60/120/144Hz zero-lag feel).
-    const stiffness = 1150;
-    const damping = 67.5;
+    // Silky critically damped macOS spring (zeta ≈ 1.0, 3 substeps for 60/120/144Hz fluidity).
+    const stiffness = 780;
+    const damping = 55.8;
     const subDt = dt / 3;
     let maxEnergy = Math.abs(targetActivity - activity);
 
@@ -1440,8 +1492,8 @@ navigate();
         if (activity > .001) {
           const d = Math.abs(mappedX - restCenters[i]);
           if (d < influence) {
-            const c = Math.cos((d / influence) * (Math.PI / 2));
-            target = Math.max(target, 1 + (maxScale - 1) * activity * c * c);
+            const w = 0.5 * (1 + Math.cos(Math.PI * (d / influence)));
+            target = Math.max(target, 1 + (maxScale - 1) * activity * Math.pow(w, 1.15));
           }
         }
         if (!pointerInside && focusIndex === i) {
@@ -1469,7 +1521,7 @@ navigate();
       }
     }
 
-    // Update live layout positions first so dot & tooltip target exact current icon centers.
+    // Update live layout positions first so tooltip & hit-test target exact current icon centers.
     let total = padX * 2;
     let appIdx = 0;
     nodes.forEach((node, idx) => {
@@ -1489,29 +1541,6 @@ navigate();
       }
       if (idx < nodes.length - 1) cursor += gap;
     });
-
-    // Spring-glide the active running dot beneath the pinned icon.
-    if (pinnedIndex >= 0) {
-      const dotTarget = liveCenters[pinnedIndex];
-      if (!dotReady || !motion.matches) {
-        dotX = dotTarget;
-        dotVel = 0;
-        dotReady = true;
-      } else {
-        for (let s = 0; s < 3; s++) {
-          const acc = (dotTarget - dotX) * 760 - dotVel * 55;
-          dotVel += acc * subDt;
-          dotX += dotVel * subDt;
-        }
-        const dotErr = Math.abs(dotTarget - dotX);
-        if (dotErr < .08 && Math.abs(dotVel) < .5) {
-          dotX = dotTarget;
-          dotVel = 0;
-        } else {
-          maxEnergy = Math.max(maxEnergy, dotErr * .01);
-        }
-      }
-    }
 
     // Hover magnifies the Dock and labels the icon without opening a window.
     const prevHover = hoverIndex;
@@ -1587,7 +1616,6 @@ navigate();
     tipScale = .92;
     liveScales.fill(1);
     scaleVel.fill(0);
-    dotVel = 0;
   }
 
   // Pointer tracking across the dock stage (mouse/fine pointer only).
@@ -1625,7 +1653,12 @@ navigate();
       invited = true;
       rovingIndex = index;
       syncRoving();
-      bounce(app);
+      const bounceKind = minimizedIndices.has(index)
+        ? 'restore'
+        : runningIndices.has(index)
+          ? 'focus'
+          : 'launch';
+      bounce(app, bounceKind);
       if (desktop) desktop.open(app);
       else {
         pendingApp = app;
@@ -1710,8 +1743,8 @@ navigate();
       introBounceTimer = setTimeout(() => {
         invited = true;
         if (document.hidden || aboutSection.hidden || mobile.matches || pointerInside ||
-            focusIndex >= 0 || pendingApp || pinnedIndex >= 0) return;
-        bounce(finalCut);
+            focusIndex >= 0 || pendingApp || pinnedIndex >= 0 || runningIndices.size > 0) return;
+        bounce(finalCut, 'invite');
       }, 420);
     }, {threshold: .15});
     reveal.observe(stage);

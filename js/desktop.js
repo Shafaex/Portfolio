@@ -1,35 +1,63 @@
 // Loaded only for the desktop About section. Each preview owns its session and
 // releases its observers, media and animation frames when it leaves the screen.
-function createDesktop(root, apps, onActive) {
+function createDesktop(root, apps, onState) {
   'use strict';
   const q = (sel) => root.querySelector(sel);
-  const space = q('.mba-workspace'),
-    panel = q('.su-panel'),
-    title = q('.su-category'),
-    bar = q('.su-header');
+  const space = q('.mba-workspace');
+  const templatePanel = q('#mba-window');
+  if (templatePanel) {
+    templatePanel.hidden = true;
+    templatePanel.inert = true;
+    templatePanel.setAttribute('aria-hidden', 'true');
+  }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const [close, minimize, zoom] = q('.su-traffic').children;
   const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+  const noop = () => {};
   function animate(el, frames, duration, delay = 0, easing = 'cubic-bezier(.19,.77,.24,1)') {
     if (!reduce.matches && el.animate) return el.animate(frames, { duration, delay, easing });
   }
-  let active = null,
-    visible = false,
-    expanded = false,
-    drag = null,
-    x = 0,
-    y = 0,
-    moveAnim,
-    swapAnim;
-  const minimized = new Map();
-  function position() {
-    const limitX = Math.max(0, (space.clientWidth - panel.offsetWidth) / 2 - 5),
-      limitY = Math.max(0, (space.clientHeight - panel.offsetHeight) / 2 - 5);
-    panel.style.setProperty('--x', (expanded ? 0 : clamp(x, -limitX, limitX)) + 'px');
-    panel.style.setProperty('--y', (expanded ? 0 : clamp(y, -limitY, limitY)) + 'px');
+  const windows = new Map();
+  let activeWin = null;
+  let topZ = 10;
+  const fullScreenTools = new Set([
+    'fcp',
+    'illustrator',
+    'photoshop',
+    'figma',
+    'github',
+    'react-native',
+    'html',
+    'css',
+    'js',
+    'excel'
+  ]);
+  const trafficMarkup =
+    '<div class="su-traffic">' +
+      '<button type="button" aria-label="Close window"><i>' +
+        '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><path d="M3.2 3.2 8.8 8.8M8.8 3.2 3.2 8.8"/></svg>' +
+      '</i></button>' +
+      '<button type="button" aria-label="Minimize window"><i>' +
+        '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2.6 6h6.8"/></svg>' +
+      '</i></button>' +
+      '<button type="button" aria-label="Enter full screen" aria-pressed="false"><i>' +
+        '<svg class="su-glyph-expand" viewBox="0 0 12 12" fill="currentColor" stroke="none" aria-hidden="true"><path d="M3 3h4.2L3 7.2V3Zm6 6H4.8L9 4.8V9Z"/></svg>' +
+        '<svg class="su-glyph-restore" viewBox="0 0 12 12" fill="currentColor" stroke="none" aria-hidden="true"><path d="M5.6 5.6H1.9l3.7-3.7v3.7Zm.8.8h3.7L6.4 10.1V6.4Z"/></svg>' +
+      '</i></button>' +
+    '</div>' +
+    '<div class="su-category"></div>' +
+    '<div class="su-controls"></div>';
+
+  function positionWindow(win) {
+    if (!win || win.panel.hidden) return;
+    const limitX = Math.max(0, (space.clientWidth - win.panel.offsetWidth) / 2 - 6);
+    const limitY = Math.max(0, (space.clientHeight - win.panel.offsetHeight) / 2 - 6);
+    if (!win.expanded) {
+      win.x = clamp(win.x, -limitX, limitX);
+      win.y = clamp(win.y, -limitY, limitY);
+    }
+    win.panel.style.setProperty('--x', (win.expanded ? 0 : win.x) + 'px');
+    win.panel.style.setProperty('--y', (win.expanded ? 0 : win.y) + 'px');
   }
-  const viewer = q('.su-viewer'),
-    controls = q('.su-controls');
   const glyphs = {
     film: 'M3 3h18v18H3zM7 3v18M17 3v18M3 8h4m10 0h4M3 16h4m10 0h4M7 12h10',
     timeline: 'M3 4h18v16H3zM3 14h18',
@@ -100,14 +128,12 @@ function createDesktop(root, apps, onActive) {
     return n;
   }
   const cache = new Map();
-  let cleanup = () => {},
-    esc = null;
   const symbols = {
     figma: 'Pera - Storefront',
     illustrator: 'Monarch.ai',
     photoshop: 'Blue Hour.psd',
     fcp: 'Last Train',
-    excel: 'Roastery.xlsx',
+    excel: 'Campaigns.xlsx',
     github: 'GitHub Desktop',
     html: 'journal.html',
     css: 'prism.css',
@@ -158,7 +184,8 @@ function createDesktop(root, apps, onActive) {
     c.fill(new Path2D(d));
   }
   const sessions = {};
-  function figma() {
+  function figma(winCtx) {
+    const { panel, viewer, controls, appBtn, setCleanup, setEsc } = winCtx;
     const flavors = ['Pear + Lime', 'Peach', 'Blackberry'];
     const themes = [
       ['#ECFABE', '#153C20', '#C3E961', 'A little', 'sparkle.', 'Crisp pear with a squeeze of lime.'],
@@ -529,7 +556,7 @@ function createDesktop(root, apps, onActive) {
       paint();
       present.focus({ preventScroll: true });
     }
-    esc = () => {
+    setEsc(() => {
       if (show) {
         preview(false);
         return true;
@@ -541,7 +568,7 @@ function createDesktop(root, apps, onActive) {
           return true;
         }
       return false;
-    };
+    });
     function state() {
       return JSON.stringify({ frames: s.frames, index: s.index });
     }
@@ -750,7 +777,7 @@ function createDesktop(root, apps, onActive) {
       const scroll = left.querySelector('.fg-scroll')?.scrollTop || 0;
       left.replaceChildren();
       const head = box(left, 'row spread'),
-        logo = active.querySelector('img').cloneNode();
+        logo = appBtn.querySelector('img').cloneNode();
       logo.className = 'logo';
       logo.alt = '';
       head.append(logo, el('span', 'dim', 'Drafts'));
@@ -1340,20 +1367,21 @@ function createDesktop(root, apps, onActive) {
     panel.addEventListener('keydown', keys);
     window.addEventListener('keyup', release);
     window.addEventListener('blur', release);
-    cleanup = () => {
+    setCleanup(() => {
       inline?.blur();
       observer.disconnect();
       cancelAnimationFrame(renderId);
       panel.removeEventListener('keydown', keys);
       window.removeEventListener('keyup', release);
       window.removeEventListener('blur', release);
-    };
+    });
     refresh();
     stage.focus({ preventScroll: true });
   }
   // Monarch.ai is built from SVG paths. An anchor stores its position and
   // the incoming and outgoing control points in the object's local space.
-  function illustrator() {
+  function illustrator(winCtx) {
+    const { panel, viewer, controls, setCleanup, setEsc } = winCtx;
     const ink = '#202034',
       ivory = '#fff4d7',
       orange = '#ff761d',
@@ -1726,14 +1754,14 @@ function createDesktop(root, apps, onActive) {
       const w = stage.clientWidth,
         h = stage.clientHeight;
       if (!w || !h) return;
-      const inset = show ? 8 : expanded ? 58 : 43;
+      const inset = show ? 8 : winCtx.expanded ? 58 : 43;
       ratio = Math.max(0.04, Math.min((w - inset) / 960, (h - inset) / 640)) * (show ? 1 : s.zoom);
       sheet.style.width = 960 * ratio + 'px';
       sheet.style.height = 640 * ratio + 'px';
       sheet.style.left = w / 2 + (show ? 0 : s.dx) + 'px';
-      sheet.style.top = h / 2 + (show ? 0 : s.dy) + (show ? 0 : expanded ? 10 : 5) + 'px';
+      sheet.style.top = h / 2 + (show ? 0 : s.dy) + (show ? 0 : winCtx.expanded ? 10 : 5) + 'px';
       scale.textContent = Math.round(ratio * 100) + '%';
-      if (!show && expanded) {
+      if (!show && winCtx.expanded) {
         for (const [n, side] of [
           [horizontal, 'left'],
           [vertical, 'top']
@@ -2362,7 +2390,7 @@ function createDesktop(root, apps, onActive) {
       e.preventDefault();
       magnify(Math.exp(-e.deltaY * 0.008));
     };
-    esc = () => {
+    setEsc(() => {
       if (show) {
         preview(false);
         return true;
@@ -2374,7 +2402,7 @@ function createDesktop(root, apps, onActive) {
         return true;
       }
       return false;
-    };
+    });
     function keys(e) {
       if (show || dragging || e.target.closest('input,select,textarea') || e.altKey) return;
       const k = e.key.toLowerCase(),
@@ -2443,44 +2471,61 @@ function createDesktop(root, apps, onActive) {
     choose(mode);
     fit();
     wrap.focus({ preventScroll: true });
-    cleanup = () => {
+    setCleanup(() => {
       dragging = null;
       if (pen) finishPen(false);
       observer.disconnect();
       panel.removeEventListener('keydown', keys);
       window.removeEventListener('keyup', release);
       window.removeEventListener('blur', release);
-    };
+    });
   }
 
-  function launch(b) {
-    cleanup();
-    cleanup = () => {};
-    esc = null;
-    const tool = b.dataset.tool;
-    panel.dataset.app = tool;
-    panel.setAttribute('aria-label', b.getAttribute('aria-label') + ' window');
-    title.replaceChildren();
+  function launch(win) {
+    win.cleanup();
+    win.cleanup = noop;
+    win.esc = null;
+    const b = win.appBtn;
+    const tool = win.tool;
+    win.panel.dataset.app = tool;
+    win.panel.setAttribute('aria-label', b.getAttribute('aria-label') + ' window');
+    win.title.replaceChildren();
     const logo = b.querySelector('img').cloneNode();
     logo.className = 'logo';
     logo.alt = '';
-    title.append(logo, symbols[tool]);
-    viewer.hidden = false;
-    viewer.classList.remove('present');
-    viewer.replaceChildren();
-    controls.replaceChildren();
-    if (tool === 'illustrator') illustrator();
-    else if (tool === 'figma') figma();
-    else other(tool);
+    win.title.append(logo, symbols[tool]);
+    win.viewer.hidden = false;
+    win.viewer.classList.remove('present');
+    win.viewer.replaceChildren();
+    win.controls.replaceChildren();
+    const ctx = {
+      panel: win.panel,
+      viewer: win.viewer,
+      controls: win.controls,
+      title: win.title,
+      appBtn: win.appBtn,
+      get expanded() {
+        return win.expanded;
+      },
+      setCleanup(fn) {
+        win.cleanup = fn || noop;
+      },
+      setEsc(fn) {
+        win.esc = fn || null;
+      }
+    };
+    if (tool === 'illustrator') illustrator(ctx);
+    else if (tool === 'figma') figma(ctx);
+    else other(tool, ctx);
   }
   root.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && visible) {
+    if (e.key === 'Escape' && activeWin && !activeWin.minimized && !activeWin.closing) {
       e.preventDefault();
-      if (esc?.()) return;
-      if (expanded) {
-        resizePanel(false);
-        zoom.focus({ preventScroll: true });
-      } else hide(false);
+      if (activeWin.esc?.()) return;
+      if (activeWin.expanded) {
+        resizeWindow(activeWin, false);
+        activeWin.zoomBtn.focus({ preventScroll: true });
+      } else closeWindow(activeWin);
     }
   });
   const btn = (p, t, fn, cls = '') => button(p, t, fn, '', t, cls);
@@ -2674,7 +2719,8 @@ function createDesktop(root, apps, onActive) {
     }
     return images;
   }
-  function photoshop() {
+  function photoshop(winCtx) {
+    const { panel, viewer, controls, setCleanup, setEsc } = winCtx;
     const width = 1200,
       height = 800;
     const base = (name) => ({ name, x: 0, y: 0, opacity: 100, blend: 'source-over', strokes: [] });
@@ -3023,7 +3069,7 @@ function createDesktop(root, apps, onActive) {
     function revealLayers() {
       root.classList.remove('ps-wide');
       press(toggle, true);
-      if (!expanded) setTab(true);
+      if (!winCtx.expanded) setTab(true);
     }
     const hist = surface(256, 76),
       hc = hist.getContext('2d');
@@ -3547,13 +3593,13 @@ function createDesktop(root, apps, onActive) {
     function release(e) {
       if (e.key === ' ' || e.type === 'blur') pan = false;
     }
-    esc = () => {
+    setEsc(() => {
       if (crop || original || mode === 'crop') {
         choose('move');
         return true;
       }
       return false;
-    };
+    });
     const observer = new ResizeObserver(fitView);
     observer.observe(stage);
     panel.addEventListener('keydown', keys);
@@ -3562,13 +3608,13 @@ function createDesktop(root, apps, onActive) {
     setTab(false);
     refresh();
     root.focus({ preventScroll: true });
-    cleanup = () => {
+    setCleanup(() => {
       cancelAnimationFrame(frame);
       observer.disconnect();
       panel.removeEventListener('keydown', keys);
       window.removeEventListener('keyup', release);
       window.removeEventListener('blur', release);
-    };
+    });
   }
   // Render the three parallax layers once instead of drawing thousands of
   // windows again for every frame and every thumbnail in the timeline.
@@ -3722,7 +3768,8 @@ function createDesktop(root, apps, onActive) {
       0.43 * Math.exp(-Math.abs(phase - 0.24) * 25)
     );
   }
-  function film() {
+  function film(winCtx) {
+    const { panel, viewer, controls, setCleanup, setEsc } = winCtx;
     const fps = 24,
       total = 288;
     const names = ['Skyline', 'Fuji line', 'Signal lights', 'Platform'];
@@ -3828,11 +3875,11 @@ function createDesktop(root, apps, onActive) {
       press(cinema, on);
       for (const [, b] of toggles) b.disabled = on;
     }
-    esc = () => {
+    setEsc(() => {
       if (!wrap.classList.contains('cinema')) return false;
       focusViewer(false);
       return true;
-    };
+    });
     const inspectorHead = box(inspect, 'fc-head'),
       clipName = el('b');
     inspectorHead.innerHTML = ico('film');
@@ -4170,13 +4217,13 @@ function createDesktop(root, apps, onActive) {
     renderMarkers();
     paint();
     wrap.focus({ preventScroll: true });
-    cleanup = () => {
+    setCleanup(() => {
       stop();
       observer.disconnect();
       panel.removeEventListener('keydown', keydown);
       document.removeEventListener('visibilitychange', visibility);
       if (context) context.close().catch(() => {});
-    };
+    });
   }
   // Two revisions of the same coastal illustration for the image diff.
   function tideCover(night) {
@@ -4418,7 +4465,8 @@ function createDesktop(root, apps, onActive) {
       }
     };
   }
-  function repo() {
+  function repo(winCtx) {
+    const { viewer, controls, title } = winCtx;
     let s = (sessions.github ??= githubWorkspace());
     const app = box(viewer, 'gh-app');
     app.tabIndex = -1;
@@ -4788,14 +4836,15 @@ function createDesktop(root, apps, onActive) {
     render();
   }
 
-  function codeApp(key) {
-    // Keep the editor engine off the initial page and ignore late loads after a Dock switch.
+  function codeApp(key, winCtx) {
+    const { viewer, controls, title, setCleanup, setEsc } = winCtx;
+    // Keep the editor engine off the initial page and ignore late loads after a close.
     const host = box(viewer, 'studio');
     const loading = box(host, 'studio-loading', 'Opening ' + symbols[key] + '…');
     let current = true;
-    cleanup = () => {
+    setCleanup(() => {
       current = false;
-    };
+    });
     import('./playground.js')
       .then(({ openStudio }) => {
         if (!current) return;
@@ -4812,8 +4861,8 @@ function createDesktop(root, apps, onActive) {
           press,
           ico
         });
-        esc = editor.escape;
-        cleanup = editor.destroy;
+        setEsc(editor.escape);
+        setCleanup(editor.destroy);
       })
       .catch(() => {
         if (!current) return;
@@ -4824,7 +4873,7 @@ function createDesktop(root, apps, onActive) {
           'Retry editor',
           () => {
             host.remove();
-            codeApp(key);
+            codeApp(key, winCtx);
           },
           '',
           'Could not open editor. Retry'
@@ -4906,7 +4955,8 @@ function createDesktop(root, apps, onActive) {
     cache.set(key, canvas);
     return canvas;
   }
-  function timerApp() {
+  function timerApp(winCtx) {
+    const { viewer, controls, setCleanup, setEsc } = winCtx;
     const modes = { Code: [45, 15, 'Dusk'], Design: [30, 10, 'Rose'], Study: [25, 5, 'Fjord'] };
     const defaults = () => ({
       mode: 'Code',
@@ -5157,11 +5207,11 @@ function createDesktop(root, apps, onActive) {
       },
       true
     );
-    esc = () => {
+    setEsc(() => {
       if (!picking) return false;
       inspect(false);
       return true;
-    };
+    });
     function renderTree() {
       mark(null);
       nodes.replaceChildren();
@@ -5464,100 +5514,1095 @@ function createDesktop(root, apps, onActive) {
     }
     tab('Components');
     paint();
-    cleanup = () => {
+    setCleanup(() => {
       if (running) pause();
       clearInterval(clockID);
       clearTimeout(flashID);
-    };
+    });
   }
 
-  function excelApp() {
-    const wrap = box(viewer, 'col'),
-      top = box(wrap, 'bar');
-    top.style.cssText = 'background:#176542;color:white';
-    const sheet = box(wrap, 'sc'),
-      foot = box(wrap, 'bar');
-    const rows = (sessions.excel ??= [
-      ['Espresso', 147, 3.5],
-      ['Cortado', 57, 4.25],
-      ['Cold brew', 83, 5],
-      ['Flat white', 108, 4.75],
-      ['Mocha', 39, 5.5]
-    ]);
-    const formula = el('span', 'mono');
-    top.append(el('b', '', 'Roastery   /   Sales'), formula);
-    function render() {
-      sheet.replaceChildren();
-      foot.replaceChildren();
-      const table = el('table', 'sheet');
-      sheet.append(table);
-      function cells(values, head = true) {
-        const tr = table.insertRow();
-        return values.map((v) => {
-          const td = el(head ? 'th' : 'td', '', v);
-          tr.append(td);
-          return td;
-        });
-      }
-      cells(['', 'A', 'B', 'C', 'D']);
-      const headers = cells(['1', 'Drink', 'Sold', 'Price', 'Revenue']);
-      headers.forEach((td) => (td.style.cssText = 'background:#176542;color:white'));
-      const amounts = [];
-      rows.forEach((item, i) => {
-        const row = cells([i + 2, '', '', '', ''], false);
-        amounts.push(row[4]);
-        item.forEach((v, j) => {
-          const n = field(
-            row[j + 1],
-            ['Drink', 'Sold', 'Price'][j] + ' ' + (i + 2),
-            v,
-            (a) => {
-              item[j] = j ? clamp(+a, 0, 99999) : a;
-              calc();
-            },
-            j ? 'number' : 'text',
-            0,
-            99999
-          );
-          if (j) n.step = j === 1 ? 1 : 0.01;
-          n.onfocus = () => (formula.textContent = 'D' + (i + 2) + '   ƒx   =B' + (i + 2) + '*C' + (i + 2));
-          n.onchange = () => {
-            n.value = item[j];
-            calc();
-          };
-        });
-      });
-      const sum = cells([rows.length + 2, 'Total', '', '', ''], false);
-      sum.forEach((td) => (td.style.cssText = 'font-weight:650;background:#25895622'));
-      formula.textContent = 'ƒx   =SUM(D2:D' + (rows.length + 1) + ')';
-      function calc() {
-        let total = 0,
-          units = 0;
-        rows.forEach((r, i) => {
-          units += +r[1];
-          const money = r[1] * r[2];
-          total += money;
-          amounts[i].textContent = '$' + money.toFixed(2);
-        });
-        sum[2].textContent = units;
-        sum[4].textContent = '$' + total.toFixed(2);
-      }
-      calc();
-      foot.append(el('b', '', 'Daily sales'));
-      btn(foot, 'Add row', () => {
-        rows.push(['New drink', 0, 0]);
-        render();
-        sheet.scrollTop = sheet.scrollHeight;
-      });
-      if (rows.length > 1)
-        btn(foot, 'Remove last row', () => {
-          rows.pop();
-          render();
-        });
+  function excelApp(winCtx) {
+    const { panel, viewer, controls, title, setCleanup, setEsc } = winCtx;
+    const xlIco = (d) =>
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+      d +
+      '"/></svg>';
+    const xlBtn = (parent, label, fn, icon = '', text = '', cls = '') => {
+      const b = el('button', 'xl-btn ' + cls);
+      b.type = 'button';
+      b.title = label;
+      b.setAttribute('aria-label', label);
+      if (icon) b.innerHTML = xlIco(icon);
+      if (text) b.append(el('span', '', text));
+      b.onclick = fn;
+      parent.append(b);
+      return b;
+    };
+
+    function makeDefaultWorkbook() {
+      return {
+        activeSheet: 0,
+        ribbon: 'Home',
+        sel: { r: 1, c: 4 },
+        showChart: true,
+        chartType: 'column',
+        showFormulas: false,
+        showBars: true,
+        showGrid: true,
+        showFormulaBar: true,
+        showHeadings: true,
+        zoom: 100,
+        styles: {},
+        past: [],
+        future: [],
+        sheets: [
+          {
+            name: 'Campaigns',
+            label: 'Q1 Performance',
+            chartLabelCol: 0,
+            chartValueCol: 4,
+            chartTitle: 'Revenue',
+            barCol: 4,
+            headers: ['Channel', 'Spend', 'Clicks', 'Orders', 'Revenue', 'CPC', 'ROAS'],
+            colWidths: [114, 68, 66, 62, 78, 56, 64],
+            formats: ['text', 'currency', 'int', 'int', 'currency', 'currency2', 'x'],
+            editableCols: [0, 1, 2, 3, 4],
+            rows: [
+              ['Meta Reels', '420', '2840', '64', '2180', '=B2/C2', '=E2/B2'],
+              ['Google Search', '580', '1920', '82', '3440', '=B3/C3', '=E3/B3'],
+              ['YouTube Shorts', '310', '3410', '41', '1490', '=B4/C4', '=E4/B4'],
+              ['Instagram Story', '260', '1680', '38', '1320', '=B5/C5', '=E5/B5'],
+              ['Email Drops', '95', '1140', '53', '1860', '=B6/C6', '=E6/B6'],
+              ['Creator Collab', '340', '2190', '49', '1970', '=B7/C7', '=E7/B7']
+            ],
+            totals: ['Total', '=SUM(B2:B7)', '=SUM(C2:C7)', '=SUM(D2:D7)', '=SUM(E2:E7)', '=B8/C8', '=E8/B8'],
+            newRow: (rowNum) => ['New Campaign', '150', '800', '20', '640', `=B${rowNum}/C${rowNum}`, `=E${rowNum}/B${rowNum}`]
+          },
+          {
+            name: 'Roastery',
+            label: 'Daily Coffee Bar',
+            chartLabelCol: 0,
+            chartValueCol: 4,
+            chartTitle: 'Drink Revenue',
+            barCol: 4,
+            headers: ['Drink', 'Sold', 'Price', 'Cost', 'Revenue', 'Margin'],
+            colWidths: [118, 64, 68, 68, 84, 72],
+            formats: ['text', 'int', 'currency2', 'currency2', 'currency2', 'percent'],
+            editableCols: [0, 1, 2, 3],
+            rows: [
+              ['Espresso', '147', '3.50', '0.85', '=B2*C2', '=(C2-D2)/C2'],
+              ['Cortado', '64', '4.25', '1.10', '=B3*C3', '=(C3-D3)/C3'],
+              ['Cold Brew', '92', '5.00', '1.15', '=B4*C4', '=(C4-D4)/C4'],
+              ['Flat White', '114', '4.75', '1.25', '=B5*C5', '=(C5-D5)/C5'],
+              ['Matcha Latte', '78', '5.50', '1.65', '=B6*C6', '=(C6-D6)/C6'],
+              ['Mocha', '49', '5.25', '1.50', '=B7*C7', '=(C7-D7)/C7']
+            ],
+            totals: ['Total', '=SUM(B2:B7)', '=AVERAGE(C2:C7)', '=AVERAGE(D2:D7)', '=SUM(E2:E7)', '=AVERAGE(F2:F7)'],
+            newRow: (rowNum) => ['Iced Latte', '40', '4.50', '1.20', `=B${rowNum}*C${rowNum}`, `=(C${rowNum}-D${rowNum})/C${rowNum}`]
+          },
+          {
+            name: 'Budget',
+            label: 'Studio Expenses',
+            chartLabelCol: 0,
+            chartValueCol: 3,
+            chartTitle: 'Actual Spend',
+            barCol: 3,
+            headers: ['Item', 'Category', 'Planned', 'Actual', 'Variance'],
+            colWidths: [132, 92, 82, 82, 86],
+            formats: ['text', 'text', 'currency', 'currency', 'variance'],
+            editableCols: [0, 1, 2, 3],
+            rows: [
+              ['Creative Cloud', 'Software', '60', '55', '=C2-D2'],
+              ['Figma Pro', 'Software', '15', '15', '=C3-D3'],
+              ['Cloud & Domains', 'Web', '35', '24', '=C4-D4'],
+              ['Camera Fund', 'Gear', '220', '185', '=C5-D5'],
+              ['Studio & Coffee', 'Workspace', '90', '104', '=C6-D6'],
+              ['Books & Courses', 'Learning', '75', '48', '=C7-D7']
+            ],
+            totals: ['Total', '', '=SUM(C2:C7)', '=SUM(D2:D7)', '=SUM(E2:E7)'],
+            newRow: (rowNum) => ['New Expense', 'General', '50', '45', `=C${rowNum}-D${rowNum}`]
+          }
+        ]
+      };
     }
-    render();
+
+    const s = (sessions.excel ??= makeDefaultWorkbook());
+    const colLetter = (c) => String.fromCharCode(65 + c);
+    const cellRef = (r, c) => colLetter(c) + (r + 1);
+    const styleKey = (si, r, c) => `${si}:${r}:${c}`;
+    const curSheet = () => s.sheets[s.activeSheet] || s.sheets[0];
+
+    function rebuildTotals(sheet) {
+      const n = sheet.rows.length + 1;
+      const tot = n + 1;
+      if (sheet.name === 'Campaigns') {
+        sheet.totals = ['Total', `=SUM(B2:B${n})`, `=SUM(C2:C${n})`, `=SUM(D2:D${n})`, `=SUM(E2:E${n})`, `=B${tot}/C${tot}`, `=E${tot}/B${tot}`];
+      } else if (sheet.name === 'Roastery') {
+        sheet.totals = ['Total', `=SUM(B2:B${n})`, `=AVERAGE(C2:C${n})`, `=AVERAGE(D2:D${n})`, `=SUM(E2:E${n})`, `=AVERAGE(F2:F${n})`];
+      } else {
+        sheet.totals = ['Total', '', `=SUM(C2:C${n})`, `=SUM(D2:D${n})`, `=SUM(E2:E${n})`];
+      }
+    }
+
+    function snapshot() {
+      const snap = JSON.stringify({
+        activeSheet: s.activeSheet,
+        sheets: s.sheets.map((sh) => ({ rows: sh.rows, totals: sh.totals })),
+        styles: s.styles
+      });
+      s.past.push(snap);
+      if (s.past.length > 30) s.past.shift();
+      s.future.length = 0;
+    }
+
+    function restoreSnap(raw) {
+      const data = JSON.parse(raw);
+      s.activeSheet = data.activeSheet;
+      s.styles = data.styles || {};
+      data.sheets.forEach((sh, i) => {
+        if (!s.sheets[i]) return;
+        s.sheets[i].rows = sh.rows;
+        s.sheets[i].totals = sh.totals;
+      });
+      s.sel.r = clamp(s.sel.r, 1, curSheet().rows.length + 1);
+      s.sel.c = clamp(s.sel.c, 0, curSheet().headers.length - 1);
+      renderAll();
+    }
+
+    function undoRedo(isUndo) {
+      const from = isUndo ? s.past : s.future;
+      const to = isUndo ? s.future : s.past;
+      if (!from.length) return;
+      to.push(
+        JSON.stringify({
+          activeSheet: s.activeSheet,
+          sheets: s.sheets.map((sh) => ({ rows: sh.rows, totals: sh.totals })),
+          styles: s.styles
+        })
+      );
+      restoreSnap(from.pop());
+    }
+
+    function rawCell(sheet, r, c) {
+      if (r === 0) return sheet.headers[c] ?? '';
+      if (r <= sheet.rows.length) return sheet.rows[r - 1][c] ?? '';
+      if (r === sheet.rows.length + 1) return sheet.totals[c] ?? '';
+      return '';
+    }
+
+    function setRawCell(sheet, r, c, value) {
+      if (r < 1 || r > sheet.rows.length + 1 || c < 0 || c >= sheet.headers.length) return;
+      if (r <= sheet.rows.length) sheet.rows[r - 1][c] = String(value);
+      else sheet.totals[c] = String(value);
+    }
+
+    // Safe zero-eval recursive-descent Excel formula evaluator (SUM, AVERAGE, MAX, MIN, COUNT, + - * / ()).
+    function evalCell(sheet, r, c, seen = new Set()) {
+      const key = `${r}:${c}`;
+      if (seen.has(key)) return { value: 0, error: '#REF!' };
+      const raw = String(rawCell(sheet, r, c) ?? '').trim();
+      if (!raw) return { value: '', num: null };
+      if (!raw.startsWith('=')) {
+        const cleaned = raw.replace(/[$,%x,]/g, '');
+        const n = cleaned !== '' && Number.isFinite(Number(cleaned)) ? Number(cleaned) : null;
+        return { value: n !== null ? n : raw, num: n };
+      }
+      const nextSeen = new Set(seen);
+      nextSeen.add(key);
+
+      const getRangeNums = (aRef, bRef) => {
+        const parseRef = (tok) => {
+          const m = /^([A-Z]+)(\d+)$/i.exec(tok.trim());
+          if (!m) return null;
+          return { c: m[1].toUpperCase().charCodeAt(0) - 65, r: parseInt(m[2], 10) - 1 };
+        };
+        const p1 = parseRef(aRef),
+          p2 = parseRef(bRef);
+        if (!p1 || !p2) return [];
+        const out = [];
+        const r0 = Math.min(p1.r, p2.r),
+          r1 = Math.max(p1.r, p2.r);
+        const c0 = Math.min(p1.c, p2.c),
+          c1 = Math.max(p1.c, p2.c);
+        for (let rr = r0; rr <= r1; rr++) {
+          for (let cc = c0; cc <= c1; cc++) {
+            const ev = evalCell(sheet, rr, cc, nextSeen);
+            if (typeof ev.num === 'number' && Number.isFinite(ev.num)) out.push(ev.num);
+          }
+        }
+        return out;
+      };
+
+      try {
+        let expr = raw.slice(1).trim();
+        // Evaluate aggregate functions like SUM(B2:B7), AVERAGE(C2:C7), MAX(...), MIN(...), COUNT(...)
+        expr = expr.replace(/\b(SUM|AVERAGE|AVG|MAX|MIN|COUNT)\s*\(([^()]+)\)/gi, (_, fn, argStr) => {
+          const nums = [];
+          for (const part of argStr.split(',')) {
+            const p = part.trim();
+            if (p.includes(':')) {
+              const [a, b] = p.split(':');
+              nums.push(...getRangeNums(a, b));
+            } else if (/^[A-Z]+\d+$/i.test(p)) {
+              const cc = p[0].toUpperCase().charCodeAt(0) - 65;
+              const rr = parseInt(p.slice(1), 10) - 1;
+              const ev = evalCell(sheet, rr, cc, nextSeen);
+              if (typeof ev.num === 'number') nums.push(ev.num);
+            } else if (Number.isFinite(Number(p))) {
+              nums.push(Number(p));
+            }
+          }
+          const op = fn.toUpperCase();
+          if (op === 'COUNT') return String(nums.length);
+          if (!nums.length) return '0';
+          if (op === 'SUM') return String(nums.reduce((a, b) => a + b, 0));
+          if (op === 'AVERAGE' || op === 'AVG') return String(nums.reduce((a, b) => a + b, 0) / nums.length);
+          if (op === 'MAX') return String(Math.max(...nums));
+          if (op === 'MIN') return String(Math.min(...nums));
+          return '0';
+        });
+
+        // Replace cell references like B2, E8 with their numeric value
+        expr = expr.replace(/\b([A-Z]+)(\d+)\b/gi, (_, col, row) => {
+          const cc = col.toUpperCase().charCodeAt(0) - 65;
+          const rr = parseInt(row, 10) - 1;
+          const ev = evalCell(sheet, rr, cc, nextSeen);
+          return String(typeof ev.num === 'number' && Number.isFinite(ev.num) ? ev.num : 0);
+        });
+
+        // Tokenize & parse arithmetic safely (+ - * / parentheses)
+        const tokens = expr.match(/\d+(?:\.\d+)?|[+\-*/()]/g);
+        if (!tokens || tokens.join('') !== expr.replace(/\s+/g, '')) return { value: '#VALUE!', num: null, error: '#VALUE!' };
+        let pos = 0;
+        const parseExpr = () => {
+          let v = parseTerm();
+          while (tokens[pos] === '+' || tokens[pos] === '-') {
+            const op = tokens[pos++];
+            const rhs = parseTerm();
+            v = op === '+' ? v + rhs : v - rhs;
+          }
+          return v;
+        };
+        const parseTerm = () => {
+          let v = parseFactor();
+          while (tokens[pos] === '*' || tokens[pos] === '/') {
+            const op = tokens[pos++];
+            const rhs = parseFactor();
+            if (op === '/' && rhs === 0) return 0;
+            v = op === '*' ? v * rhs : v / rhs;
+          }
+          return v;
+        };
+        const parseFactor = () => {
+          if (tokens[pos] === '+') { pos++; return parseFactor(); }
+          if (tokens[pos] === '-') { pos++; return -parseFactor(); }
+          if (tokens[pos] === '(') {
+            pos++;
+            const v = parseExpr();
+            if (tokens[pos] === ')') pos++;
+            return v;
+          }
+          const num = Number(tokens[pos++]);
+          if (!Number.isFinite(num)) throw new Error('NaN');
+          return num;
+        };
+        const res = parseExpr();
+        if (pos !== tokens.length || !Number.isFinite(res)) return { value: '#VALUE!', num: null, error: '#VALUE!' };
+        return { value: res, num: res };
+      } catch {
+        return { value: '#VALUE!', num: null, error: '#VALUE!' };
+      }
+    }
+
+    function formatValue(val, fmt, customFmt) {
+      if (val === '' || val === null || val === undefined) return '';
+      if (typeof val === 'string') return val;
+      const f = customFmt || fmt || 'int';
+      if (f === 'currency') return '$' + Math.round(val).toLocaleString('en-US');
+      if (f === 'currency2') return '$' + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (f === 'percent') return (val * 100).toFixed(1) + '%';
+      if (f === 'x') return val.toFixed(2) + 'x';
+      if (f === 'variance') return (val >= 0 ? '+$' : '-$') + Math.abs(Math.round(val)).toLocaleString('en-US');
+      if (f === 'number') return val.toLocaleString('en-US', { maximumFractionDigits: 2 });
+      return Math.round(val).toLocaleString('en-US');
+    }
+
+    // Header bar controls (Undo, Redo, Chart toggle, Reset)
+    const undoBtn = button(controls, 'Undo (Cmd+Z)', () => undoRedo(true), 'undo');
+    const redoBtn = button(controls, 'Redo (Cmd+Shift+Z)', () => undoRedo(false), 'undo', '', 'xl-redo');
+    const chartToggleBtn = button(
+      controls,
+      'Toggle live chart',
+      () => {
+        s.showChart = !s.showChart;
+        renderAll();
+      },
+      'layers',
+      'Chart',
+      'xl-head-pill'
+    );
+    button(
+      controls,
+      'Reset workbook',
+      () => {
+        const fresh = makeDefaultWorkbook();
+        Object.assign(s, fresh);
+        renderAll();
+      },
+      '',
+      'Reset',
+      'xl-head-pill'
+    );
+
+    const app = box(viewer, 'xl-app');
+    const ribbonTabs = box(app, 'xl-rtabs');
+    const ribbonBar = box(app, 'xl-ribbon');
+    const fbar = box(app, 'xl-fbar');
+    const nameBox = box(fbar, 'xl-namebox', 'E2');
+    const fxGlyph = el('span', 'xl-fx', 'ƒx');
+    const formulaInput = el('input', 'xl-finput');
+    formulaInput.type = 'text';
+    formulaInput.spellcheck = false;
+    formulaInput.setAttribute('aria-label', 'Formula bar');
+    fbar.append(fxGlyph, formulaInput);
+
+    const body = box(app, 'xl-body');
+    const gridWrap = box(body, 'xl-grid-wrap');
+    const chartPane = box(body, 'xl-chart-pane');
+
+    const sheetBar = box(app, 'xl-sheets');
+    const statusBar = box(app, 'xl-status');
+
+    let editingInline = null;
+    let chartHoverIdx = -1;
+
+    function commitFormulaBar() {
+      const sheet = curSheet();
+      const { r, c } = s.sel;
+      if (r < 1 || r > sheet.rows.length + 1 || c >= sheet.headers.length) return;
+      const prev = rawCell(sheet, r, c);
+      const next = formulaInput.value.trim();
+      if (next !== prev) {
+        snapshot();
+        setRawCell(sheet, r, c, next);
+        renderAll();
+      }
+    }
+
+    formulaInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        commitFormulaBar();
+        s.sel.r = Math.min(curSheet().rows.length + 1, s.sel.r + 1);
+        renderAll();
+        gridWrap.focus({ preventScroll: true });
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        formulaInput.value = rawCell(curSheet(), s.sel.r, s.sel.c);
+        gridWrap.focus({ preventScroll: true });
+      }
+    });
+    formulaInput.addEventListener('blur', commitFormulaBar);
+
+    function toggleCellStyle(prop, value) {
+      const k = styleKey(s.activeSheet, s.sel.r, s.sel.c);
+      snapshot();
+      const st = (s.styles[k] ??= {});
+      if (typeof value === 'boolean') st[prop] = !st[prop];
+      else st[prop] = st[prop] === value ? undefined : value;
+      renderAll();
+    }
+
+    function addRow() {
+      const sheet = curSheet();
+      if (sheet.rows.length >= 12) return;
+      snapshot();
+      const nextRowNum = sheet.rows.length + 2;
+      sheet.rows.push(sheet.newRow(nextRowNum));
+      rebuildTotals(sheet);
+      s.sel = { r: sheet.rows.length, c: 0 };
+      renderAll();
+    }
+
+    function removeRow() {
+      const sheet = curSheet();
+      if (sheet.rows.length <= 2) return;
+      snapshot();
+      const delIdx = s.sel.r >= 1 && s.sel.r <= sheet.rows.length ? s.sel.r - 1 : sheet.rows.length - 1;
+      sheet.rows.splice(delIdx, 1);
+      // Re-index row formulas cleanly on remaining rows
+      sheet.rows.forEach((row, idx) => {
+        const rn = idx + 2;
+        if (sheet.name === 'Campaigns') {
+          if (String(row[5]).startsWith('=B')) row[5] = `=B${rn}/C${rn}`;
+          if (String(row[6]).startsWith('=E')) row[6] = `=E${rn}/B${rn}`;
+        } else if (sheet.name === 'Roastery') {
+          if (String(row[4]).startsWith('=B')) row[4] = `=B${rn}*C${rn}`;
+          if (String(row[5]).startsWith('=(C')) row[5] = `=(C${rn}-D${rn})/C${rn}`;
+        } else if (sheet.name === 'Budget') {
+          if (String(row[4]).startsWith('=C')) row[4] = `=C${rn}-D${rn}`;
+        }
+      });
+      rebuildTotals(sheet);
+      s.sel.r = clamp(s.sel.r, 1, sheet.rows.length);
+      renderAll();
+    }
+
+    function sortSheet(desc = true) {
+      const sheet = curSheet();
+      const col = clamp(s.sel.c, 0, sheet.headers.length - 1);
+      snapshot();
+      const keyed = sheet.rows.map((row, idx) => {
+        const ev = evalCell(sheet, idx + 1, col);
+        return { row, val: ev.num !== null ? ev.num : String(ev.value).toLowerCase() };
+      });
+      keyed.sort((a, b) => {
+        if (typeof a.val === 'number' && typeof b.val === 'number') return desc ? b.val - a.val : a.val - b.val;
+        return desc ? String(b.val).localeCompare(String(a.val)) : String(a.val).localeCompare(String(b.val));
+      });
+      sheet.rows = keyed.map((k) => k.row);
+      sheet.rows.forEach((row, idx) => {
+        const rn = idx + 2;
+        if (sheet.name === 'Campaigns') {
+          if (String(row[5]).startsWith('=B')) row[5] = `=B${rn}/C${rn}`;
+          if (String(row[6]).startsWith('=E')) row[6] = `=E${rn}/B${rn}`;
+        } else if (sheet.name === 'Roastery') {
+          if (String(row[4]).startsWith('=B')) row[4] = `=B${rn}*C${rn}`;
+          if (String(row[5]).startsWith('=(C')) row[5] = `=(C${rn}-D${rn})/C${rn}`;
+        } else if (sheet.name === 'Budget') {
+          if (String(row[4]).startsWith('=C')) row[4] = `=C${rn}-D${rn}`;
+        }
+      });
+      rebuildTotals(sheet);
+      renderAll();
+    }
+
+    function insertQuickFormula(fnName) {
+      const sheet = curSheet();
+      const c = clamp(s.sel.c, 1, sheet.headers.length - 1);
+      const col = colLetter(c);
+      const lastDataRow = sheet.rows.length + 1;
+      snapshot();
+      s.sel = { r: sheet.rows.length + 1, c };
+      sheet.totals[c] = `=${fnName}(${col}2:${col}${lastDataRow})`;
+      renderAll();
+    }
+
+    function renderRibbon() {
+      ribbonTabs.replaceChildren();
+      for (const name of ['Home', 'Insert', 'Formulas', 'View']) {
+        const b = el('button', 'xl-rtab' + (s.ribbon === name ? ' is-on' : ''), name);
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String(s.ribbon === name));
+        b.onclick = () => {
+          s.ribbon = name;
+          renderRibbon();
+        };
+        ribbonTabs.append(b);
+      }
+      const badge = el('span', 'xl-saved', 'AutoSave On');
+      ribbonTabs.append(badge);
+
+      ribbonBar.replaceChildren();
+      const st = s.styles[styleKey(s.activeSheet, s.sel.r, s.sel.c)] || {};
+
+      if (s.ribbon === 'Home') {
+        const g1 = box(ribbonBar, 'xl-rgroup');
+        const bBold = xlBtn(g1, 'Bold (Cmd+B)', () => toggleCellStyle('bold', true), '', 'B', 'xl-fmt-b');
+        const bItal = xlBtn(g1, 'Italic (Cmd+I)', () => toggleCellStyle('italic', true), '', 'I', 'xl-fmt-i');
+        press(bBold, Boolean(st.bold));
+        press(bItal, Boolean(st.italic));
+
+        const g2 = box(ribbonBar, 'xl-rgroup');
+        for (const [al, d] of [
+          ['left', 'M4 6h16M4 12h10M4 18h14'],
+          ['center', 'M4 6h16M7 12h10M5 18h14'],
+          ['right', 'M4 6h16M10 12h10M6 18h14']
+        ]) {
+          const ab = xlBtn(g2, 'Align ' + al, () => toggleCellStyle('align', al), d);
+          press(ab, st.align === al);
+        }
+
+        const g3 = box(ribbonBar, 'xl-rgroup');
+        for (const [fmt, txt, lbl] of [
+          ['currency', '$', 'Currency format'],
+          ['percent', '%', 'Percent format'],
+          ['number', '0.0', 'Decimal format']
+        ]) {
+          const fb = xlBtn(g3, lbl, () => toggleCellStyle('fmt', fmt), '', txt);
+          press(fb, st.fmt === fmt);
+        }
+
+        const g4 = box(ribbonBar, 'xl-rgroup');
+        const barsBtn = xlBtn(
+          g4,
+          'Toggle conditional data bars',
+          () => {
+            s.showBars = !s.showBars;
+            renderAll();
+          },
+          'M4 18h16M6 14h6M6 10h11M6 6h8',
+          'Data Bars'
+        );
+        press(barsBtn, s.showBars);
+        xlBtn(g4, 'Sort high to low', () => sortSheet(true), 'M12 5v14M7 14l5 5 5-5', 'Sort');
+
+        const g5 = box(ribbonBar, 'xl-rgroup');
+        xlBtn(g5, 'Insert row', addRow, 'M12 5v14M5 12h14', 'Row');
+        xlBtn(g5, 'Delete row', removeRow, 'M5 12h14', 'Delete');
+      } else if (s.ribbon === 'Insert') {
+        const g1 = box(ribbonBar, 'xl-rgroup');
+        for (const [type, label, d] of [
+          ['column', 'Column Chart', 'M5 19V11M10 19V6M15 19V13M20 19V9'],
+          ['bar', 'Bar Chart', 'M4 7h12M4 12h16M4 17h9'],
+          ['donut', 'Mix Donut', 'M12 3a9 9 0 1 0 9 9M12 3v9h9']
+        ]) {
+          const cb = xlBtn(
+            g1,
+            label,
+            () => {
+              s.showChart = true;
+              s.chartType = type;
+              renderAll();
+            },
+            d,
+            label
+          );
+          press(cb, s.showChart && s.chartType === type);
+        }
+        const g2 = box(ribbonBar, 'xl-rgroup');
+        xlBtn(g2, 'Insert table row', addRow, 'M12 5v14M5 12h14', 'Add Row');
+      } else if (s.ribbon === 'Formulas') {
+        const g1 = box(ribbonBar, 'xl-rgroup');
+        for (const fn of ['SUM', 'AVERAGE', 'MAX', 'MIN']) {
+          xlBtn(g1, `Set total row to =${fn}()`, () => insertQuickFormula(fn), '', 'Σ ' + fn);
+        }
+        const g2 = box(ribbonBar, 'xl-rgroup');
+        const showF = xlBtn(
+          g2,
+          'Show raw formulas in cells',
+          () => {
+            s.showFormulas = !s.showFormulas;
+            renderAll();
+          },
+          'M8 7l-4 5 4 5M16 7l4 5-4 5M13 5l-2 14',
+          'Show Formulas'
+        );
+        press(showF, s.showFormulas);
+      } else {
+        const g1 = box(ribbonBar, 'xl-rgroup');
+        const bGrid = xlBtn(g1, 'Toggle gridlines', () => { s.showGrid = !s.showGrid; renderAll(); }, 'M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18', 'Gridlines');
+        const bFbar = xlBtn(g1, 'Toggle formula bar', () => { s.showFormulaBar = !s.showFormulaBar; renderAll(); }, 'M4 7h16M4 12h16M4 17h10', 'Formula Bar');
+        const bHead = xlBtn(g1, 'Toggle headings', () => { s.showHeadings = !s.showHeadings; renderAll(); }, 'M4 4h16v5H4zM4 9v11M9 9v11', 'Headings');
+        press(bGrid, s.showGrid);
+        press(bFbar, s.showFormulaBar);
+        press(bHead, s.showHeadings);
+
+        const g2 = box(ribbonBar, 'xl-rgroup');
+        for (const z of [85, 100, 115]) {
+          const zb = xlBtn(g2, `Zoom ${z}%`, () => { s.zoom = z; renderAll(); }, '', z + '%');
+          press(zb, s.zoom === z);
+        }
+      }
+    }
+
+    function beginInlineEdit(td, r, c, seedChar = null) {
+      const sheet = curSheet();
+      if (r < 1 || r > sheet.rows.length + 1 || c >= sheet.headers.length) return;
+      if (editingInline) editingInline.finish(true);
+      const orig = rawCell(sheet, r, c);
+      const inp = el('input', 'xl-cell-edit');
+      inp.type = 'text';
+      inp.spellcheck = false;
+      inp.value = seedChar !== null ? seedChar : orig;
+      inp.setAttribute('aria-label', 'Edit ' + cellRef(r, c));
+      td.replaceChildren(inp);
+      inp.focus();
+      if (seedChar === null) inp.select();
+
+      let done = false;
+      const finish = (save, move = null) => {
+        if (done) return;
+        done = true;
+        editingInline = null;
+        if (save) {
+          const val = inp.value.trim();
+          if (val !== orig) {
+            snapshot();
+            setRawCell(sheet, r, c, val);
+          }
+        }
+        if (move === 'down') s.sel.r = Math.min(sheet.rows.length + 1, s.sel.r + 1);
+        else if (move === 'right') s.sel.c = Math.min(sheet.headers.length - 1, s.sel.c + 1);
+        else if (move === 'left') s.sel.c = Math.max(0, s.sel.c - 1);
+        renderAll();
+        gridWrap.focus({ preventScroll: true });
+      };
+
+      editingInline = { finish };
+      inp.addEventListener('input', () => {
+        formulaInput.value = inp.value;
+      });
+      inp.addEventListener('keydown', (e) => {
+        e.stopPropagation();
+        if (e.key === 'Enter') { e.preventDefault(); finish(true, 'down'); }
+        else if (e.key === 'Tab') { e.preventDefault(); finish(true, e.shiftKey ? 'left' : 'right'); }
+        else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+      });
+      inp.addEventListener('blur', () => finish(true));
+    }
+
+    function renderGrid() {
+      const sheet = curSheet();
+      const totalDataRows = sheet.rows.length + 2; // header + data + total
+      const extraCols = winCtx.expanded ? Math.max(2, 9 - sheet.headers.length) : Math.max(0, 7 - sheet.headers.length);
+      const extraRows = winCtx.expanded ? Math.max(7, 15 - totalDataRows) : 4;
+      const colCount = sheet.headers.length + extraCols;
+      const rowCount = totalDataRows + extraRows;
+
+      gridWrap.replaceChildren();
+      gridWrap.classList.toggle('no-grid', !s.showGrid);
+      gridWrap.classList.toggle('no-heads', !s.showHeadings);
+      gridWrap.tabIndex = 0;
+
+      // Pre-evaluate bar column max for live Excel conditional data bars
+      const barVals = sheet.rows.map((_, i) => evalCell(sheet, i + 1, sheet.barCol).num || 0);
+      const barMax = Math.max(1, ...barVals);
+
+      const table = el('table', 'xl-table');
+      table.style.fontSize = (11.5 * (s.zoom / 100)).toFixed(2) + 'px';
+
+      const cg = document.createElement('colgroup');
+      if (s.showHeadings) {
+        const rhCol = document.createElement('col');
+        rhCol.style.width = '32px';
+        cg.append(rhCol);
+      }
+      for (let c = 0; c < colCount; c++) {
+        const col = document.createElement('col');
+        const baseW = (sheet.colWidths && sheet.colWidths[c]) || 68;
+        col.style.width = Math.round(baseW * (s.zoom / 100)) + 'px';
+        cg.append(col);
+      }
+      table.append(cg);
+
+      if (s.showHeadings) {
+        const thead = document.createElement('thead');
+        const hr = thead.insertRow();
+        const corner = el('th', 'xl-corner');
+        corner.title = 'Select worksheet';
+        hr.append(corner);
+        for (let c = 0; c < colCount; c++) {
+          const th = el('th', 'xl-col-h' + (s.sel.c === c ? ' is-hi' : ''), colLetter(c));
+          if (c < sheet.headers.length) {
+            th.title = `Column ${colLetter(c)} — click to sort`;
+            th.onclick = () => {
+              s.sel.c = c;
+              sortSheet(true);
+            };
+          }
+          hr.append(th);
+        }
+        table.append(thead);
+      }
+
+      const tbody = document.createElement('tbody');
+      for (let r = 0; r < rowCount; r++) {
+        const tr = tbody.insertRow();
+        const isHeaderRow = r === 0;
+        const isTotalRow = r === sheet.rows.length + 1;
+        const isDataRow = r >= 1 && r <= sheet.rows.length;
+        if (isHeaderRow) tr.className = 'xl-r-head';
+        if (isTotalRow) tr.className = 'xl-r-total';
+
+        if (s.showHeadings) {
+          const rh = el('th', 'xl-row-h' + (s.sel.r === r ? ' is-hi' : ''), String(r + 1));
+          tr.append(rh);
+        }
+
+        for (let c = 0; c < colCount; c++) {
+          const td = el('td', 'xl-cell');
+          const inTable = c < sheet.headers.length && r <= sheet.rows.length + 1;
+          const isSel = s.sel.r === r && s.sel.c === c;
+          if (isSel) td.classList.add('is-sel');
+          if (!inTable) td.classList.add('is-empty');
+
+          if (inTable) {
+            const raw = rawCell(sheet, r, c);
+            const ev = evalCell(sheet, r, c);
+            const fmt = sheet.formats[c];
+            const st = s.styles[styleKey(s.activeSheet, r, c)] || {};
+            const isNumeric = fmt !== 'text' && !isHeaderRow;
+            if (isNumeric) td.classList.add('is-num');
+            if (st.bold) td.style.fontWeight = '700';
+            if (st.italic) td.style.fontStyle = 'italic';
+            if (st.align) td.style.textAlign = st.align;
+
+            if (s.showFormulas && String(raw).startsWith('=')) {
+              td.classList.add('is-formula-raw');
+              td.textContent = raw;
+            } else if (isHeaderRow) {
+              td.textContent = raw;
+            } else {
+              td.textContent = formatValue(ev.value, fmt, st.fmt);
+              if (ev.error) td.classList.add('is-err');
+            }
+
+            // Conditional Excel Data Bar on primary KPI column
+            if (s.showBars && isDataRow && c === sheet.barCol && typeof ev.num === 'number' && ev.num > 0) {
+              const pct = clamp((ev.num / barMax) * 92, 6, 92).toFixed(1);
+              td.style.setProperty('--bar', pct + '%');
+              td.classList.add('has-bar');
+            }
+
+            // Semantic ROAS / Variance pill tinting
+            if (isDataRow && fmt === 'x' && typeof ev.num === 'number') {
+              td.classList.add(ev.num >= 5 ? 'is-good' : ev.num >= 4.5 ? 'is-mid' : 'is-warn');
+            }
+            if ((isDataRow || isTotalRow) && fmt === 'variance' && typeof ev.num === 'number') {
+              td.classList.add(ev.num >= 0 ? 'is-good' : 'is-warn');
+            }
+
+            td.onpointerdown = (e) => {
+              if (e.button !== 0) return;
+              if (editingInline) editingInline.finish(true);
+              s.sel = { r, c };
+              renderAll();
+              gridWrap.focus({ preventScroll: true });
+            };
+            td.ondblclick = () => {
+              if (!isHeaderRow) beginInlineEdit(td, r, c);
+            };
+          } else {
+            td.onpointerdown = (e) => {
+              if (e.button !== 0) return;
+              if (editingInline) editingInline.finish(true);
+              s.sel = { r, c };
+              renderAll();
+              gridWrap.focus({ preventScroll: true });
+            };
+          }
+
+          if (isSel) {
+            const handle = el('i', 'xl-handle');
+            handle.setAttribute('aria-hidden', 'true');
+            td.append(handle);
+          }
+          tr.append(td);
+        }
+      }
+      table.append(tbody);
+      gridWrap.append(table);
+    }
+
+    function renderChart() {
+      chartPane.hidden = !s.showChart;
+      if (!s.showChart) return;
+      const sheet = curSheet();
+      chartPane.replaceChildren();
+
+      const head = box(chartPane, 'xl-chart-head');
+      head.append(el('b', '', sheet.chartTitle));
+      const switcher = box(head, 'xl-chart-sw');
+      for (const [type, label] of [
+        ['column', 'Col'],
+        ['bar', 'Bar'],
+        ['donut', 'Mix']
+      ]) {
+        const b = el('button', 'xl-csw' + (s.chartType === type ? ' is-on' : ''), label);
+        b.type = 'button';
+        b.onclick = () => {
+          s.chartType = type;
+          renderChart();
+          renderRibbon();
+        };
+        switcher.append(b);
+      }
+
+      const items = sheet.rows.map((row, idx) => ({
+        label: String(row[sheet.chartLabelCol] || 'Row ' + (idx + 2)),
+        val: Math.max(0, evalCell(sheet, idx + 1, sheet.chartValueCol).num || 0)
+      }));
+      const total = items.reduce((a, b) => a + b.val, 0) || 1;
+      const dark = document.documentElement.dataset.theme !== 'light';
+      const palette = ['#107c41', '#1a9c57', '#2eb872', '#4cc98a', '#0d6535', '#74d8a4', '#0b512a', '#93e4ba'];
+
+      const read = box(chartPane, 'xl-chart-read');
+      const stage = box(chartPane, 'xl-chart-stage');
+      const cv = surface(640, 380);
+      cv.className = 'xl-chart-cv';
+      const c = cv.getContext('2d');
+      stage.append(cv);
+
+      const draw = () => {
+        const W = cv.width,
+          H = cv.height;
+        c.clearRect(0, 0, W, H);
+        const ink = dark ? '#e4ece7' : '#1b2420';
+        const sub = dark ? '#90a399' : '#5e6e66';
+        const grid = dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
+        const hi = chartHoverIdx >= 0 && chartHoverIdx < items.length ? chartHoverIdx : -1;
+
+        if (hi >= 0) {
+          const it = items[hi];
+          const share = ((it.val / total) * 100).toFixed(1) + '%';
+          read.textContent = `${it.label}  ·  ${formatValue(it.val, sheet.formats[sheet.chartValueCol])}  (${share})`;
+        } else {
+          read.textContent = `Total ${formatValue(total, sheet.formats[sheet.chartValueCol])}  ·  ${items.length} items`;
+        }
+
+        if (s.chartType === 'column') {
+          const padL = 18, padR = 18, padT = 32, padB = 48;
+          const cw = W - padL - padR, ch = H - padT - padB;
+          const maxV = Math.max(1, ...items.map((i) => i.val)) * 1.15;
+          for (let g = 0; g <= 4; g++) {
+            const y = padT + (ch * g) / 4;
+            paintRect(c, padL, y, cw, 1, grid);
+          }
+          const slot = cw / Math.max(1, items.length);
+          const bw = Math.min(54, slot * 0.56);
+          items.forEach((it, i) => {
+            const bh = (it.val / maxV) * ch;
+            const x = padL + i * slot + (slot - bw) / 2;
+            const y = padT + ch - bh;
+            const col = hi === i ? '#23b26d' : palette[i % palette.length];
+            c.globalAlpha = hi >= 0 && hi !== i ? 0.45 : 1;
+            paintRect(c, x, y, bw, Math.max(3, bh), col, [8, 8, 2, 2]);
+            c.globalAlpha = 1;
+            c.textAlign = 'center';
+            words(c, it.label.split(' ')[0].slice(0, 6), x + bw / 2, H - 14, 18, hi === i ? ink : sub, hi === i ? 600 : 500);
+            if (hi === i || items.length <= 6) {
+              words(c, formatValue(it.val, sheet.formats[sheet.chartValueCol]), x + bw / 2, Math.max(20, y - 9), 15, hi === i ? ink : sub, 600);
+            }
+          });
+          c.textAlign = 'left';
+        } else if (s.chartType === 'bar') {
+          const padL = 136, padR = 78, padT = 20, padB = 20;
+          const cw = W - padL - padR, ch = H - padT - padB;
+          const maxV = Math.max(1, ...items.map((i) => i.val)) * 1.08;
+          const slot = ch / Math.max(1, items.length);
+          const bh = Math.min(34, slot * 0.56);
+          items.forEach((it, i) => {
+            const bw = (it.val / maxV) * cw;
+            const y = padT + i * slot + (slot - bh) / 2;
+            c.globalAlpha = hi >= 0 && hi !== i ? 0.42 : 1;
+            paintRect(c, padL, y, Math.max(4, bw), bh, hi === i ? '#23b26d' : palette[i % palette.length], 6);
+            c.globalAlpha = 1;
+            c.textAlign = 'right';
+            words(c, it.label.slice(0, 14), padL - 12, y + bh * 0.72, 17, hi === i ? ink : sub, hi === i ? 600 : 500);
+            c.textAlign = 'left';
+            words(c, formatValue(it.val, sheet.formats[sheet.chartValueCol]), padL + bw + 10, y + bh * 0.72, 16, ink, 600);
+          });
+        } else {
+          const cx = W * 0.5, cy = H * 0.48, rOut = 148, rIn = 84;
+          let ang = -Math.PI / 2;
+          items.forEach((it, i) => {
+            const sweep = (it.val / total) * tau;
+            const grow = hi === i ? 9 : 0;
+            c.beginPath();
+            c.arc(cx, cy, rOut + grow, ang, ang + sweep - 0.025);
+            c.arc(cx, cy, rIn, ang + sweep - 0.025, ang, true);
+            c.closePath();
+            c.globalAlpha = hi >= 0 && hi !== i ? 0.45 : 1;
+            c.fillStyle = palette[i % palette.length];
+            c.fill();
+            c.globalAlpha = 1;
+            ang += sweep;
+          });
+          c.textAlign = 'center';
+          const centerVal = hi >= 0 ? items[hi].val : total;
+          const centerLbl = hi >= 0 ? items[hi].label.slice(0, 14) : 'Total';
+          words(c, formatValue(centerVal, sheet.formats[sheet.chartValueCol]), cx, cy + 2, 26, ink, 700);
+          words(c, centerLbl, cx, cy + 26, 16, sub, 500);
+          c.textAlign = 'left';
+        }
+      };
+
+      cv.onpointermove = (e) => {
+        const rect = cv.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * cv.width;
+        const y = ((e.clientY - rect.top) / rect.height) * cv.height;
+        let next = -1;
+        if (s.chartType === 'column') {
+          const slot = (cv.width - 44) / Math.max(1, items.length);
+          const idx = Math.floor((x - 24) / slot);
+          if (idx >= 0 && idx < items.length) next = idx;
+        } else if (s.chartType === 'bar') {
+          const slot = (cv.height - 40) / Math.max(1, items.length);
+          const idx = Math.floor((y - 20) / slot);
+          if (idx >= 0 && idx < items.length) next = idx;
+        } else {
+          const dx = x - cv.width * 0.5, dy = y - cv.height * 0.48;
+          const dist = Math.hypot(dx, dy);
+          if (dist >= 76 && dist <= 165) {
+            let a = Math.atan2(dy, dx) + Math.PI / 2;
+            if (a < 0) a += tau;
+            let acc = 0;
+            for (let i = 0; i < items.length; i++) {
+              acc += (items[i].val / total) * tau;
+              if (a <= acc) { next = i; break; }
+            }
+          }
+        }
+        if (next !== chartHoverIdx) {
+          chartHoverIdx = next;
+          draw();
+        }
+      };
+      cv.onpointerleave = () => {
+        if (chartHoverIdx !== -1) {
+          chartHoverIdx = -1;
+          draw();
+        }
+      };
+      draw();
+
+      const kpis = box(chartPane, 'xl-chart-kpis');
+      const sorted = [...items].sort((a, b) => b.val - a.val);
+      const topItem = sorted[0];
+      const avg = total / Math.max(1, items.length);
+      for (const [k, v] of [
+        ['Top performer', topItem ? topItem.label : '—'],
+        ['Average', formatValue(avg, sheet.formats[sheet.chartValueCol])]
+      ]) {
+        const card = box(kpis, 'xl-kpi');
+        card.append(el('span', '', k), el('strong', '', v));
+      }
+    }
+
+    function renderSheetsAndStatus() {
+      const sheet = curSheet();
+      sheetBar.replaceChildren();
+      const tabsWrap = box(sheetBar, 'xl-stabs');
+      s.sheets.forEach((sh, i) => {
+        const b = el('button', 'xl-stab' + (i === s.activeSheet ? ' is-on' : ''), sh.name);
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String(i === s.activeSheet));
+        b.onclick = () => {
+          if (editingInline) editingInline.finish(true);
+          s.activeSheet = i;
+          s.sel = { r: 1, c: Math.min(sh.headers.length - 1, sh.chartValueCol) };
+          chartHoverIdx = -1;
+          renderAll();
+        };
+        tabsWrap.append(b);
+      });
+      const addBtn = xlBtn(tabsWrap, 'Add row to sheet', addRow, 'M12 5v14M5 12h14', '', 'xl-add-row');
+      addBtn.title = 'Add new row';
+
+      // Authentic Excel Status Bar with live column Average / Count / Sum + Zoom controls
+      statusBar.replaceChildren();
+      const left = box(statusBar, 'xl-st-left');
+      left.append(el('span', 'xl-st-mode', editingInline ? 'Enter' : 'Ready'));
+
+      const colNums = [];
+      const activeCol = clamp(s.sel.c, 0, sheet.headers.length - 1);
+      for (let r = 1; r <= sheet.rows.length; r++) {
+        const ev = evalCell(sheet, r, activeCol);
+        if (typeof ev.num === 'number' && Number.isFinite(ev.num)) colNums.push(ev.num);
+      }
+      const metrics = box(statusBar, 'xl-st-metrics');
+      if (colNums.length) {
+        const sum = colNums.reduce((a, b) => a + b, 0);
+        const avg = sum / colNums.length;
+        const fmt = sheet.formats[activeCol];
+        metrics.append(
+          el('span', '', 'Average: ' + formatValue(avg, fmt)),
+          el('span', '', 'Count: ' + colNums.length),
+          el('span', '', 'Sum: ' + formatValue(sum, fmt))
+        );
+      } else {
+        metrics.append(el('span', '', 'Count: ' + sheet.rows.length));
+      }
+
+      const right = box(statusBar, 'xl-st-right');
+      xlBtn(right, 'Zoom out', () => { s.zoom = clamp(s.zoom - 10, 80, 120); renderAll(); }, 'M5 12h14', '', 'xl-zbtn');
+      right.append(el('span', 'xl-zpct', s.zoom + '%'));
+      xlBtn(right, 'Zoom in', () => { s.zoom = clamp(s.zoom + 10, 80, 120); renderAll(); }, 'M12 5v14M5 12h14', '', 'xl-zbtn');
+    }
+
+    function renderAll() {
+      const sheet = curSheet();
+      const { r, c } = s.sel;
+      title.lastChild.textContent = sheet.name + '.xlsx';
+      fbar.hidden = !s.showFormulaBar;
+      nameBox.textContent = cellRef(r, c);
+      formulaInput.value = rawCell(sheet, r, c);
+      undoBtn.disabled = !s.past.length;
+      redoBtn.disabled = !s.future.length;
+      press(chartToggleBtn, s.showChart);
+      renderRibbon();
+      renderGrid();
+      renderChart();
+      renderSheetsAndStatus();
+    }
+
+    function onKey(e) {
+      if (e.target === formulaInput || editingInline) return;
+      const sheet = curSheet();
+      const cmd = e.metaKey || e.ctrlKey;
+      if (cmd && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        undoRedo(!e.shiftKey);
+        return;
+      }
+      if (cmd && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        toggleCellStyle('bold', true);
+        return;
+      }
+      if (cmd && e.key.toLowerCase() === 'i') {
+        e.preventDefault();
+        toggleCellStyle('italic', true);
+        return;
+      }
+      const maxR = sheet.rows.length + 1;
+      const maxC = sheet.headers.length - 1;
+      if (e.key === 'ArrowDown') { e.preventDefault(); s.sel.r = Math.min(maxR, s.sel.r + 1); renderAll(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); s.sel.r = Math.max(0, s.sel.r - 1); renderAll(); }
+      else if (e.key === 'ArrowRight' || e.key === 'Tab') { e.preventDefault(); s.sel.c = Math.min(maxC, s.sel.c + 1); renderAll(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); s.sel.c = Math.max(0, s.sel.c - 1); renderAll(); }
+      else if (e.key === 'Enter' || e.key === 'F2') {
+        e.preventDefault();
+        const td = gridWrap.querySelector('.xl-cell.is-sel');
+        if (td && s.sel.r >= 1) beginInlineEdit(td, s.sel.r, s.sel.c);
+      } else if (e.key.length === 1 && !cmd && !e.altKey && s.sel.r >= 1 && s.sel.c <= maxC) {
+        const td = gridWrap.querySelector('.xl-cell.is-sel');
+        if (td) {
+          e.preventDefault();
+          beginInlineEdit(td, s.sel.r, s.sel.c, e.key);
+        }
+      }
+    }
+
+    let lastExpanded = winCtx.expanded;
+    const themeObs = new MutationObserver(() => renderChart());
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    const resizeObs = new ResizeObserver(() => {
+      if (winCtx.expanded !== lastExpanded) {
+        lastExpanded = winCtx.expanded;
+        renderGrid();
+      }
+    });
+    resizeObs.observe(viewer);
+
+    panel.addEventListener('keydown', onKey);
+    setEsc(() => {
+      if (editingInline) {
+        editingInline.finish(false);
+        return true;
+      }
+      return false;
+    });
+    setCleanup(() => {
+      themeObs.disconnect();
+      resizeObs.disconnect();
+      panel.removeEventListener('keydown', onKey);
+    });
+    renderAll();
   }
-  function analytics() {
+  function analytics(winCtx) {
+    const { viewer } = winCtx;
     const wrap = box(viewer, 'col'),
       top = box(wrap, 'bar');
     top.append(el('b', '', 'Analytics    /    Fern Books'), el('span', 'mutedx', 'Demo property'));
@@ -5641,7 +6686,8 @@ function createDesktop(root, apps, onActive) {
       render();
     });
   }
-  function ads() {
+  function ads(winCtx) {
+    const { viewer } = winCtx;
     const wrap = box(viewer, 'col'),
       head = box(wrap, 'bar');
     head.append(el('b', '', 'Google Ads   /   Search'), el('span', 'dim', 'Draft'));
@@ -5686,7 +6732,8 @@ function createDesktop(root, apps, onActive) {
     });
     render();
   }
-  function meta() {
+  function meta(winCtx) {
+    const { viewer } = winCtx;
     const wrap = box(viewer, 'col'),
       head = box(wrap, 'bar');
     head.append(el('b', '', 'Meta Business Suite   /   Studio Clay'), el('span', 'dim', 'Draft'));
@@ -5750,7 +6797,8 @@ function createDesktop(root, apps, onActive) {
     text.oninput = () => (caption.textContent = s.caption = text.value);
     text.oninput();
   }
-  function notion() {
+  function notion(winCtx) {
+    const { viewer } = winCtx;
     const wrap = box(viewer, 'split responsive'),
       nav = box(wrap, 'panelnav');
     nav.append(el('b', '', 'Private'));
@@ -5817,7 +6865,8 @@ function createDesktop(root, apps, onActive) {
       });
     });
   }
-  function spotify() {
+  function spotify(winCtx) {
+    const { viewer, setCleanup } = winCtx;
     const wrap = box(viewer, 'col music'),
       main = box(wrap, 'sc'),
       hero = box(main, 'trackhero'),
@@ -5985,17 +7034,17 @@ function createDesktop(root, apps, onActive) {
       press(fav, s.likes[i]);
       item.append(el('span', 'dim', '1:00'));
     });
-    cleanup = stop;
+    setCleanup(stop);
     show();
   }
-  function other(tool) {
+  function other(tool, ctx) {
     const launchers = {
       photoshop,
       fcp: film,
       github: repo,
-      html: codeApp,
-      css: codeApp,
-      js: codeApp,
+      html: (c) => codeApp('html', c),
+      css: (c) => codeApp('css', c),
+      js: (c) => codeApp('js', c),
       'react-native': timerApp,
       excel: excelApp,
       analytics,
@@ -6004,211 +7053,443 @@ function createDesktop(root, apps, onActive) {
       notion,
       spotify
     };
-    launchers[tool](tool);
+    launchers[tool](ctx);
   }
-  function update() {
-    // Give expanded workspaces the whole simulated display below its menu bar.
-    // Keep the Dock's position stable for the minimize/restore animation.
+
+  function syncDesktopState() {
+    const hasActive = Boolean(activeWin && !activeWin.minimized && !activeWin.closing);
     const fillScreen =
-      expanded &&
-      ['fcp', 'illustrator', 'photoshop', 'figma', 'github', 'react-native', 'html', 'css', 'js'].includes(
-        active?.dataset.tool
-      ) &&
-      !panel.hidden;
+      hasActive && activeWin.expanded && fullScreenTools.has(activeWin.tool) && !activeWin.panel.hidden;
     root.classList.toggle('workspace-full', fillScreen);
-    q('.mba-dock-floor').inert = visible && fillScreen;
-    panel.classList.toggle('big', expanded);
-    zoom.setAttribute('aria-pressed', String(expanded));
-    zoom.setAttribute('aria-label', expanded ? 'Exit full screen' : 'Enter full screen');
+    q('.mba-dock-floor').inert = fillScreen;
+
+    const runningSet = new Set();
+    const minSet = new Set();
+    for (const win of windows.values()) {
+      if (win.closing) continue;
+      const idx = apps.indexOf(win.appBtn);
+      if (idx >= 0) {
+        runningSet.add(idx);
+        if (win.minimized) minSet.add(idx);
+      }
+      const isActive = win === activeWin && !win.minimized;
+      win.panel.classList.toggle('is-active', isActive);
+      win.panel.classList.toggle('is-inactive', !isActive);
+      win.panel.classList.toggle('big', win.expanded);
+      win.zoomBtn.setAttribute('aria-pressed', String(win.expanded));
+      win.zoomBtn.setAttribute('aria-label', win.expanded ? 'Exit full screen' : 'Enter full screen');
+      positionWindow(win);
+    }
+
     apps.forEach((b) => {
-      const open = visible && b === active;
-      b.toggleAttribute('data-minimized', minimized.has(b));
-      b.setAttribute('aria-expanded', String(open));
+      const win = windows.get(b.dataset.tool);
+      const isRunning = Boolean(win && !win.closing);
+      const isMin = Boolean(isRunning && win.minimized);
+      const isFocused = Boolean(hasActive && activeWin.appBtn === b);
+      b.toggleAttribute('data-minimized', isMin);
+      b.setAttribute('aria-expanded', String(isFocused));
     });
-    onActive(visible ? apps.indexOf(active) : -1);
-    q('#mba-app-name').textContent = visible
-      ? active.dataset.mb || active.getAttribute('aria-label')
+
+    const activeIdx = hasActive ? apps.indexOf(activeWin.appBtn) : -1;
+    onState({ activeIndex: activeIdx, running: runningSet, minimized: minSet });
+
+    q('#mba-app-name').textContent = hasActive
+      ? activeWin.appBtn.dataset.mb || activeWin.appBtn.getAttribute('aria-label')
       : 'Essentials';
     root
       .querySelectorAll('.mba-mb-item')
       .forEach(
         (n, i) =>
-          (n.textContent = (visible ? ['File', 'Edit', 'View'] : ['Creative', 'Development', 'Marketing'])[i])
+          (n.textContent = (hasActive ? ['File', 'Edit', 'View'] : ['Creative', 'Development', 'Marketing'])[i])
       );
-    position();
   }
-  function pathFor(b) {
-    const a = panel.getBoundingClientRect(),
-      dest = b.getBoundingClientRect();
-    const dx = dest.left + dest.width / 2 - a.left - a.width / 2,
-      dy = dest.top + dest.height / 2 - a.top - a.height / 2;
-    const norm = getComputedStyle(panel).transform;
-    const frame = (p, sx, sy, opacity) => ({
-      transform: norm + ' translate(' + dx * p + 'px,' + dy * p + 'px) scale(' + sx + ',' + sy + ')',
-      opacity
-    });
+
+  function topVisibleWindow(exclude = null) {
+    let best = null;
+    for (const win of windows.values()) {
+      if (win === exclude || win.minimized || win.closing || win.panel.hidden) continue;
+      if (!best || win.zIndex > best.zIndex) best = win;
+    }
+    return best;
+  }
+
+  function focusWindow(win) {
+    if (!win || win.closing || win.minimized) return;
+    if (activeWin === win && !win.panel.classList.contains('is-inactive')) return;
+    win.zIndex = ++topZ;
+    win.panel.style.zIndex = String(win.zIndex);
+    activeWin = win;
+    syncDesktopState();
+  }
+
+  function baseTransform(win) {
+    return win.expanded ? '' : `translate3d(${win.x}px,${win.y}px,0) `;
+  }
+
+  // 100% GPU-composited transform + opacity animations (zero clip-path software repaint, 60/120fps).
+  function dockGlideFrames(win, direction) {
+    const a = win.panel.getBoundingClientRect();
+    const dest = win.appBtn.getBoundingClientRect();
+    const dx = dest.left + dest.width / 2 - (a.left + a.width / 2);
+    const dy = dest.top + dest.height / 2 - a.bottom;
+    const base = baseTransform(win);
+    const origin = `${clamp(((dest.left + dest.width / 2 - a.left) / Math.max(1, a.width)) * 100, 12, 88).toFixed(1)}% 100%`;
+    win.panel.style.transformOrigin = origin;
+
+    const tf = (px, py, sx, sy) =>
+      `${base}translate3d(${(dx * px).toFixed(2)}px,${(dy * py).toFixed(2)}px,0) scale3d(${sx},${sy},1)`;
+
+    if (direction === 'in') {
+      return [
+        { offset: 0, transform: tf(0, 0, 1, 1), opacity: 1 },
+        { offset: 0.36, transform: tf(0.32, 0.38, 0.66, 0.78), opacity: 1 },
+        { offset: 0.76, transform: tf(0.8, 0.84, 0.22, 0.3), opacity: 0.84 },
+        { offset: 1, transform: tf(1, 1, 0.06, 0.06), opacity: 0 }
+      ];
+    }
     return [
-      frame(0, 1, 1, 1),
-      frame(0.25, 0.68, 0.87, 1),
-      frame(0.7, 0.29, 0.44, 0.88),
-      frame(1, 0.055, 0.08, 0)
+      { offset: 0, transform: tf(1, 1, 0.06, 0.06), opacity: 0 },
+      { offset: 0.26, transform: tf(0.68, 0.72, 0.32, 0.42), opacity: 0.92 },
+      { offset: 0.68, transform: tf(0.16, 0.2, 0.86, 0.92), opacity: 1 },
+      { offset: 1, transform: tf(0, 0, 1, 1), opacity: 1 }
     ];
   }
-  function open(b) {
-    drag = null;
-    if (visible && active === b) {
-      if (expanded || x || y) resizePanel(false, true);
-      if (b.matches(':focus-visible')) close.focus({ preventScroll: true });
-      return;
+
+  function openFrames(win, switching) {
+    win.panel.style.transformOrigin = '50% 50%';
+    const base = baseTransform(win);
+    if (switching) {
+      return [
+        { transform: base + 'translate3d(0, 4px, 0) scale3d(.976, .976, 1)', opacity: 0.55 },
+        { transform: base + 'translate3d(0, 0, 0) scale3d(1, 1, 1)', opacity: 1 }
+      ];
     }
-    const restoring = minimized.get(b),
-      switching = visible;
-    moveAnim?.cancel();
-    swapAnim?.cancel();
-    active = b;
-    visible = true;
-    expanded = restoring?.expanded ?? false;
-    x = restoring?.x || 0;
-    y = restoring?.y || 0;
-    minimized.delete(b);
-    panel.hidden = false;
-    panel.inert = false;
-    update();
-    launch(b);
-    if (restoring || !switching) moveAnim = animate(panel, pathFor(b).reverse(), restoring ? 330 : 266);
-    if (b.matches(':focus-visible')) close.focus({ preventScroll: true });
-    if (switching && !restoring)
-      swapAnim = animate(
-        viewer,
-        [
-          { opacity: 0.5, transform: 'translateY(2px)' },
-          { opacity: 1, transform: 'none' }
-        ],
-        165
-      );
+    return [
+      { transform: base + 'translate3d(0, 10px, 0) scale3d(.935, .935, 1)', opacity: 0 },
+      { transform: base + 'translate3d(0, 0, 0) scale3d(1, 1, 1)', opacity: 1 }
+    ];
   }
-  function hide(min) {
-    if (!visible) return;
-    moveAnim?.cancel();
-    swapAnim?.cancel();
-    drag = null;
-    const b = active,
-      wasFocused = panel.contains(document.activeElement);
-    if (min) minimized.set(b, { x, y, expanded });
-    cleanup();
-    cleanup = () => {};
-    const base = getComputedStyle(panel).transform;
-    const frames = min
-      ? pathFor(b)
-      : [
-          { transform: base, opacity: 1 },
-          { transform: base + ' scale(.975)', opacity: 0 }
-        ];
-    visible = false;
-    panel.inert = true;
-    update();
-    moveAnim = animate(panel, frames, min ? 346 : 120, 0, 'cubic-bezier(.36,.03,.52,1)');
-    function finish() {
-      if (!visible) {
-        panel.hidden = true;
-        root.classList.remove('workspace-full');
-        viewer.replaceChildren();
-        controls.replaceChildren();
-        esc = null;
+
+  function createWindow(b) {
+    const tool = b.dataset.tool;
+    const panelEl = el('div', 'su-panel is-active');
+    panelEl.setAttribute('role', 'region');
+    panelEl.tabIndex = -1;
+    const headerEl = box(panelEl, 'su-header');
+    headerEl.innerHTML = trafficMarkup;
+    const [closeBtn, minBtn, zoomBtn] = headerEl.querySelector('.su-traffic').children;
+    const titleEl = headerEl.querySelector('.su-category');
+    const controlsEl = headerEl.querySelector('.su-controls');
+    const viewerEl = box(panelEl, 'su-viewer');
+    const win = {
+      tool,
+      appBtn: b,
+      panel: panelEl,
+      bar: headerEl,
+      title: titleEl,
+      controls: controlsEl,
+      viewer: viewerEl,
+      closeBtn,
+      minBtn,
+      zoomBtn,
+      x: 0,
+      y: 0,
+      savedX: 0,
+      savedY: 0,
+      expanded: false,
+      minimized: false,
+      closing: false,
+      zIndex: ++topZ,
+      drag: null,
+      cleanup: noop,
+      esc: null,
+      moveAnim: null
+    };
+    panelEl.style.zIndex = String(win.zIndex);
+
+    panelEl.addEventListener(
+      'pointerdown',
+      () => {
+        if (!win.minimized && !win.closing) focusWindow(win);
+      },
+      true
+    );
+
+    closeBtn.onclick = (e) => {
+      e.stopPropagation();
+      closeWindow(win);
+    };
+    minBtn.onclick = (e) => {
+      e.stopPropagation();
+      minimizeWindow(win);
+    };
+    zoomBtn.onclick = (e) => {
+      e.stopPropagation();
+      resizeWindow(win, !win.expanded);
+    };
+    headerEl.ondblclick = (e) => {
+      if (!e.target.closest('button,a,input,select')) resizeWindow(win, !win.expanded);
+    };
+    headerEl.onpointerdown = (e) => {
+      if (win.expanded || win.minimized || win.closing || e.button !== 0 || e.target.closest('button,a,input,select'))
+        return;
+      focusWindow(win);
+      win.moveAnim?.cancel();
+      headerEl.setPointerCapture(e.pointerId);
+      panelEl.classList.add('is-dragging');
+      win.drag = {
+        x: e.clientX - (parseFloat(panelEl.style.getPropertyValue('--x')) || 0),
+        y: e.clientY - (parseFloat(panelEl.style.getPropertyValue('--y')) || 0),
+        id: e.pointerId
+      };
+    };
+    headerEl.onpointermove = (e) => {
+      if (win.drag && e.pointerId === win.drag.id) {
+        win.x = e.clientX - win.drag.x;
+        win.y = e.clientY - win.drag.y;
+        positionWindow(win);
+      }
+    };
+    const endDrag = () => {
+      if (!win.drag) return;
+      win.drag = null;
+      panelEl.classList.remove('is-dragging');
+    };
+    headerEl.onpointerup = endDrag;
+    headerEl.onlostpointercapture = endDrag;
+
+    space.append(panelEl);
+    windows.set(tool, win);
+    return win;
+  }
+
+  function dismissOthersImmediate(exceptTool) {
+    let hadVisible = false;
+    for (const [key, otherWin] of [...windows.entries()]) {
+      if (key === exceptTool) continue;
+      if (!otherWin.minimized && !otherWin.closing) {
+        hadVisible = true;
+        otherWin.moveAnim?.cancel();
+        otherWin.cleanup();
+        otherWin.cleanup = noop;
+        otherWin.esc = null;
+        otherWin.panel.remove();
+        windows.delete(key);
       }
     }
-    // Keep the final transparent frame until the window is actually hidden.
-    // A rapid reopen cancels this particular dismissal.
-    if (moveAnim) {
-      const dismissal = moveAnim;
+    return hadVisible;
+  }
+
+  function open(b) {
+    const tool = b.dataset.tool;
+    let win = windows.get(tool);
+
+    // If a previous close animation is mid-flight, finish tearing it down immediately before reopening.
+    if (win?.closing) {
+      win.moveAnim?.cancel();
+      win.cleanup();
+      win.panel.remove();
+      windows.delete(tool);
+      win = null;
+    }
+
+    if (win && !win.minimized) {
+      win.drag = null;
+      win.panel.classList.remove('is-dragging');
+      if (activeWin !== win) {
+        focusWindow(win);
+      } else if (win.expanded || win.x || win.y) {
+        resizeWindow(win, false, true);
+      }
+      if (b.matches(':focus-visible')) win.closeBtn.focus({ preventScroll: true });
+      return;
+    }
+
+    // Only one app window stays open on screen at a time (minimized apps remain in the Dock).
+    const switching = dismissOthersImmediate(tool);
+
+    if (win && win.minimized) {
+      win.drag = null;
+      win.panel.classList.remove('is-dragging');
+      win.moveAnim?.cancel();
+      win.minimized = false;
+      win.panel.hidden = false;
+      win.panel.inert = false;
+      win.zIndex = ++topZ;
+      win.panel.style.zIndex = String(win.zIndex);
+      activeWin = win;
+      syncDesktopState();
+      win.moveAnim = animate(win.panel, dockGlideFrames(win, 'out'), 270, 0, 'cubic-bezier(.16, 1, .3, 1)');
+      if (b.matches(':focus-visible')) win.closeBtn.focus({ preventScroll: true });
+      return;
+    }
+
+    win = createWindow(b);
+    activeWin = win;
+    launch(win);
+    syncDesktopState();
+    win.moveAnim = animate(
+      win.panel,
+      openFrames(win, switching),
+      switching ? 145 : 195,
+      0,
+      'cubic-bezier(.16, 1, .3, 1)'
+    );
+    if (b.matches(':focus-visible')) win.closeBtn.focus({ preventScroll: true });
+  }
+
+  function minimizeWindow(win) {
+    if (!win || win.minimized || win.closing) return;
+    win.moveAnim?.cancel();
+    win.drag = null;
+    win.panel.classList.remove('is-dragging');
+    const wasFocused = win.panel.contains(document.activeElement);
+    if (win.expanded) {
+      win.expanded = false;
+      win.x = win.savedX;
+      win.y = win.savedY;
+      syncDesktopState();
+    }
+    const frames = dockGlideFrames(win, 'in');
+    win.minimized = true;
+    win.panel.inert = true;
+    if (activeWin === win) activeWin = topVisibleWindow(win);
+    syncDesktopState();
+    win.moveAnim = animate(win.panel, frames, 275, 0, 'cubic-bezier(.4, 0, .2, 1)');
+    const finish = () => {
+      if (win.minimized && !win.closing) {
+        win.panel.hidden = true;
+      }
+    };
+    if (win.moveAnim) {
+      const dismissal = win.moveAnim;
       dismissal.effect.updateTiming({ fill: 'forwards' });
       dismissal.onfinish = () => {
-        if (moveAnim !== dismissal) return;
+        if (win.moveAnim !== dismissal) return;
         finish();
         dismissal.cancel();
       };
     } else finish();
-    if (wasFocused) b.focus({ preventScroll: true });
+    if (wasFocused) win.appBtn.focus({ preventScroll: true });
   }
-  function resizePanel(big, center = false) {
-    if (!visible) return;
-    moveAnim?.cancel();
-    drag = null;
-    const before = panel.getBoundingClientRect();
-    expanded = big;
-    if (center) x = y = 0;
-    update();
-    const after = panel.getBoundingClientRect(),
-      base = getComputedStyle(panel).transform;
-    if (!after.width) return;
-    const dx = before.left - after.left + (before.width - after.width) / 2,
-      dy = before.top - after.top + (before.height - after.height) / 2;
-    moveAnim = animate(
-      panel,
+
+  function closeWindow(win) {
+    if (!win || win.closing) return;
+    win.moveAnim?.cancel();
+    win.drag = null;
+    win.panel.classList.remove('is-dragging');
+    const wasFocused = win.panel.contains(document.activeElement);
+    win.closing = true;
+    win.panel.inert = true;
+    win.cleanup();
+    win.cleanup = noop;
+    win.esc = null;
+    win.panel.style.transformOrigin = '50% 50%';
+    const prefix = baseTransform(win);
+    if (activeWin === win) activeWin = topVisibleWindow(win);
+    syncDesktopState();
+    win.moveAnim = animate(
+      win.panel,
+      [
+        { transform: prefix + 'translate3d(0, 0, 0) scale3d(1, 1, 1)', opacity: 1 },
+        { transform: prefix + 'translate3d(0, 5px, 0) scale3d(.94, .94, 1)', opacity: 0 }
+      ],
+      135,
+      0,
+      'cubic-bezier(.4, 0, 1, 1)'
+    );
+    const finish = () => {
+      if (windows.get(win.tool) === win) windows.delete(win.tool);
+      win.panel.remove();
+      syncDesktopState();
+    };
+    if (win.moveAnim) {
+      const dismissal = win.moveAnim;
+      dismissal.effect.updateTiming({ fill: 'forwards' });
+      dismissal.onfinish = () => {
+        if (win.moveAnim !== dismissal) return;
+        finish();
+        dismissal.cancel();
+      };
+    } else finish();
+    if (wasFocused) win.appBtn.focus({ preventScroll: true });
+  }
+
+  function resizeWindow(win, big, center = false) {
+    if (!win || win.minimized || win.closing || (win.expanded === big && !center)) return;
+    focusWindow(win);
+    win.moveAnim?.cancel();
+    win.drag = null;
+    win.panel.classList.remove('is-dragging');
+    win.panel.style.transformOrigin = '50% 50%';
+    const before = win.panel.getBoundingClientRect();
+    if (big) {
+      win.savedX = win.x;
+      win.savedY = win.y;
+      win.expanded = true;
+    } else {
+      win.expanded = false;
+      win.x = center ? 0 : win.savedX;
+      win.y = center ? 0 : win.savedY;
+      if (center) win.savedX = win.savedY = 0;
+    }
+    syncDesktopState();
+    const after = win.panel.getBoundingClientRect();
+    const base = baseTransform(win);
+    if (!after.width || !after.height) return;
+    const dx = before.left - after.left + (before.width - after.width) / 2;
+    const dy = before.top - after.top + (before.height - after.height) / 2;
+    win.moveAnim = animate(
+      win.panel,
       [
         {
           transform:
             base +
-            ' translate(' +
-            dx +
+            'translate3d(' +
+            dx.toFixed(2) +
             'px,' +
-            dy +
-            'px) scale(' +
-            before.width / after.width +
+            dy.toFixed(2) +
+            'px,0) scale3d(' +
+            (before.width / after.width).toFixed(4) +
             ',' +
-            before.height / after.height +
-            ')'
+            (before.height / after.height).toFixed(4) +
+            ',1)'
         },
-        { transform: base }
+        { transform: base + 'translate3d(0,0,0) scale3d(1,1,1)' }
       ],
-      275
+      245,
+      0,
+      'cubic-bezier(.2, 0, 0, 1)'
     );
   }
-  close.onclick = () => hide(false);
-  minimize.onclick = () => hide(true);
-  zoom.onclick = () => resizePanel(!expanded);
-  bar.ondblclick = (e) => {
-    if (!e.target.closest('button,a')) resizePanel(!expanded);
-  };
-  bar.onpointerdown = (e) => {
-    if (!visible || expanded || e.button !== 0 || e.target.closest('button')) return;
-    moveAnim?.cancel();
-    bar.setPointerCapture(e.pointerId);
-    drag = {
-      x: e.clientX - parseFloat(panel.style.getPropertyValue('--x')),
-      y: e.clientY - parseFloat(panel.style.getPropertyValue('--y')),
-      id: e.pointerId
-    };
-  };
-  bar.onpointermove = (e) => {
-    if (drag && e.pointerId === drag.id) {
-      x = e.clientX - drag.x;
-      y = e.clientY - drag.y;
-      position();
-    }
-  };
-  bar.onlostpointercapture = () => (drag = null);
+
+  // Clicking empty desktop wallpaper unfocuses active windows (authentic macOS Finder/Desktop focus).
+  space.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.su-panel')) return;
+    if (!activeWin || activeWin.expanded) return;
+    activeWin = null;
+    syncDesktopState();
+  });
 
   new ResizeObserver(() => {
-    if (visible) position();
+    for (const win of windows.values()) {
+      if (!win.minimized && !win.closing) positionWindow(win);
+    }
   }).observe(space);
+
   function reset() {
-    moveAnim?.cancel();
-    swapAnim?.cancel();
-    cleanup();
-    cleanup = () => {};
-    esc = null;
-    drag = null;
-    active = null;
-    visible = false;
-    expanded = false;
-    minimized.clear();
+    for (const win of windows.values()) {
+      win.moveAnim?.cancel();
+      win.cleanup();
+      win.panel.remove();
+    }
+    windows.clear();
     cache.clear();
-    panel.inert = true;
-    panel.hidden = true;
-    viewer.replaceChildren();
-    controls.replaceChildren();
-    update();
+    activeWin = null;
+    topZ = 10;
+    root.classList.remove('workspace-full');
+    q('.mba-dock-floor').inert = false;
+    syncDesktopState();
   }
   return { open, reset };
 }
