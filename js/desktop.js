@@ -7130,11 +7130,14 @@ function createDesktop(root, apps, onState) {
   function dockGlideFrames(win, direction) {
     const a = win.panel.getBoundingClientRect();
     const dest = win.appBtn.getBoundingClientRect();
-    const dx = dest.left + dest.width / 2 - (a.left + a.width / 2);
-    const dy = dest.top + dest.height / 2 - a.bottom;
+    const destX = dest.left + dest.width / 2;
+    const destY = dest.top + dest.height / 2;
+    const oxRatio = clamp((destX - a.left) / Math.max(1, a.width), 0, 1);
+    const oxPx = a.left + oxRatio * a.width;
+    const dx = destX - oxPx;
+    const dy = destY - a.bottom;
     const base = baseTransform(win);
-    const origin = `${clamp(((dest.left + dest.width / 2 - a.left) / Math.max(1, a.width)) * 100, 12, 88).toFixed(1)}% 100%`;
-    win.panel.style.transformOrigin = origin;
+    win.panel.style.transformOrigin = `${(oxRatio * 100).toFixed(2)}% 100%`;
 
     const tf = (px, py, sx, sy) =>
       `${base}translate3d(${(dx * px).toFixed(2)}px,${(dy * py).toFixed(2)}px,0) scale3d(${sx},${sy},1)`;
@@ -7142,14 +7145,14 @@ function createDesktop(root, apps, onState) {
     if (direction === 'in') {
       return [
         { offset: 0, transform: tf(0, 0, 1, 1), opacity: 1 },
-        { offset: 0.36, transform: tf(0.32, 0.38, 0.66, 0.78), opacity: 1 },
-        { offset: 0.76, transform: tf(0.8, 0.84, 0.22, 0.3), opacity: 0.84 },
-        { offset: 1, transform: tf(1, 1, 0.06, 0.06), opacity: 0 }
+        { offset: 0.38, transform: tf(0.35, 0.4, 0.62, 0.72), opacity: 1 },
+        { offset: 0.78, transform: tf(0.82, 0.86, 0.18, 0.24), opacity: 0.86 },
+        { offset: 1, transform: tf(1, 1, 0.04, 0.04), opacity: 0 }
       ];
     }
     return [
-      { offset: 0, transform: tf(1, 1, 0.06, 0.06), opacity: 0 },
-      { offset: 0.26, transform: tf(0.68, 0.72, 0.32, 0.42), opacity: 0.92 },
+      { offset: 0, transform: tf(1, 1, 0.04, 0.04), opacity: 0 },
+      { offset: 0.24, transform: tf(0.7, 0.74, 0.26, 0.34), opacity: 0.92 },
       { offset: 0.68, transform: tf(0.16, 0.2, 0.86, 0.92), opacity: 1 },
       { offset: 1, transform: tf(0, 0, 1, 1), opacity: 1 }
     ];
