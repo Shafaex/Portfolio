@@ -26,9 +26,7 @@ function createDesktop(root, apps, onState) {
     'figma',
     'github',
     'react-native',
-    'html',
-    'css',
-    'js',
+    'vscode',
     'excel',
     'analytics',
     'ads',
@@ -140,9 +138,7 @@ function createDesktop(root, apps, onState) {
     fcp: 'Last Train',
     excel: 'Campaigns.xlsx',
     github: 'GitHub Desktop',
-    html: 'journal.html',
-    css: 'prism.css',
-    js: 'particles.js',
+    vscode: 'Visual Studio Code',
     'react-native': 'React Native DevTools',
     notion: 'Kyoto notebook',
     spotify: 'Field recordings',
@@ -4841,106 +4837,674 @@ function createDesktop(root, apps, onState) {
     render();
   }
 
-  let playgroundMod = null;
-  let playgroundPromise = null;
-  let playgroundPreloaded = false;
-  const desktopScriptBase =
-    document.querySelector('script[src*="desktop.js"]')?.src || new URL('js/desktop.js', document.baseURI).href;
-  function preloadCodeModules() {
-    if (playgroundPreloaded || !document.head) return;
-    playgroundPreloaded = true;
-    // Fetch playground.js and its 558 KB CodeMirror bundle in parallel instead of a 2-hop waterfall.
-    for (const rel of ['playground.js', 'vendor/codemirror.js']) {
-      const href = new URL(rel, desktopScriptBase).href;
-      if (document.head.querySelector(`link[rel="modulepreload"][href="${href}"]`)) continue;
-      const link = document.createElement('link');
-      link.rel = 'modulepreload';
-      link.href = href;
-      document.head.append(link);
-    }
-  }
-  function warmPlayground() {
-    if (playgroundMod) return Promise.resolve(playgroundMod);
-    preloadCodeModules();
-    if (!playgroundPromise) {
-      playgroundPromise = import('./playground.js')
-        .then((mod) => {
-          playgroundMod = mod;
-          return mod;
-        })
-        .catch((err) => {
-          playgroundPromise = null;
-          throw err;
-        });
-    }
-    return playgroundPromise;
-  }
+  function vscodeApp(winCtx) {
+    const { panel, viewer, controls, title, setCleanup, setEsc } = winCtx;
+    const vscIco = (d) =>
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+      d +
+      '"/></svg>';
+    const vscMarkSvg =
+      '<svg class="vsc-mark" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<path d="M17.6 2.8 9.2 10.6 4.7 7.1 2.8 8.2v7.6l1.9 1.1 4.5-3.5 8.4 7.8 3.6-1.7V4.5l-3.6-1.7Zm-.4 5.4v7.6L12.1 12l5.1-3.8Z" fill="#007acc"/>' +
+      '</svg>';
 
-  // Warm the code editor engine silently during idle or when hovering HTML/CSS/JS Dock icons.
-  apps.forEach((b) => {
-    if (b.dataset.tool === 'html' || b.dataset.tool === 'css' || b.dataset.tool === 'js') {
-      b.addEventListener('pointerenter', () => warmPlayground().catch(noop), { passive: true, once: true });
-      b.addEventListener('focus', () => warmPlayground().catch(noop), { passive: true, once: true });
-    }
-  });
-  if (typeof requestIdleCallback === 'function') {
-    requestIdleCallback(() => warmPlayground().catch(noop), { timeout: 2200 });
-  } else {
-    setTimeout(() => warmPlayground().catch(noop), 900);
-  }
+    const starterFiles = [
+      {
+        id: 'index.html',
+        folder: 'src',
+        lang: 'HTML',
+        badge: '<>',
+        cls: 'is-html',
+        content: `<article class="card">
+  <div class="top">
+    <span class="dot"></span>
+    <span class="tag">Available for work</span>
+    <span class="loc">Dhaka, BD</span>
+  </div>
 
-  function codeApp(key, winCtx) {
-    const { viewer, controls, title, setCleanup, setEsc } = winCtx;
-    const host = box(viewer, 'studio');
-    const mount = ({ openStudio }) => {
-      const editor = openStudio({
-        key,
-        host,
-        title,
-        controls,
-        session: (sessions[key] ??= {}),
-        box,
-        el,
-        button,
-        press,
-        ico
+  <h1>Shafayat Uddin</h1>
+  <p>Creative designer and front-end builder crafting fast, tactile interfaces.</p>
+
+  <div class="actions">
+    <button class="cta" data-action="hello">Say hello</button>
+    <button class="ghost" data-action="accent">Switch accent</button>
+  </div>
+</article>`
+      },
+      {
+        id: 'styles.css',
+        folder: 'src',
+        lang: 'CSS',
+        badge: '#',
+        cls: 'is-css',
+        content: `:host {
+  --accent: #007acc;
+  --radius: 14px;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 14px;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+.card {
+  width: min(260px, 100%);
+  box-sizing: border-box;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--pv-card);
+  border: 1px solid var(--pv-rule);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.22);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  color: var(--pv-muted);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+.loc { margin-left: auto; }
+
+h1 {
+  margin: 12px 0 6px;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+  color: var(--pv-ink);
+}
+
+p {
+  margin: 0 0 14px;
+  font-size: 12px;
+  line-height: 1.48;
+  color: var(--pv-muted);
+}
+
+.actions { display: flex; gap: 8px; }
+
+button {
+  height: 29px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font: 600 11px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.cta {
+  border: none;
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.ghost {
+  border: 1px solid var(--pv-rule);
+  background: transparent;
+  color: var(--pv-ink);
+}`
+      },
+      {
+        id: 'app.js',
+        folder: 'src',
+        lang: 'JavaScript',
+        badge: 'JS',
+        cls: 'is-js',
+        content: `// Interactive preview actions wired into the live card
+const accents = ['#007acc', '#22c55e', '#f97316', '#a855f7'];
+let index = 0;
+
+export function onHello(log) {
+  log('hello() -> "Hey from Shafaex Studio!"');
+}
+
+export function nextAccent(host, log) {
+  index = (index + 1) % accents.length;
+  const color = accents[index];
+  host.style.setProperty('--accent', color);
+  log('accent updated -> ' + color);
+}`
+      },
+      {
+        id: 'README.md',
+        folder: '',
+        lang: 'Markdown',
+        badge: 'MD',
+        cls: 'is-md',
+        content: `# shafaex-portfolio
+
+Zero-lag interactive VS Code workspace.
+
+- Edit index.html or styles.css for instant live preview updates
+- Click buttons inside Preview to stream output to Terminal
+- Use Search or Source Control in the left Activity Bar
+- Press Tab inside the editor to insert 2 spaces`
+      }
+    ];
+
+    function makeDefaultState() {
+      const files = {};
+      starterFiles.forEach((f) => {
+        files[f.id] = f.content;
       });
-      setEsc(editor.escape);
-      setCleanup(editor.destroy);
+      return {
+        activeFile: 'index.html',
+        sideMode: 'explorer',
+        sidebarOpen: true,
+        showPreview: true,
+        showTerminal: false,
+        searchQuery: '',
+        accentIdx: 0,
+        files,
+        logs: [
+          { kind: 'info', text: 'shafaex-portfolio v2.4 ready in 8 ms' },
+          { kind: 'ok', text: 'Live Preview attached (zero-iframe Shadow DOM)' }
+        ]
+      };
+    }
+
+    const s =
+      sessions.vscode && sessions.vscode.files && sessions.vscode.activeFile
+        ? sessions.vscode
+        : (sessions.vscode = makeDefaultState());
+
+    const metaById = new Map(starterFiles.map((f) => [f.id, f]));
+    const isModified = (id) => s.files[id] !== metaById.get(id)?.content;
+    const modifiedFiles = () => starterFiles.filter((f) => isModified(f.id));
+
+    // Fast, safe, zero-dependency syntax highlighter (HTML / CSS / JS / Markdown)
+    const escHtml = (str) => str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    function highlightCode(id, code) {
+      const src = escHtml(code);
+      if (id.endsWith('.html')) {
+        return src.replace(
+          /(&lt;\/?)([a-zA-Z0-9-]+)([\s\S]*?)(\/?&gt;)/g,
+          (_, open, tag, attrs, close) => {
+            const styledAttrs = attrs.replace(
+              /([a-zA-Z-]+)(=)(&quot;|")([^"&]*)(&quot;|")/g,
+              '<span class="tk-attr">$1</span>$2<span class="tk-str">"$4"</span>'
+            );
+            return (
+              '<span class="tk-punc">' +
+              open +
+              '</span><span class="tk-tag">' +
+              tag +
+              '</span>' +
+              styledAttrs +
+              '<span class="tk-punc">' +
+              close +
+              '</span>'
+            );
+          }
+        );
+      }
+      if (id.endsWith('.css')) {
+        return src
+          .replace(/(\/\*[\s\S]*?\*\/)/g, '<span class="tk-com">$1</span>')
+          .replace(/(#[0-9a-fA-F]{3,8}\b)/g, '<span class="tk-str">$1</span>')
+          .replace(/(^|\n)(\s*)([a-zA-Z0-9_-]+)(\s*:)/g, '$1$2<span class="tk-attr">$3</span>$4')
+          .replace(/(^|\n)(\s*)([.:a-zA-Z][^\n{]*?)(\s*\{)/g, '$1$2<span class="tk-tag">$3</span>$4')
+          .replace(/\b(\d+(?:\.\d+)?)(px|em|rem|%|ms|s)?\b/g, '<span class="tk-num">$1$2</span>');
+      }
+      if (id.endsWith('.js')) {
+        return src
+          .replace(/(\/\/[^\n]*)/g, '<span class="tk-com">$1</span>')
+          .replace(/('[^'\n]*'|"[^"\n]*")/g, '<span class="tk-str">$1</span>')
+          .replace(
+            /\b(const|let|var|function|return|export|import|if|else|for|new|true|false)\b/g,
+            '<span class="tk-kw">$1</span>'
+          )
+          .replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="tk-num">$1</span>');
+      }
+      return src
+        .replace(/^(#+\s[^\n]*)/gm, '<span class="tk-tag">$1</span>')
+        .replace(/^(\s*-\s)/gm, '<span class="tk-kw">$1</span>');
+    }
+
+    // Header chrome
+    title.innerHTML =
+      '<span class="vsc-title-wrap">' +
+      vscMarkSvg +
+      '<span class="vsc-title-pill">shafaex-portfolio - Visual Studio Code</span>' +
+      '</span>';
+
+    const pvToggle = el('button', 'ctl vsc-head-btn', 'Preview');
+    pvToggle.type = 'button';
+    pvToggle.title = 'Toggle Live Preview';
+    pvToggle.onclick = () => {
+      s.showPreview = !s.showPreview;
+      syncLayout();
     };
 
-    // Instant synchronous mount whenever prewarmed on idle or Dock hover.
-    if (playgroundMod) {
-      mount(playgroundMod);
-      return;
+    const termToggle = el('button', 'ctl vsc-head-btn', 'Terminal');
+    termToggle.type = 'button';
+    termToggle.title = 'Toggle Integrated Terminal';
+    termToggle.onclick = () => {
+      s.showTerminal = !s.showTerminal;
+      syncLayout();
+    };
+
+    const resetBtn = el('button', 'ctl vsc-head-btn', 'Reset');
+    resetBtn.type = 'button';
+    resetBtn.title = 'Reset starter project files';
+    resetBtn.onclick = () => {
+      Object.assign(s, makeDefaultState());
+      renderAll();
+    };
+    controls.append(pvToggle, termToggle, resetBtn);
+
+    // Main VS Code Shell
+    const app = box(viewer, 'vsc-app');
+    const body = box(app, 'vsc-body');
+
+    // 1. Left Activity Bar
+    const actBar = box(body, 'vsc-actbar');
+    const actItems = [
+      { id: 'explorer', label: 'Explorer', icon: 'M8 3h8l4 4v11H8zM16 3v5h4M4 7v14h12' },
+      { id: 'search', label: 'Search', icon: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm10 17-4.35-4.35' },
+      { id: 'git', label: 'Source Control', icon: 'M6 3v14M6 16q12 0 12-9M16 5a2 2 0 1 1 4 0 2 2 0 1 1-4 0M4 19a2 2 0 1 1 4 0 2 2 0 1 1-4 0' }
+    ];
+    const actBtns = new Map();
+    let gitBadge = null;
+    actItems.forEach((item) => {
+      const b = el('button', 'vsc-act-btn');
+      b.type = 'button';
+      b.title = item.label;
+      b.setAttribute('aria-label', item.label);
+      b.innerHTML = vscIco(item.icon);
+      if (item.id === 'git') {
+        gitBadge = el('span', 'vsc-git-badge', '0');
+        b.append(gitBadge);
+      }
+      b.onclick = () => {
+        if (s.sideMode === item.id && s.sidebarOpen) {
+          s.sidebarOpen = false;
+        } else {
+          s.sideMode = item.id;
+          s.sidebarOpen = true;
+        }
+        syncLayout();
+        renderSidebar();
+      };
+      actBar.append(b);
+      actBtns.set(item.id, b);
+    });
+
+    // 2. Collapsible Sidebar
+    const side = box(body, 'vsc-side');
+
+    // 3. Center Editor + Optional Integrated Terminal
+    const center = box(body, 'vsc-center');
+    const tabBar = box(center, 'vsc-tabs');
+    const crumb = box(center, 'vsc-crumb');
+    const edWrap = box(center, 'vsc-ed-wrap');
+    const gutter = box(edWrap, 'vsc-gutter');
+    const codeStage = box(edWrap, 'vsc-code-stage');
+    const codePre = el('pre', 'vsc-highlight');
+    codePre.setAttribute('aria-hidden', 'true');
+    const codeTa = el('textarea', 'vsc-textarea');
+    codeTa.spellcheck = false;
+    codeTa.setAttribute('autocapitalize', 'off');
+    codeTa.setAttribute('autocomplete', 'off');
+    codeTa.setAttribute('aria-label', 'Code editor');
+    codeStage.append(codePre, codeTa);
+
+    // Integrated Terminal
+    const termPane = box(center, 'vsc-term');
+    const termHead = box(termPane, 'vsc-term-head');
+    termHead.innerHTML = '<span>TERMINAL</span><small>zsh - shafaex-portfolio</small>';
+    const termClear = el('button', 'vsc-mini-btn', 'Clear');
+    termClear.type = 'button';
+    termClear.onclick = () => {
+      s.logs = [];
+      renderTerminal();
+    };
+    termHead.append(termClear);
+    const termLog = box(termPane, 'vsc-term-log');
+    const termForm = el('form', 'vsc-term-form');
+    const termPrompt = el('span', 'vsc-prompt', '➜');
+    const termInp = el('input', 'vsc-term-inp');
+    termInp.type = 'text';
+    termInp.placeholder = 'Type help, ls, status, build, clear…';
+    termInp.setAttribute('aria-label', 'Terminal command');
+    termForm.append(termPrompt, termInp);
+    termPane.append(termLog, termForm);
+
+    // 4. Right Live Preview Pane (Scoped Shadow DOM - zero iframe reload lag!)
+    const pvPane = box(body, 'vsc-preview');
+    const pvHead = box(pvPane, 'vsc-pv-head');
+    pvHead.innerHTML = '<span>LIVE PREVIEW</span><small>index.html + styles.css</small>';
+    const pvStage = box(pvPane, 'vsc-pv-stage');
+    const pvHost = box(pvStage, 'vsc-pv-host');
+    const pvShadow = pvHost.attachShadow({ mode: 'open' });
+
+    // 5. Classic VS Code Status Bar
+    const statusBar = box(app, 'vsc-status');
+    const stLeft = box(statusBar, 'vsc-st-left');
+    const stBranch = el('span', '', 'main');
+    const stProblems = el('span', '', '0 errors');
+    const stMods = el('span', '', 'clean');
+    stLeft.append(stBranch, stProblems, stMods);
+    const stRight = box(statusBar, 'vsc-st-right');
+    const stPos = el('span', '', 'Ln 1, Col 1');
+    const stSpaces = el('span', '', 'Spaces: 2');
+    const stLang = el('span', '', 'HTML');
+    stRight.append(stPos, stSpaces, stLang);
+
+    function addLog(text, kind = 'info') {
+      s.logs.push({ kind, text });
+      if (s.logs.length > 24) s.logs.shift();
+      renderTerminal();
     }
 
-    const loading = box(host, 'studio-loading', 'Opening ' + symbols[key] + '…');
-    let current = true;
-    setCleanup(() => {
-      current = false;
-    });
-    warmPlayground()
-      .then((mod) => {
-        if (!current) return;
-        loading.remove();
-        mount(mod);
-      })
-      .catch(() => {
-        if (!current) return;
-        controls.replaceChildren();
-        host.replaceChildren();
-        button(
-          host,
-          'Retry editor',
-          () => {
-            host.remove();
-            codeApp(key, winCtx);
-          },
-          '',
-          'Could not open editor. Retry'
-        );
+    function renderTerminal() {
+      termLog.replaceChildren();
+      s.logs.forEach((entry) => {
+        const line = box(termLog, 'vsc-tline is-' + entry.kind);
+        line.textContent = entry.text;
       });
+      termLog.scrollTop = termLog.scrollHeight;
+    }
+
+    termForm.onsubmit = (e) => {
+      e.preventDefault();
+      const cmd = termInp.value.trim();
+      termInp.value = '';
+      if (!cmd) return;
+      addLog('$ ' + cmd, 'cmd');
+      if (cmd === 'help') {
+        addLog('Commands: ls, status, build, clear, reset', 'info');
+      } else if (cmd === 'ls') {
+        addLog(starterFiles.map((f) => (f.folder ? f.folder + '/' : '') + f.id).join('   '), 'info');
+      } else if (cmd === 'status') {
+        const mods = modifiedFiles().map((f) => f.id);
+        addLog(mods.length ? 'Modified: ' + mods.join(', ') : 'Working tree clean on main', 'ok');
+      } else if (cmd === 'build') {
+        addLog('Built 4 modules in 14 ms - 0 warnings, 0 errors', 'ok');
+      } else if (cmd === 'clear') {
+        s.logs = [];
+        renderTerminal();
+      } else if (cmd === 'reset') {
+        Object.assign(s, makeDefaultState());
+        renderAll();
+      } else {
+        addLog('Unknown command: ' + cmd + ' (type help)', 'err');
+      }
+    };
+
+    const accentPalette = ['#007acc', '#22c55e', '#f97316', '#a855f7'];
+    function renderPreview() {
+      const htmlSrc = s.files['index.html'] || '';
+      const cssSrc = s.files['styles.css'] || '';
+      // Sanitize HTML strictly before injecting into isolated Shadow DOM
+      const tpl = document.createElement('template');
+      tpl.innerHTML = htmlSrc;
+      tpl.content.querySelectorAll('script,iframe,object,embed,link,meta,base,style').forEach((n) => n.remove());
+      tpl.content.querySelectorAll('*').forEach((elNode) => {
+        for (const attr of [...elNode.attributes]) {
+          if (attr.name.toLowerCase().startsWith('on')) elNode.removeAttribute(attr.name);
+        }
+      });
+
+      const isLight = document.documentElement.dataset.theme === 'light';
+      const themeTokens = isLight
+        ? ':host{--pv-card:#ffffff;--pv-rule:#e2e5eb;--pv-ink:#18181b;--pv-muted:#525866;}'
+        : ':host{--pv-card:#23262e;--pv-rule:#333845;--pv-ink:#f4f4f6;--pv-muted:#a0a6b3;}';
+
+      pvShadow.innerHTML = '<style>' + themeTokens + '\n' + cssSrc + '</style>';
+      pvShadow.append(tpl.content);
+
+      const activeAccent = accentPalette[s.accentIdx % accentPalette.length];
+      if (s.accentIdx > 0) pvHost.style.setProperty('--accent', activeAccent);
+      else pvHost.style.removeProperty('--accent');
+
+      pvShadow.querySelectorAll('[data-action="hello"]').forEach((b) => {
+        b.onclick = () => {
+          s.showTerminal = true;
+          syncLayout();
+          addLog('hello() -> "Hey from Shafaex Studio!"', 'ok');
+        };
+      });
+      pvShadow.querySelectorAll('[data-action="accent"]').forEach((b) => {
+        b.onclick = () => {
+          s.accentIdx = (s.accentIdx + 1) % accentPalette.length;
+          const col = accentPalette[s.accentIdx];
+          pvHost.style.setProperty('--accent', col);
+          s.showTerminal = true;
+          syncLayout();
+          addLog('accent updated -> ' + col, 'ok');
+        };
+      });
+    }
+
+    function updateGutterAndHighlight() {
+      const code = s.files[s.activeFile] || '';
+      const lines = code.split('\n');
+      gutter.textContent = lines.map((_, i) => String(i + 1)).join('\n');
+      codePre.innerHTML = highlightCode(s.activeFile, code) + '\n';
+      const meta = metaById.get(s.activeFile);
+      stLang.textContent = meta ? meta.lang : 'Plain Text';
+      syncModifiedIndicators();
+    }
+
+    function updateCursorPos() {
+      const pos = codeTa.selectionStart || 0;
+      const before = codeTa.value.slice(0, pos).split('\n');
+      stPos.textContent = 'Ln ' + before.length + ', Col ' + (before[before.length - 1].length + 1);
+    }
+
+    function syncModifiedIndicators() {
+      const mods = modifiedFiles();
+      if (gitBadge) {
+        gitBadge.textContent = String(mods.length);
+        gitBadge.hidden = mods.length === 0;
+      }
+      stMods.textContent = mods.length ? mods.length + ' modified' : 'clean';
+      tabBar.querySelectorAll('.vsc-tab').forEach((t) => {
+        t.classList.toggle('is-mod', isModified(t.dataset.file));
+      });
+    }
+
+    function renderTabs() {
+      tabBar.replaceChildren();
+      starterFiles.forEach((f) => {
+        const b = el(
+          'button',
+          'vsc-tab' + (s.activeFile === f.id ? ' is-on' : '') + (isModified(f.id) ? ' is-mod' : '')
+        );
+        b.type = 'button';
+        b.dataset.file = f.id;
+        b.innerHTML =
+          '<span class="vsc-badge ' +
+          f.cls +
+          '">' +
+          f.badge +
+          '</span><span>' +
+          f.id +
+          '</span><i class="vsc-mod-dot"></i>';
+        b.onclick = () => selectFile(f.id);
+        tabBar.append(b);
+      });
+      const meta = metaById.get(s.activeFile);
+      crumb.textContent = meta?.folder ? 'shafaex-portfolio › ' + meta.folder + ' › ' + meta.id : 'shafaex-portfolio › ' + s.activeFile;
+    }
+
+    function renderSidebar() {
+      side.replaceChildren();
+      if (s.sideMode === 'explorer') {
+        side.append(el('div', 'vsc-side-head', 'EXPLORER'));
+        side.append(el('div', 'vsc-folder', '▾ SHAFAEX-PORTFOLIO'));
+        const list = box(side, 'vsc-file-list');
+        starterFiles.forEach((f) => {
+          const b = el('button', 'vsc-file-row' + (s.activeFile === f.id ? ' is-on' : ''));
+          b.type = 'button';
+          b.innerHTML =
+            '<span class="vsc-badge ' +
+            f.cls +
+            '">' +
+            f.badge +
+            '</span><span class="vsc-fname">' +
+            f.id +
+            '</span>' +
+            (isModified(f.id) ? '<span class="vsc-m">M</span>' : '');
+          b.onclick = () => selectFile(f.id);
+          list.append(b);
+        });
+      } else if (s.sideMode === 'search') {
+        side.append(el('div', 'vsc-side-head', 'SEARCH'));
+        const inp = el('input', 'vsc-side-inp');
+        inp.type = 'search';
+        inp.placeholder = 'Search across files…';
+        inp.setAttribute('aria-label', 'Search workspace files');
+        inp.value = s.searchQuery;
+        const res = box(side, 'vsc-search-res');
+        const paintRes = () => {
+          res.replaceChildren();
+          const q = s.searchQuery.trim().toLowerCase();
+          if (!q) {
+            res.append(el('div', 'vsc-side-empty', 'Type to search in 4 files'));
+            return;
+          }
+          let hits = 0;
+          starterFiles.forEach((f) => {
+            const lines = (s.files[f.id] || '').split('\n');
+            lines.forEach((ln, idx) => {
+              if (ln.toLowerCase().includes(q) && hits < 14) {
+                hits++;
+                const b = el('button', 'vsc-hit');
+                b.type = 'button';
+                b.innerHTML = '<b>' + f.id + ':' + (idx + 1) + '</b><span>' + escHtml(ln.trim()) + '</span>';
+                b.onclick = () => selectFile(f.id);
+                res.append(b);
+              }
+            });
+          });
+          if (!hits) res.append(el('div', 'vsc-side-empty', 'No matches found'));
+        };
+        inp.oninput = () => {
+          s.searchQuery = inp.value;
+          paintRes();
+        };
+        side.append(inp, res);
+        paintRes();
+      } else {
+        side.append(el('div', 'vsc-side-head', 'SOURCE CONTROL'));
+        const mods = modifiedFiles();
+        if (!mods.length) {
+          side.append(el('div', 'vsc-side-empty', 'No pending changes on branch main.'));
+        } else {
+          const list = box(side, 'vsc-file-list');
+          mods.forEach((f) => {
+            const b = el('button', 'vsc-file-row');
+            b.type = 'button';
+            b.innerHTML =
+              '<span class="vsc-badge ' +
+              f.cls +
+              '">' +
+              f.badge +
+              '</span><span class="vsc-fname">' +
+              f.id +
+              '</span><span class="vsc-m">M</span>';
+            b.onclick = () => selectFile(f.id);
+            list.append(b);
+          });
+          const disc = el('button', 'vsc-disc-btn', 'Discard all changes');
+          disc.type = 'button';
+          disc.onclick = () => {
+            starterFiles.forEach((f) => (s.files[f.id] = f.content));
+            addLog('Discarded uncommitted workspace changes', 'info');
+            renderAll();
+          };
+          side.append(disc);
+        }
+      }
+    }
+
+    function selectFile(id) {
+      s.activeFile = id;
+      codeTa.value = s.files[id] || '';
+      codeTa.scrollTop = 0;
+      codeTa.scrollLeft = 0;
+      codePre.scrollTop = 0;
+      codePre.scrollLeft = 0;
+      gutter.scrollTop = 0;
+      renderTabs();
+      renderSidebar();
+      updateGutterAndHighlight();
+      updateCursorPos();
+    }
+
+    function syncLayout() {
+      side.hidden = !s.sidebarOpen;
+      pvPane.hidden = !s.showPreview;
+      termPane.hidden = !s.showTerminal;
+      press(pvToggle, s.showPreview);
+      press(termToggle, s.showTerminal);
+      for (const [id, b] of actBtns.entries()) {
+        b.classList.toggle('is-on', s.sidebarOpen && s.sideMode === id);
+      }
+    }
+
+    codeTa.oninput = () => {
+      s.files[s.activeFile] = codeTa.value;
+      updateGutterAndHighlight();
+      updateCursorPos();
+      if (s.activeFile === 'index.html' || s.activeFile === 'styles.css') renderPreview();
+      if (s.sideMode === 'git') renderSidebar();
+    };
+    codeTa.onscroll = () => {
+      codePre.scrollTop = codeTa.scrollTop;
+      codePre.scrollLeft = codeTa.scrollLeft;
+      gutter.scrollTop = codeTa.scrollTop;
+    };
+    codeTa.onkeyup = updateCursorPos;
+    codeTa.onclick = updateCursorPos;
+    codeTa.onkeydown = (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = codeTa.selectionStart;
+        const end = codeTa.selectionEnd;
+        codeTa.value = codeTa.value.slice(0, start) + '  ' + codeTa.value.slice(end);
+        codeTa.selectionStart = codeTa.selectionEnd = start + 2;
+        codeTa.oninput();
+      }
+    };
+
+    function renderAll() {
+      codeTa.value = s.files[s.activeFile] || '';
+      syncLayout();
+      renderTabs();
+      renderSidebar();
+      updateGutterAndHighlight();
+      updateCursorPos();
+      renderPreview();
+      renderTerminal();
+    }
+
+    const themeObs = new MutationObserver(() => renderPreview());
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    setEsc(() => {
+      if (s.showTerminal) {
+        s.showTerminal = false;
+        syncLayout();
+        return true;
+      }
+      return false;
+    });
+
+    setCleanup(() => {
+      themeObs.disconnect();
+    });
+
+    renderAll();
   }
 
   // Draw the focus app's landscape once per palette, independently of timer ticks.
@@ -11028,9 +11592,7 @@ function createDesktop(root, apps, onState) {
       photoshop,
       fcp: film,
       github: repo,
-      html: (c) => codeApp('html', c),
-      css: (c) => codeApp('css', c),
-      js: (c) => codeApp('js', c),
+      vscode: vscodeApp,
       'react-native': timerApp,
       excel: excelApp,
       analytics,

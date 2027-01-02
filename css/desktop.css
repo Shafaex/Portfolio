@@ -9471,3 +9471,608 @@
     display: none;
   }
 }
+
+
+/* ============================================================================
+   Visual Studio Code Desktop Workspace
+   ============================================================================ */
+#mba-desktop .su-panel[data-app='vscode'] {
+  --vsc-chrome: light-dark(#f8f8f8, #181818);
+  --vsc-side: light-dark(#f3f3f3, #181818);
+  --vsc-bg: light-dark(#ffffff, #1f1f1f);
+  --vsc-tab-off: light-dark(#ececec, #181818);
+  --vsc-hover: light-dark(#e6e8ec, #2a2d2e);
+  --vsc-rule: light-dark(#e1e4e8, #2b2b2b);
+  --vsc-text: light-dark(#24292e, #d4d4d4);
+  --vsc-muted: light-dark(#6a737d, #8c8c8c);
+  --vsc-blue: #007acc;
+  --vsc-blue-soft: light-dark(#e6f2fb, rgb(0 122 204 / 20%));
+  --vsc-tag: light-dark(#0550ae, #569cd6);
+  --vsc-attr: light-dark(#0a3069, #9cdcfe);
+  --vsc-str: light-dark(#a31515, #ce9178);
+  --vsc-kw: light-dark(#8250df, #c586c0);
+  --vsc-num: light-dark(#098658, #b5cea8);
+  --vsc-com: light-dark(#008000, #6a9955);
+  --vsc-punc: light-dark(#6e7781, #808080);
+  width: min(862px, calc(100% - 28px));
+  height: min(412px, calc(100% - 18px));
+  border-radius: 12px;
+  background: var(--vsc-bg);
+  color: var(--vsc-text);
+}
+#mba-desktop .su-panel[data-app='vscode'] .su-header {
+  height: 34px;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  background: var(--vsc-chrome);
+  color: var(--vsc-text);
+  border-bottom: 1px solid var(--vsc-rule);
+  border-radius: 12px 12px 0 0;
+}
+#mba-desktop .su-panel[data-app='vscode'] .su-viewer {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 0 0 12px 12px;
+}
+#mba-desktop .su-panel[data-app='vscode'] .vsc-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+#mba-desktop .su-panel[data-app='vscode'] .vsc-mark {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  stroke: none;
+}
+#mba-desktop .su-panel[data-app='vscode'] .vsc-mark path {
+  stroke: none;
+}
+#mba-desktop .su-panel[data-app='vscode'] .vsc-title-pill {
+  padding: 2px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--vsc-rule);
+  background: var(--vsc-bg);
+  color: var(--vsc-muted);
+  font-size: 10.5px;
+  font-weight: 530;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#mba-desktop .su-panel[data-app='vscode'] .su-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+#mba-desktop .su-panel[data-app='vscode'] .vsc-head-btn {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: 1px solid var(--vsc-rule);
+  background: var(--vsc-bg);
+  color: var(--vsc-muted);
+  font-size: 10.5px;
+  font-weight: 540;
+}
+#mba-desktop .su-panel[data-app='vscode'] .vsc-head-btn:hover {
+  color: var(--vsc-text);
+  background: var(--vsc-hover);
+}
+#mba-desktop .su-panel[data-app='vscode'] .vsc-head-btn[aria-pressed='true'] {
+  color: light-dark(#0066b8, #4fc1ff);
+  background: var(--vsc-blue-soft);
+  border-color: rgb(0 122 204 / 42%);
+}
+
+/* Main VS Code Shell */
+#mba-desktop .vsc-app {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--vsc-bg);
+  color: var(--vsc-text);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  font-size: 11.5px;
+  line-height: 1.4;
+  text-align: left;
+}
+#mba-desktop .vsc-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+/* Activity Bar */
+#mba-desktop .vsc-actbar {
+  width: 38px;
+  flex: none;
+  background: var(--vsc-chrome);
+  border-right: 1px solid var(--vsc-rule);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0;
+  gap: 4px;
+}
+#mba-desktop .vsc-act-btn {
+  position: relative;
+  width: 38px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: var(--vsc-muted);
+  transition: color 0.12s ease;
+}
+#mba-desktop .vsc-act-btn svg {
+  width: 17px;
+  height: 17px;
+}
+#mba-desktop .vsc-act-btn:hover {
+  color: var(--vsc-text);
+}
+#mba-desktop .vsc-act-btn.is-on {
+  color: var(--vsc-text);
+}
+#mba-desktop .vsc-act-btn.is-on::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 5px;
+  bottom: 5px;
+  width: 2px;
+  background: var(--vsc-blue);
+}
+#mba-desktop .vsc-git-badge {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  min-width: 13px;
+  height: 13px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--vsc-blue);
+  color: #ffffff;
+  font-size: 8.5px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+/* Sidebar */
+#mba-desktop .vsc-side {
+  width: 148px;
+  flex: none;
+  background: var(--vsc-side);
+  border-right: 1px solid var(--vsc-rule);
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+#mba-desktop .su-panel.big .vsc-side {
+  width: 186px;
+}
+#mba-desktop .vsc-side-head {
+  padding: 8px 10px 6px;
+  font-size: 9.5px;
+  font-weight: 660;
+  letter-spacing: 0.06em;
+  color: var(--vsc-muted);
+}
+#mba-desktop .vsc-folder {
+  padding: 4px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--vsc-text);
+}
+#mba-desktop .vsc-file-list {
+  display: flex;
+  flex-direction: column;
+}
+#mba-desktop .vsc-file-row {
+  width: 100%;
+  height: 24px;
+  padding: 0 10px 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--vsc-muted);
+  font-size: 11px;
+  text-align: left;
+}
+#mba-desktop .vsc-file-row:hover {
+  background: var(--vsc-hover);
+  color: var(--vsc-text);
+}
+#mba-desktop .vsc-file-row.is-on {
+  background: var(--vsc-blue-soft);
+  color: var(--vsc-text);
+  font-weight: 560;
+}
+#mba-desktop .vsc-fname {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#mba-desktop .vsc-m {
+  margin-left: auto;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #e2c08d;
+}
+#mba-desktop .vsc-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 14px;
+  padding: 0 2px;
+  border-radius: 3px;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 8.5px;
+  font-weight: 700;
+  flex: none;
+}
+#mba-desktop .vsc-badge.is-html {
+  color: #e34c26;
+}
+#mba-desktop .vsc-badge.is-css {
+  color: #42a5f5;
+}
+#mba-desktop .vsc-badge.is-js {
+  color: #f1c40f;
+}
+#mba-desktop .vsc-badge.is-md {
+  color: #519aba;
+}
+#mba-desktop .su-panel[data-app='vscode'] input.vsc-side-inp {
+  margin: 0 8px 6px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 4px;
+  border: 1px solid var(--vsc-rule);
+  background: var(--vsc-bg);
+  color: var(--vsc-text);
+  font-size: 10.5px;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#mba-desktop .su-panel[data-app='vscode'] input.vsc-side-inp:focus {
+  border-color: var(--vsc-blue);
+}
+#mba-desktop .vsc-search-res {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 6px 8px;
+}
+#mba-desktop .vsc-hit {
+  padding: 4px 6px;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  text-align: left;
+}
+#mba-desktop .vsc-hit:hover {
+  background: var(--vsc-hover);
+}
+#mba-desktop .vsc-hit b {
+  font-size: 10px;
+  color: light-dark(#0066b8, #4fc1ff);
+}
+#mba-desktop .vsc-hit span {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 9.5px;
+  color: var(--vsc-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#mba-desktop .vsc-side-empty {
+  padding: 6px 10px;
+  font-size: 10.5px;
+  color: var(--vsc-muted);
+}
+#mba-desktop .vsc-disc-btn {
+  margin: 8px 10px;
+  height: 24px;
+  border-radius: 5px;
+  background: var(--vsc-hover);
+  color: var(--vsc-text);
+  font-size: 10.5px;
+  font-weight: 560;
+}
+
+/* Center Code Editor + Integrated Terminal */
+#mba-desktop .vsc-center {
+  flex: 1.25;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+#mba-desktop .vsc-tabs {
+  flex: none;
+  height: 29px;
+  display: flex;
+  align-items: stretch;
+  background: var(--vsc-tab-off);
+  border-bottom: 1px solid var(--vsc-rule);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#mba-desktop .vsc-tab {
+  position: relative;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--vsc-muted);
+  border-right: 1px solid var(--vsc-rule);
+  white-space: nowrap;
+}
+#mba-desktop .vsc-tab:hover {
+  background: var(--vsc-hover);
+  color: var(--vsc-text);
+}
+#mba-desktop .vsc-tab.is-on {
+  background: var(--vsc-bg);
+  color: var(--vsc-text);
+}
+#mba-desktop .vsc-tab.is-on::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1.5px;
+  background: var(--vsc-blue);
+}
+#mba-desktop .vsc-mod-dot {
+  display: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--vsc-text);
+}
+#mba-desktop .vsc-tab.is-mod .vsc-mod-dot {
+  display: inline-block;
+}
+#mba-desktop .vsc-crumb {
+  flex: none;
+  height: 20px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  font-size: 10px;
+  color: var(--vsc-muted);
+  border-bottom: 1px solid var(--vsc-rule);
+}
+
+/* Synchronized Zero-Dependency Syntax-Highlighted Editor */
+#mba-desktop .vsc-ed-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  background: var(--vsc-bg);
+  overflow: hidden;
+}
+#mba-desktop .vsc-gutter {
+  width: 34px;
+  flex: none;
+  padding: 8px 7px 8px 0;
+  text-align: right;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 11px;
+  line-height: 17px;
+  color: var(--vsc-muted);
+  opacity: 0.6;
+  white-space: pre;
+  overflow: hidden;
+  user-select: none;
+}
+#mba-desktop .vsc-code-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+#mba-desktop .vsc-highlight,
+#mba-desktop .su-panel[data-app='vscode'] textarea.vsc-textarea {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 8px 10px 8px 4px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border: none;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 11px;
+  line-height: 17px;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+}
+#mba-desktop .vsc-highlight {
+  pointer-events: none;
+  color: var(--vsc-text);
+  scrollbar-width: none;
+}
+#mba-desktop .su-panel[data-app='vscode'] textarea.vsc-textarea {
+  background: transparent;
+  color: transparent;
+  caret-color: var(--vsc-text);
+  resize: none;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+  scrollbar-width: thin;
+}
+#mba-desktop .vsc-highlight .tk-tag { color: var(--vsc-tag); }
+#mba-desktop .vsc-highlight .tk-attr { color: var(--vsc-attr); }
+#mba-desktop .vsc-highlight .tk-str { color: var(--vsc-str); }
+#mba-desktop .vsc-highlight .tk-kw { color: var(--vsc-kw); }
+#mba-desktop .vsc-highlight .tk-num { color: var(--vsc-num); }
+#mba-desktop .vsc-highlight .tk-com { color: var(--vsc-com); }
+#mba-desktop .vsc-highlight .tk-punc { color: var(--vsc-punc); }
+
+/* Integrated Terminal */
+#mba-desktop .vsc-term {
+  flex: none;
+  height: 106px;
+  border-top: 1px solid var(--vsc-rule);
+  background: var(--vsc-chrome);
+  display: flex;
+  flex-direction: column;
+}
+#mba-desktop .su-panel.big .vsc-term {
+  height: 142px;
+}
+#mba-desktop .vsc-term-head {
+  height: 23px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--vsc-rule);
+  font-size: 9.5px;
+  font-weight: 660;
+  letter-spacing: 0.05em;
+}
+#mba-desktop .vsc-term-head small {
+  font-weight: 500;
+  color: var(--vsc-muted);
+  letter-spacing: 0;
+}
+#mba-desktop .vsc-mini-btn {
+  margin-left: auto;
+  font-size: 9.5px;
+  color: var(--vsc-muted);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+#mba-desktop .vsc-mini-btn:hover {
+  background: var(--vsc-hover);
+  color: var(--vsc-text);
+}
+#mba-desktop .vsc-term-log {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 5px 10px;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 10.5px;
+  line-height: 1.42;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#mba-desktop .vsc-tline.is-info { color: var(--vsc-muted); }
+#mba-desktop .vsc-tline.is-ok { color: light-dark(#15803d, #4ade80); }
+#mba-desktop .vsc-tline.is-cmd { color: var(--vsc-text); }
+#mba-desktop .vsc-tline.is-err { color: light-dark(#c5221f, #f87171); }
+#mba-desktop .vsc-term-form {
+  height: 24px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-top: 1px solid var(--vsc-rule);
+}
+#mba-desktop .vsc-prompt {
+  color: var(--vsc-blue);
+  font-weight: 700;
+  font-size: 11px;
+}
+#mba-desktop .su-panel[data-app='vscode'] input.vsc-term-inp {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--vsc-text);
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 10.5px;
+  outline: none;
+  padding: 0;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Right Live Preview Pane */
+#mba-desktop .vsc-preview {
+  width: clamp(232px, 31cqw, 306px);
+  flex: none;
+  border-left: 1px solid var(--vsc-rule);
+  background: light-dark(#f6f8fa, #16181d);
+  display: flex;
+  flex-direction: column;
+}
+#mba-desktop .su-panel.big .vsc-preview {
+  width: clamp(280px, 32cqw, 360px);
+}
+#mba-desktop .vsc-pv-head {
+  flex: none;
+  height: 29px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--vsc-tab-off);
+  border-bottom: 1px solid var(--vsc-rule);
+  font-size: 9.5px;
+  font-weight: 660;
+  letter-spacing: 0.05em;
+  color: var(--vsc-muted);
+}
+#mba-desktop .vsc-pv-head small {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+#mba-desktop .vsc-pv-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+}
+#mba-desktop .vsc-pv-host {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Classic VS Code Blue Status Bar */
+#mba-desktop .vsc-status {
+  flex: none;
+  height: 22px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--vsc-blue);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 540;
+  font-variant-numeric: tabular-nums;
+}
+#mba-desktop .vsc-st-left,
+#mba-desktop .vsc-st-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+@container (max-width: 640px) {
+  #mba-desktop .vsc-side,
+  #mba-desktop .vsc-preview {
+    display: none;
+  }
+}
