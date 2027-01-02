@@ -29,7 +29,8 @@ function createDesktop(root, apps, onState) {
     'html',
     'css',
     'js',
-    'excel'
+    'excel',
+    'analytics'
   ]);
   const trafficMarkup =
     '<div class="su-traffic">' +
@@ -6602,89 +6603,1159 @@ function createDesktop(root, apps, onState) {
     renderAll();
   }
   function analytics(winCtx) {
-    const { viewer } = winCtx;
-    const wrap = box(viewer, 'col'),
-      top = box(wrap, 'bar');
-    top.append(el('b', '', 'Analytics    /    Fern Books'), el('span', 'mutedx', 'Demo property'));
-    const body = box(wrap, 'sc pad');
-    box(body, 'title', 'Reports snapshot');
-    const card = box(body, 'frame'),
-      row = box(card, 'row spread'),
-      nav = box(row, 'row');
-    const chart = box(card),
-      bottom = box(body, 'gridtwo');
-    bottom.style.marginTop = '12px';
-    let days = 14,
-      metric = 'Users';
-    const seq = {
-      Users: [571, 752, 684, 608, 792, 1012, 980, 842, 794, 968, 1124, 946, 1176, 1290],
-      Orders: [16, 19, 23, 17, 26, 23, 17, 25, 31, 27, 22, 34, 38, 31],
-      Views: [1430, 1660, 1347, 1945, 1890, 2011, 1843, 2601, 1909, 2456, 2510, 2260, 2302, 3265]
-    };
-    const period = el('select');
-    period.setAttribute('aria-label', 'Date range');
-    period.style.width = '110px';
-    for (const k of [14, 7]) {
-      const opt = el('option', '', 'Last ' + k + ' days');
-      opt.value = k;
-      period.append(opt);
-    }
-    row.append(period);
-    period.onchange = () => {
-      days = +period.value;
-      render();
-    };
-    function render() {
-      chart.replaceChildren();
-      bottom.replaceChildren();
-      const values = seq[metric].slice(-days),
-        max = Math.max(...values) * 1.14;
-      const n = surface(1050, 210),
-        c = n.getContext('2d');
-      n.style.cssText = 'width:100%;height:clamp(100px,17cqw,155px);display:block';
-      const read = box(chart, 'row');
-      chart.append(n);
-      function paint(i) {
-        read.textContent =
-          metric + '   /   Jan ' + (15 - days + i) + '     •     ' + values[i].toLocaleString('en-US');
-        c.clearRect(0, 0, 1050, 210);
-        for (let a = 1; a < 5; a++) paintRect(c, 0, a * 42, 1050, 1, '#8885');
-        const step = 1020 / (days - 1);
-        c.beginPath();
-        values.forEach((v, j) => c.lineTo(15 + step * j, 195 - (v / max) * 190));
-        c.strokeStyle = '#4385fa';
-        c.lineWidth = 4;
-        c.stroke();
-        c.lineTo(1035, 195);
-        c.lineTo(15, 195);
-        c.fillStyle = gradient(c, 0, 0, 0, 195, '#4385fa55', '#4385fa03');
-        c.fill();
-        disk(c, 15 + i * step, 195 - (values[i] / max) * 190, 8, '#4385fa');
+    const { panel, viewer, controls, title, setCleanup, setEsc } = winCtx;
+    const gaIco = (d) =>
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+      d +
+      '"/></svg>';
+    const gaMarkSvg =
+      '<svg class="ga-mark" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<rect x="16.5" y="3.5" width="4.5" height="17" rx="2.25" fill="#F9AB00"/>' +
+      '<rect x="9.75" y="9.5" width="4.5" height="11" rx="2.25" fill="#E37400"/>' +
+      '<circle cx="5.25" cy="18.25" r="2.25" fill="#E37400"/>' +
+      '</svg>';
+
+    // 28-day realistic GA4 telemetry for shafaex.com (recent 7 / 14 / 28 slices + prior comparison period).
+    const dates28 = [
+      'Dec 18', 'Dec 19', 'Dec 20', 'Dec 21', 'Dec 22', 'Dec 23', 'Dec 24',
+      'Dec 25', 'Dec 26', 'Dec 27', 'Dec 28', 'Dec 29', 'Dec 30', 'Dec 31',
+      'Jan 1', 'Jan 2', 'Jan 3', 'Jan 4', 'Jan 5', 'Jan 6', 'Jan 7',
+      'Jan 8', 'Jan 9', 'Jan 10', 'Jan 11', 'Jan 12', 'Jan 13', 'Jan 14'
+    ];
+    const metricDefs = {
+      users: {
+        label: 'Active users',
+        unit: 'active users',
+        mode: 'sum',
+        series: [
+          412, 438, 465, 398, 486, 520, 495,
+          442, 518, 562, 604, 588, 634, 612,
+          571, 752, 684, 608, 792, 1012, 980,
+          842, 794, 968, 1124, 946, 1176, 1290
+        ],
+        prior: [
+          365, 390, 410, 372, 428, 446, 430,
+          405, 452, 488, 512, 504, 535, 520,
+          508, 622, 594, 540, 670, 814, 792,
+          738, 704, 826, 940, 832, 996, 1084
+        ]
+      },
+      newUsers: {
+        label: 'New users',
+        unit: 'new users',
+        mode: 'sum',
+        series: [
+          304, 326, 344, 290, 362, 390, 368,
+          324, 386, 418, 454, 442, 476, 458,
+          430, 568, 512, 454, 598, 764, 742,
+          632, 598, 734, 856, 718, 892, 978
+        ],
+        prior: [
+          278, 296, 312, 276, 324, 342, 328,
+          304, 346, 372, 396, 388, 410, 402,
+          390, 482, 456, 412, 516, 632, 618,
+          566, 542, 640, 728, 644, 768, 834
+        ]
+      },
+      events: {
+        label: 'Event count',
+        unit: 'events',
+        mode: 'sum',
+        series: [
+          1640, 1785, 1910, 1590, 1980, 2140, 2020,
+          1790, 2120, 2340, 2520, 2410, 2680, 2590,
+          2430, 3160, 2890, 2540, 3380, 4290, 4110,
+          3620, 3410, 4180, 4890, 4120, 5140, 5680
+        ],
+        prior: [
+          1410, 1520, 1605, 1420, 1680, 1765, 1690,
+          1580, 1790, 1940, 2060, 2010, 2180, 2110,
+          2040, 2560, 2420, 2180, 2780, 3420, 3310,
+          3020, 2890, 3440, 3980, 3490, 4210, 4640
+        ]
+      },
+      engagement: {
+        label: 'Avg. engagement',
+        unit: 'avg. time',
+        mode: 'time',
+        series: [
+          118, 121, 124, 116, 127, 130, 126,
+          122, 128, 131, 135, 132, 136, 134,
+          129, 138, 134, 131, 141, 146, 143,
+          139, 137, 144, 149, 142, 151, 154
+        ],
+        prior: [
+          112, 114, 116, 111, 118, 121, 119,
+          116, 120, 122, 125, 123, 126, 124,
+          121, 128, 126, 124, 130, 134, 132,
+          129, 128, 133, 136, 132, 138, 141
+        ]
       }
-      paint(days - 1);
-      n.onpointermove = (e) =>
-        paint(clamp(Math.round(((days - 1) * e.offsetX) / n.clientWidth), 0, days - 1));
-      const date = box(chart, 'row spread');
-      date.append(el('span', 'dim', 'Jan ' + (15 - days)), el('span', 'dim', 'Jan 14'));
-      for (const group of [
-        ['Channels', 'Search', 'Direct', 'Referral'],
-        ['Devices', 'Mobile', 'Desktop', 'Tablet']
+    };
+
+    const channelData = [
+      { id: 'Organic Search', color: '#1a73e8', darkColor: '#8ab4f8', share: 0.43, engRate: 74.2, avgSec: 158, convRate: 0.048 },
+      { id: 'Direct', color: '#12b5cb', darkColor: '#78d9ec', share: 0.27, engRate: 68.5, avgSec: 136, convRate: 0.041 },
+      { id: 'Social', color: '#9334e6', darkColor: '#c58af9', share: 0.16, engRate: 63.8, avgSec: 112, convRate: 0.032 },
+      { id: 'Referral', color: '#e37400', darkColor: '#fdd663', share: 0.09, engRate: 79.4, avgSec: 174, convRate: 0.064 },
+      { id: 'Email', color: '#1e8e3e', darkColor: '#81c995', share: 0.05, engRate: 82.1, avgSec: 191, convRate: 0.079 }
+    ];
+
+    const pageBase = [
+      { path: '/', title: 'Shafayat Uddin — Portfolio', cat: 'Portfolio', share: 0.31, engSec: 148, bounce: 24.1, conv: 0.044, topSrc: 'Organic Search', scroll: 82, desktop: 64 },
+      { path: '/projects', title: 'Selected Work & Case Studies', cat: 'Portfolio', share: 0.24, engSec: 186, bounce: 18.4, conv: 0.062, topSrc: 'Organic Search', scroll: 89, desktop: 71 },
+      { path: '/about', title: 'About — Interactive macOS Desktop', cat: 'Interactive', share: 0.21, engSec: 234, bounce: 14.2, conv: 0.051, topSrc: 'Direct', scroll: 93, desktop: 84 },
+      { path: '/contact', title: 'Contact & Project Inquiries', cat: 'Portfolio', share: 0.11, engSec: 114, bounce: 27.6, conv: 0.148, topSrc: 'Referral', scroll: 76, desktop: 62 },
+      { path: '/emotes', title: 'Twitch Emotes & Stream Pack', cat: 'Interactive', share: 0.07, engSec: 162, bounce: 21.8, conv: 0.037, topSrc: 'Social', scroll: 84, desktop: 58 },
+      { path: '/brochure', title: 'Print & Brand Brochure', cat: 'Portfolio', share: 0.04, engSec: 129, bounce: 29.4, conv: 0.029, topSrc: 'Referral', scroll: 71, desktop: 67 },
+      { path: '/timeline', title: 'Design & Dev Timeline', cat: 'Portfolio', share: 0.02, engSec: 108, bounce: 31.2, conv: 0.024, topSrc: 'Direct', scroll: 69, desktop: 63 }
+    ];
+
+    const countryBase = [
+      { name: 'United States', code: 'US', share: 0.34 },
+      { name: 'Bangladesh', code: 'BD', share: 0.24 },
+      { name: 'United Kingdom', code: 'GB', share: 0.16 },
+      { name: 'Germany', code: 'DE', share: 0.14 },
+      { name: 'Canada', code: 'CA', share: 0.12 }
+    ];
+
+    function makeDefaultState() {
+      const bars = [];
+      const rnd = seed(40491);
+      for (let i = 0; i < 30; i++) bars.push(1 + Math.floor(rnd() * 6));
+      bars[27] = 4;
+      bars[28] = 5;
+      bars[29] = 6;
+      return {
+        view: 'snapshot',
+        days: 14,
+        metric: 'users',
+        compare: true,
+        audTab: 'devices',
+        channelFilter: 'All',
+        pageQuery: '',
+        pageCat: 'All',
+        pageSort: 'views',
+        pageDir: -1,
+        selectedPage: '/about',
+        hoverIdx: -1,
+        rtHover: -1,
+        rtBars: bars,
+        rtTotal: 42,
+        rtPages: [
+          { path: '/about', title: 'Interactive macOS Desktop', users: 16 },
+          { path: '/projects', title: 'Selected Work', users: 12 },
+          { path: '/', title: 'Portfolio Home', users: 9 },
+          { path: '/contact', title: 'Contact & Inquiries', users: 5 }
+        ],
+        rtEvents: {
+          page_view: 184,
+          scroll: 128,
+          dock_app_open: 74,
+          project_open: 46,
+          contact_submit: 9
+        },
+        rtStream: [
+          { name: 'dock_app_open', path: '/about', ago: '4s ago', meta: 'analytics' },
+          { name: 'page_view', path: '/projects', ago: '11s ago', meta: 'Desktop · US' },
+          { name: 'scroll', path: '/about', ago: '19s ago', meta: '90% depth' },
+          { name: 'project_open', path: '/projects', ago: '28s ago', meta: 'Pera Storefront' },
+          { name: 'page_view', path: '/', ago: '41s ago', meta: 'Mobile · GB' }
+        ]
+      };
+    }
+
+    const s = (sessions.analytics ??= makeDefaultState());
+    const fmtInt = (n) => Math.round(n).toLocaleString('en-US');
+    const fmtShort = (n) => {
+      if (n >= 10000) return (n / 1000).toFixed(1) + 'K';
+      if (n >= 1000) return (n / 1000).toFixed(2).replace(/0$/, '') + 'K';
+      return String(Math.round(n));
+    };
+    const fmtTime = (sec) => {
+      const m = Math.floor(sec / 60);
+      const r = Math.round(sec % 60);
+      return m + 'm ' + String(r).padStart(2, '0') + 's';
+    };
+    const isLight = () => document.documentElement.dataset.theme === 'light';
+
+    function sliceSeries(key) {
+      const def = metricDefs[key];
+      const cur = def.series.slice(-s.days);
+      const prev = def.prior.slice(-s.days);
+      const labels = dates28.slice(-s.days);
+      const agg = (arr) =>
+        def.mode === 'time' ? arr.reduce((a, b) => a + b, 0) / arr.length : arr.reduce((a, b) => a + b, 0);
+      const curTotal = agg(cur);
+      const prevTotal = agg(prev);
+      const delta = prevTotal ? ((curTotal - prevTotal) / prevTotal) * 100 : 0;
+      return { def, cur, prev, labels, curTotal, prevTotal, delta };
+    }
+
+    // Header chrome: GA4 mark + property breadcrumb + range/compare/reset controls
+    title.innerHTML =
+      '<span class="ga-title-wrap">' +
+      gaMarkSvg +
+      '<span class="ga-title-app">Analytics</span>' +
+      '<span class="ga-prop-pill">shafaex.com · GA4</span>' +
+      '</span>';
+
+    const rangeWrap = el('div', 'ga-range-seg');
+    rangeWrap.setAttribute('role', 'group');
+    rangeWrap.setAttribute('aria-label', 'Date range');
+    const rangeBtns = new Map();
+    for (const d of [7, 14, 28]) {
+      const rb = el('button', 'ga-range-btn', d + 'd');
+      rb.type = 'button';
+      rb.title = 'Last ' + d + ' days';
+      rb.setAttribute('aria-label', 'Last ' + d + ' days');
+      rb.onclick = () => {
+        if (s.days === d) return;
+        s.days = d;
+        s.hoverIdx = -1;
+        syncHeader();
+        renderView();
+      };
+      rangeWrap.append(rb);
+      rangeBtns.set(d, rb);
+    }
+
+    const cmpBtn = el('button', 'ctl ga-head-btn', 'Compare');
+    cmpBtn.type = 'button';
+    cmpBtn.title = 'Compare to preceding period';
+    cmpBtn.onclick = () => {
+      s.compare = !s.compare;
+      syncHeader();
+      renderView();
+    };
+
+    const resetBtn = el('button', 'ctl ga-head-btn', 'Reset');
+    resetBtn.type = 'button';
+    resetBtn.title = 'Reset analytics filters and live state';
+    resetBtn.onclick = () => {
+      Object.assign(s, makeDefaultState());
+      syncHeader();
+      renderNav();
+      renderView();
+    };
+
+    controls.append(rangeWrap, cmpBtn, resetBtn);
+
+    function syncHeader() {
+      press(cmpBtn, s.compare);
+      for (const [d, rb] of rangeBtns.entries()) {
+        const on = s.days === d;
+        rb.classList.toggle('is-on', on);
+        press(rb, on);
+      }
+    }
+
+    // Workspace shell: left GA4 nav rail + main scrollable report viewport
+    const app = box(viewer, 'ga-app');
+    const navRail = box(app, 'ga-nav');
+    const navList = box(navRail, 'ga-nav-list');
+    const navItems = [
+      { id: 'snapshot', label: 'Reports snapshot', short: 'Snapshot', icon: 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z' },
+      { id: 'realtime', label: 'Realtime', short: 'Realtime', icon: 'M12 12m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4' },
+      { id: 'acquisition', label: 'Acquisition', short: 'Acquisition', icon: 'M3 3v18h18M7 15l4-4 3 3 6-6M16 8h4v4' },
+      { id: 'pages', label: 'Pages & screens', short: 'Pages', icon: 'M4 5h16M4 10h16M4 15h10M4 20h14' }
+    ];
+    const navBtns = new Map();
+    for (const item of navItems) {
+      const b = el('button', 'ga-nav-btn');
+      b.type = 'button';
+      b.title = item.label;
+      b.setAttribute('aria-label', item.label);
+      b.innerHTML = gaIco(item.icon) + '<span class="ga-nav-lbl">' + item.short + '</span>';
+      if (item.id === 'realtime') b.append(el('i', 'ga-live-dot'));
+      b.onclick = () => {
+        if (s.view === item.id) return;
+        s.view = item.id;
+        s.hoverIdx = -1;
+        s.rtHover = -1;
+        renderNav();
+        renderView();
+      };
+      navList.append(b);
+      navBtns.set(item.id, b);
+    }
+    const navFoot = box(navRail, 'ga-nav-foot');
+    navFoot.innerHTML =
+      '<span class="ga-prop-id">G-SHAF4EX9</span><span class="ga-prop-sub">Web stream · Active</span>';
+
+    const main = box(app, 'ga-main');
+
+    function renderNav() {
+      for (const [id, b] of navBtns.entries()) {
+        const on = s.view === id;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-current', on ? 'page' : 'false');
+      }
+    }
+
+    // Active canvas painters for current view so theme/fullscreen/realtime updates stay crisp & lightweight.
+    let repaintPrimary = noop;
+    let repaintRealtime = noop;
+    let rtNumEl = null;
+    let rtMetaEl = null;
+
+    function paintLineChart(canvas, data, readoutEl) {
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const cssW = Math.max(240, Math.round(rect.width || 480));
+      const cssH = Math.max(118, Math.round(rect.height || 152));
+      const w = Math.round(cssW * dpr);
+      const h = Math.round(cssH * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      const c = canvas.getContext('2d');
+      c.save();
+      c.scale(dpr, dpr);
+      c.clearRect(0, 0, cssW, cssH);
+
+      const light = isLight();
+      const padL = 40;
+      const padR = 14;
+      const padT = 14;
+      const padB = 24;
+      const plotW = cssW - padL - padR;
+      const plotH = cssH - padT - padB;
+      const vals = data.cur;
+      const prev = data.prev;
+      const allVals = s.compare ? vals.concat(prev) : vals;
+      const rawMax = Math.max(...allVals, 1);
+      const minV = data.def.mode === 'time' ? Math.max(0, Math.min(...allVals) - 18) : 0;
+      const maxV = data.def.mode === 'time' ? rawMax + 14 : rawMax * 1.12;
+      const spanV = Math.max(1, maxV - minV);
+      const step = vals.length > 1 ? plotW / (vals.length - 1) : 0;
+      const xOf = (i) => padL + i * step;
+      const yOf = (v) => padT + plotH - ((v - minV) / spanV) * plotH;
+
+      const gridColor = light ? 'rgba(60,64,67,0.12)' : 'rgba(232,234,237,0.10)';
+      const axisColor = light ? '#5f6368' : '#9aa0a6';
+      const blue = light ? '#1a73e8' : '#8ab4f8';
+      const priorCol = light ? 'rgba(26,115,232,0.42)' : 'rgba(138,180,248,0.45)';
+
+      // Horizontal gridlines & Y labels
+      c.font = '500 10px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+      c.textAlign = 'right';
+      c.textBaseline = 'middle';
+      for (let g = 0; g <= 3; g++) {
+        const ratio = g / 3;
+        const y = Math.round(padT + ratio * plotH) + 0.5;
+        const val = maxV - ratio * spanV;
+        c.strokeStyle = gridColor;
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(padL, y);
+        c.lineTo(cssW - padR, y);
+        c.stroke();
+        c.fillStyle = axisColor;
+        const lbl = data.def.mode === 'time' ? fmtTime(val) : fmtShort(val);
+        c.fillText(lbl, padL - 6, y);
+      }
+
+      // X axis labels (first, middle, last)
+      c.textAlign = 'center';
+      c.textBaseline = 'top';
+      c.fillStyle = axisColor;
+      const ticks = [0, Math.floor((vals.length - 1) / 2), vals.length - 1];
+      ticks.forEach((ti, k) => {
+        c.textAlign = k === 0 ? 'left' : k === 2 ? 'right' : 'center';
+        c.fillText(data.labels[ti], xOf(ti), padT + plotH + 7);
+      });
+
+      // Prior comparison dashed line
+      if (s.compare) {
+        c.save();
+        c.beginPath();
+        prev.forEach((v, i) => {
+          const x = xOf(i);
+          const y = yOf(v);
+          if (i === 0) c.moveTo(x, y);
+          else c.lineTo(x, y);
+        });
+        c.setLineDash([4, 4]);
+        c.strokeStyle = priorCol;
+        c.lineWidth = 1.6;
+        c.stroke();
+        c.restore();
+      }
+
+      // Area fill under current series
+      c.beginPath();
+      vals.forEach((v, i) => {
+        const x = xOf(i);
+        const y = yOf(v);
+        if (i === 0) c.moveTo(x, y);
+        else c.lineTo(x, y);
+      });
+      c.lineTo(xOf(vals.length - 1), padT + plotH);
+      c.lineTo(xOf(0), padT + plotH);
+      c.closePath();
+      const grad = c.createLinearGradient(0, padT, 0, padT + plotH);
+      grad.addColorStop(0, light ? 'rgba(26,115,232,0.18)' : 'rgba(138,180,248,0.22)');
+      grad.addColorStop(1, light ? 'rgba(26,115,232,0.01)' : 'rgba(138,180,248,0.01)');
+      c.fillStyle = grad;
+      c.fill();
+
+      // Primary line
+      c.beginPath();
+      vals.forEach((v, i) => {
+        const x = xOf(i);
+        const y = yOf(v);
+        if (i === 0) c.moveTo(x, y);
+        else c.lineTo(x, y);
+      });
+      c.strokeStyle = blue;
+      c.lineWidth = 2.2;
+      c.lineJoin = 'round';
+      c.lineCap = 'round';
+      c.stroke();
+
+      // Active focus / hover indicator
+      const hi = s.hoverIdx >= 0 && s.hoverIdx < vals.length ? s.hoverIdx : vals.length - 1;
+      const hx = xOf(hi);
+      const hy = yOf(vals[hi]);
+
+      c.strokeStyle = light ? 'rgba(26,115,232,0.28)' : 'rgba(138,180,248,0.32)';
+      c.lineWidth = 1;
+      c.beginPath();
+      c.moveTo(Math.round(hx) + 0.5, padT);
+      c.lineTo(Math.round(hx) + 0.5, padT + plotH);
+      c.stroke();
+
+      if (s.compare) {
+        const py = yOf(prev[hi]);
+        c.beginPath();
+        c.arc(hx, py, 3.2, 0, tau);
+        c.fillStyle = light ? '#ffffff' : '#20232a';
+        c.fill();
+        c.lineWidth = 1.6;
+        c.strokeStyle = priorCol;
+        c.stroke();
+      }
+
+      c.beginPath();
+      c.arc(hx, hy, 4.5, 0, tau);
+      c.fillStyle = blue;
+      c.fill();
+      c.lineWidth = 2;
+      c.strokeStyle = light ? '#ffffff' : '#20232a';
+      c.stroke();
+      c.restore();
+
+      if (readoutEl) {
+        const vStr = data.def.mode === 'time' ? fmtTime(vals[hi]) : fmtInt(vals[hi]);
+        const pDiff = prev[hi] ? ((vals[hi] - prev[hi]) / prev[hi]) * 100 : 0;
+        const sign = pDiff >= 0 ? '+' : '';
+        readoutEl.innerHTML =
+          '<span class="ga-rd-date">' +
+          data.labels[hi] +
+          '</span><strong>' +
+          vStr +
+          '</strong><span class="ga-rd-unit">' +
+          data.def.unit +
+          '</span>' +
+          (s.compare
+            ? '<span class="ga-rd-cmp ' +
+              (pDiff >= 0 ? 'is-up' : 'is-dn') +
+              '">' +
+              sign +
+              pDiff.toFixed(1) +
+              '% vs prior</span>'
+            : '');
+      }
+    }
+
+    function paintRtBars(canvas, metaEl) {
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const cssW = Math.max(150, Math.round(rect.width || 220));
+      const cssH = Math.max(54, Math.round(rect.height || 66));
+      const w = Math.round(cssW * dpr);
+      const h = Math.round(cssH * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      const c = canvas.getContext('2d');
+      c.save();
+      c.scale(dpr, dpr);
+      c.clearRect(0, 0, cssW, cssH);
+
+      const light = isLight();
+      const bars = s.rtBars;
+      const maxV = Math.max(...bars, 6);
+      const gap = 2.5;
+      const barW = Math.max(2, (cssW - gap * (bars.length - 1)) / bars.length);
+      const baseCol = light ? '#1a73e8' : '#8ab4f8';
+      const dimCol = light ? 'rgba(26,115,232,0.52)' : 'rgba(138,180,248,0.48)';
+      const hiCol = light ? '#174ea6' : '#aecbfa';
+
+      c.strokeStyle = light ? 'rgba(60,64,67,0.12)' : 'rgba(232,234,237,0.12)';
+      c.lineWidth = 1;
+      c.beginPath();
+      c.moveTo(0, cssH - 0.5);
+      c.lineTo(cssW, cssH - 0.5);
+      c.stroke();
+
+      bars.forEach((v, i) => {
+        const bh = Math.max(3, (v / maxV) * (cssH - 8));
+        const x = i * (barW + gap);
+        const y = cssH - bh - 1;
+        const isHi = s.rtHover === i || (s.rtHover < 0 && i === bars.length - 1);
+        c.fillStyle = isHi ? hiCol : i > bars.length - 6 ? baseCol : dimCol;
+        c.beginPath();
+        c.roundRect(x, y, barW, bh, [2, 2, 0, 0]);
+        c.fill();
+      });
+      c.restore();
+
+      if (metaEl) {
+        if (s.rtHover >= 0 && s.rtHover < bars.length) {
+          const minsAgo = bars.length - 1 - s.rtHover;
+          metaEl.textContent =
+            (minsAgo === 0 ? 'Just now' : minsAgo + 'm ago') + ' · ' + bars[s.rtHover] + ' active users';
+        } else {
+          metaEl.textContent = 'Users per minute · Last 30 min';
+        }
+      }
+    }
+
+    function wireRtCanvas(canvas, metaEl) {
+      canvas.onpointermove = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width) return;
+        const idx = clamp(Math.floor(((e.clientX - rect.left) / rect.width) * s.rtBars.length), 0, s.rtBars.length - 1);
+        if (idx !== s.rtHover) {
+          s.rtHover = idx;
+          paintRtBars(canvas, metaEl);
+        }
+      };
+      canvas.onpointerleave = () => {
+        if (s.rtHover !== -1) {
+          s.rtHover = -1;
+          paintRtBars(canvas, metaEl);
+        }
+      };
+    }
+
+    function renderSnapshot() {
+      const topGrid = box(main, 'ga-snap-top');
+
+      // Primary GA4 Metric Tabs + Trend Chart Card
+      const hero = box(topGrid, 'ga-card ga-hero');
+      const kpiBar = box(hero, 'ga-kpis');
+      for (const key of Object.keys(metricDefs)) {
+        const data = sliceSeries(key);
+        const btn = el('button', 'ga-kpi' + (s.metric === key ? ' is-on' : ''));
+        btn.type = 'button';
+        const valText = data.def.mode === 'time' ? fmtTime(data.curTotal) : fmtShort(data.curTotal);
+        const sign = data.delta >= 0 ? '+' : '';
+        btn.innerHTML =
+          '<span class="ga-kpi-lbl">' +
+          data.def.label +
+          '</span><strong class="ga-kpi-val">' +
+          valText +
+          '</strong>' +
+          (s.compare
+            ? '<span class="ga-kpi-delta ' + (data.delta >= 0 ? 'is-up' : 'is-dn') + '">' + sign + data.delta.toFixed(1) + '%</span>'
+            : '<span class="ga-kpi-delta is-flat">Last ' + s.days + 'd</span>');
+        btn.onclick = () => {
+          if (s.metric === key) return;
+          s.metric = key;
+          s.hoverIdx = -1;
+          renderView();
+        };
+        kpiBar.append(btn);
+      }
+
+      const activeData = sliceSeries(s.metric);
+      const readBar = box(hero, 'ga-readout');
+      const chartWrap = box(hero, 'ga-chart-wrap');
+      const cv = el('canvas', 'ga-chart-cv');
+      chartWrap.append(cv);
+
+      const paintHero = () => paintLineChart(cv, activeData, readBar);
+      repaintPrimary = paintHero;
+      cv.onpointermove = (e) => {
+        const rect = cv.getBoundingClientRect();
+        const padL = 40;
+        const padR = 14;
+        const plotW = Math.max(1, rect.width - padL - padR);
+        const rel = clamp((e.clientX - rect.left - padL) / plotW, 0, 1);
+        const idx = Math.round(rel * (activeData.cur.length - 1));
+        if (idx !== s.hoverIdx) {
+          s.hoverIdx = idx;
+          paintHero();
+        }
+      };
+      cv.onpointerleave = () => {
+        if (s.hoverIdx !== -1) {
+          s.hoverIdx = -1;
+          paintHero();
+        }
+      };
+
+      // Right Realtime Mini Card
+      const rtCard = box(topGrid, 'ga-card ga-rt-card');
+      const rtHead = box(rtCard, 'ga-card-head');
+      rtHead.innerHTML =
+        '<span class="ga-rt-title"><i class="ga-live-dot"></i>Users in last 30 minutes</span>';
+      const rtNum = el('div', 'ga-rt-num', String(s.rtTotal));
+      rtNumEl = rtNum;
+      const rtSub = el('div', 'ga-rt-sub', 'Users per minute · Last 30 min');
+      rtMetaEl = rtSub;
+      const rtWrap = box(rtCard, 'ga-rt-cv-wrap');
+      const rtCv = el('canvas', 'ga-rt-cv');
+      rtWrap.append(rtCv);
+      wireRtCanvas(rtCv, rtSub);
+      repaintRealtime = () => paintRtBars(rtCv, rtSub);
+
+      const rtList = box(rtCard, 'ga-rt-list');
+      const rtListHead = box(rtList, 'ga-rt-lh');
+      rtListHead.append(el('span', '', 'Top active pages'), el('span', '', 'Users'));
+      s.rtPages.slice(0, 3).forEach((p) => {
+        const row = box(rtList, 'ga-rt-row');
+        row.append(el('span', 'ga-mono', p.path), el('strong', '', String(p.users)));
+      });
+      const rtMore = el('button', 'ga-link-btn', 'View realtime →');
+      rtMore.type = 'button';
+      rtMore.onclick = () => {
+        s.view = 'realtime';
+        renderNav();
+        renderView();
+      };
+      rtCard.append(rtHead, rtNum, rtSub, rtWrap, rtList, rtMore);
+
+      // Bottom Row: Channels + Devices/Countries
+      const botGrid = box(main, 'ga-snap-bot');
+      const totalUsers = sliceSeries('users').curTotal;
+
+      const chCard = box(botGrid, 'ga-card ga-mini-card');
+      const chHead = box(chCard, 'ga-card-head');
+      chHead.append(el('b', '', 'Traffic acquisition'), el('span', 'ga-card-sub', 'Sessions by channel'));
+      const chList = box(chCard, 'ga-bars');
+      const light = isLight();
+      channelData.forEach((ch) => {
+        const sessionsN = Math.round(totalUsers * 1.24 * ch.share);
+        const btn = el('button', 'ga-bar-row');
+        btn.type = 'button';
+        btn.innerHTML =
+          '<div class="ga-bar-top"><span>' +
+          ch.id +
+          '</span><strong>' +
+          fmtInt(sessionsN) +
+          ' <small>' +
+          Math.round(ch.share * 100) +
+          '%</small></strong></div>' +
+          '<div class="ga-bar-track"><i style="width:' +
+          Math.round(ch.share * 100) +
+          '%;background:' +
+          (light ? ch.color : ch.darkColor) +
+          '"></i></div>';
+        btn.onclick = () => {
+          s.channelFilter = ch.id;
+          s.view = 'acquisition';
+          renderNav();
+          renderView();
+        };
+        chList.append(btn);
+      });
+
+      const audCard = box(botGrid, 'ga-card ga-mini-card');
+      const audHead = box(audCard, 'ga-card-head');
+      audHead.append(el('b', '', s.audTab === 'devices' ? 'Users by device' : 'Top countries'));
+      const audSw = box(audHead, 'ga-seg');
+      for (const [id, lbl] of [
+        ['devices', 'Devices'],
+        ['countries', 'Countries']
       ]) {
-        const panel = box(bottom, 'frame');
-        panel.append(el('b', '', group[0]));
-        group.slice(1).forEach((key, i) => {
-          let v =
-            (group[0] === 'Devices' ? [61, 34, 5] : [48, 37, 15])[i] + (days === 7 ? [4, -3, -1][i] : 0);
-          const line = box(panel, 'row spread', key);
-          line.append(el('span', '', v + '%'));
-          box(panel).style.cssText = 'height:3px;background:#4285fa;width:' + v + '%';
+        const sb = el('button', 'ga-seg-btn' + (s.audTab === id ? ' is-on' : ''), lbl);
+        sb.type = 'button';
+        sb.onclick = () => {
+          if (s.audTab === id) return;
+          s.audTab = id;
+          renderView();
+        };
+        audSw.append(sb);
+      }
+
+      if (s.audTab === 'devices') {
+        const devShares = s.days === 7 ? [64, 31, 5] : s.days === 28 ? [59, 36, 5] : [61, 34, 5];
+        const devCols = light ? ['#1a73e8', '#12b5cb', '#9334e6'] : ['#8ab4f8', '#78d9ec', '#c58af9'];
+        const devNames = ['Desktop', 'Mobile', 'Tablet'];
+        const stack = box(audCard, 'ga-stack');
+        devShares.forEach((pct, i) => {
+          const seg = el('i');
+          seg.style.width = pct + '%';
+          seg.style.background = devCols[i];
+          stack.append(seg);
+        });
+        const list = box(audCard, 'ga-bars');
+        devNames.forEach((name, i) => {
+          const row = box(list, 'ga-dev-row');
+          const count = Math.round((totalUsers * devShares[i]) / 100);
+          row.innerHTML =
+            '<span class="ga-dev-name"><i style="background:' +
+            devCols[i] +
+            '"></i>' +
+            name +
+            '</span><strong>' +
+            fmtInt(count) +
+            ' <small>' +
+            devShares[i] +
+            '%</small></strong>';
+        });
+      } else {
+        const list = box(audCard, 'ga-bars');
+        countryBase.forEach((co) => {
+          const count = Math.round(totalUsers * co.share);
+          const pct = Math.round(co.share * 100);
+          const row = box(list, 'ga-bar-row is-static');
+          row.innerHTML =
+            '<div class="ga-bar-top"><span><b class="ga-cc">' +
+            co.code +
+            '</b>' +
+            co.name +
+            '</span><strong>' +
+            fmtInt(count) +
+            ' <small>' +
+            pct +
+            '%</small></strong></div>' +
+            '<div class="ga-bar-track"><i style="width:' +
+            pct +
+            '%"></i></div>';
         });
       }
+
+      requestAnimationFrame(() => {
+        paintHero();
+        paintRtBars(rtCv, rtSub);
+      });
     }
-    tabs(nav, Object.keys(seq), metric, (k) => {
-      metric = k;
-      render();
+
+    function triggerLiveEvent(evName, path, meta) {
+      s.rtTotal = clamp(s.rtTotal + 1, 18, 128);
+      s.rtBars[s.rtBars.length - 1] = clamp(s.rtBars[s.rtBars.length - 1] + 1, 1, 18);
+      s.rtEvents[evName] = (s.rtEvents[evName] || 0) + 1;
+      const pRow = s.rtPages.find((p) => p.path === path);
+      if (pRow) pRow.users += 1;
+      s.rtStream.unshift({ name: evName, path, ago: 'just now', meta });
+      if (s.rtStream.length > 6) s.rtStream.pop();
+      renderView();
+    }
+
+    function renderRealtime() {
+      const topBar = box(main, 'ga-card ga-rt-banner');
+      const leftInfo = box(topBar, 'ga-rt-binfo');
+      leftInfo.innerHTML =
+        '<span class="ga-rt-title"><i class="ga-live-dot"></i>Realtime overview</span>' +
+        '<span class="ga-card-sub">Live stream · shafaex.com</span>';
+      const simWrap = box(topBar, 'ga-sim-row');
+      simWrap.append(el('span', 'ga-sim-lbl', 'Send test event:'));
+      for (const [evName, path, meta] of [
+        ['page_view', '/about', 'Desktop · Live'],
+        ['project_open', '/projects', 'Case study'],
+        ['dock_app_open', '/about', 'GA4 preview'],
+        ['contact_submit', '/contact', 'Inquiry sent']
+      ]) {
+        const b = el('button', 'ga-chip', '+ ' + evName);
+        b.type = 'button';
+        b.onclick = () => triggerLiveEvent(evName, path, meta);
+        simWrap.append(b);
+      }
+
+      const grid = box(main, 'ga-rt-grid');
+      const leftCol = box(grid, 'ga-col-stack');
+
+      const pulseCard = box(leftCol, 'ga-card ga-rt-big');
+      const pHead = box(pulseCard, 'ga-card-head');
+      pHead.append(el('b', '', 'Active users in last 30 minutes'), el('span', 'ga-card-sub', 'Updated live'));
+      const rtNum = el('div', 'ga-rt-num is-lg', String(s.rtTotal));
+      rtNumEl = rtNum;
+      const rtSub = el('div', 'ga-rt-sub', 'Users per minute · Last 30 min');
+      rtMetaEl = rtSub;
+      const rtWrap = box(pulseCard, 'ga-rt-cv-wrap is-lg');
+      const rtCv = el('canvas', 'ga-rt-cv');
+      rtWrap.append(rtCv);
+      wireRtCanvas(rtCv, rtSub);
+      repaintRealtime = () => paintRtBars(rtCv, rtSub);
+      pulseCard.append(rtNum, rtSub, rtWrap);
+
+      const pgCard = box(leftCol, 'ga-card ga-mini-card');
+      const pgHead = box(pgCard, 'ga-card-head');
+      pgHead.append(el('b', '', 'Active pages'), el('span', 'ga-card-sub', 'Current viewers'));
+      const pgList = box(pgCard, 'ga-bars');
+      const maxP = Math.max(...s.rtPages.map((p) => p.users), 1);
+      s.rtPages.forEach((p) => {
+        const pct = Math.round((p.users / maxP) * 100);
+        const row = box(pgList, 'ga-bar-row is-static');
+        row.innerHTML =
+          '<div class="ga-bar-top"><span class="ga-mono">' +
+          p.path +
+          ' <small class="ga-dim">' +
+          p.title +
+          '</small></span><strong>' +
+          p.users +
+          '</strong></div><div class="ga-bar-track"><i style="width:' +
+          pct +
+          '%"></i></div>';
+      });
+
+      const rightCol = box(grid, 'ga-col-stack');
+      const evCard = box(rightCol, 'ga-card ga-mini-card');
+      const evHead = box(evCard, 'ga-card-head');
+      evHead.append(el('b', '', 'Event count by name'), el('span', 'ga-card-sub', 'Last 30 min'));
+      const evEntries = Object.entries(s.rtEvents).sort((a, b) => b[1] - a[1]);
+      const maxEv = Math.max(...evEntries.map((e) => e[1]), 1);
+      const evList = box(evCard, 'ga-bars');
+      evEntries.forEach(([name, count]) => {
+        const pct = Math.round((count / maxEv) * 100);
+        const row = box(evList, 'ga-bar-row is-static');
+        row.innerHTML =
+          '<div class="ga-bar-top"><span class="ga-mono">' +
+          name +
+          '</span><strong>' +
+          fmtInt(count) +
+          '</strong></div><div class="ga-bar-track"><i style="width:' +
+          pct +
+          '%"></i></div>';
+      });
+
+      const streamCard = box(rightCol, 'ga-card ga-mini-card');
+      const stHead = box(streamCard, 'ga-card-head');
+      stHead.append(el('b', '', 'Live event stream'), el('span', 'ga-card-sub', 'Latest 5 hits'));
+      const stList = box(streamCard, 'ga-stream');
+      s.rtStream.slice(0, 5).forEach((hit) => {
+        const row = box(stList, 'ga-stream-row');
+        row.innerHTML =
+          '<span class="ga-ev-tag">' +
+          hit.name +
+          '</span><span class="ga-mono">' +
+          hit.path +
+          '</span><span class="ga-stream-meta">' +
+          hit.meta +
+          '</span><span class="ga-stream-ago">' +
+          hit.ago +
+          '</span>';
+      });
+
+      requestAnimationFrame(() => paintRtBars(rtCv, rtSub));
+    }
+
+    function renderAcquisition() {
+      const totalUsers = sliceSeries('users').curTotal;
+      const rows = channelData.map((ch) => {
+        const users = Math.round(totalUsers * ch.share);
+        const sessionsN = Math.round(users * 1.24);
+        const engaged = Math.round((sessionsN * ch.engRate) / 100);
+        const keyEvents = Math.max(1, Math.round(sessionsN * ch.convRate));
+        return { ...ch, users, sessions: sessionsN, engaged, keyEvents };
+      });
+      const shown = s.channelFilter === 'All' ? rows : rows.filter((r) => r.id === s.channelFilter);
+      const sumSessions = shown.reduce((a, r) => a + r.sessions, 0);
+      const sumEngaged = shown.reduce((a, r) => a + r.engaged, 0);
+      const avgEngRate = sumSessions ? (sumEngaged / sumSessions) * 100 : 0;
+      const sumConv = shown.reduce((a, r) => a + r.keyEvents, 0);
+
+      const strip = box(main, 'ga-stat-strip');
+      for (const [lbl, val, sub] of [
+        ['Sessions', fmtInt(sumSessions), s.channelFilter === 'All' ? 'All channels' : s.channelFilter],
+        ['Engaged sessions', fmtInt(sumEngaged), 'Last ' + s.days + ' days'],
+        ['Engagement rate', avgEngRate.toFixed(1) + '%', 'Active interaction'],
+        ['Key events', fmtInt(sumConv), 'Inquiries & views']
+      ]) {
+        const c = box(strip, 'ga-card ga-stat');
+        c.innerHTML = '<span>' + lbl + '</span><strong>' + val + '</strong><small>' + sub + '</small>';
+      }
+
+      const mixCard = box(main, 'ga-card ga-table-card');
+      const mixHead = box(mixCard, 'ga-card-head');
+      mixHead.append(el('b', '', 'Session primary channel group'));
+      const chips = box(mixHead, 'ga-chip-row');
+      for (const name of ['All', ...channelData.map((c) => c.id)]) {
+        const b = el('button', 'ga-chip' + (s.channelFilter === name ? ' is-on' : ''), name);
+        b.type = 'button';
+        b.onclick = () => {
+          s.channelFilter = name;
+          renderView();
+        };
+        chips.append(b);
+      }
+
+      const light = isLight();
+      const stack = box(mixCard, 'ga-stack is-tall');
+      rows.forEach((r) => {
+        const seg = el('i');
+        seg.style.width = (r.share * 100).toFixed(1) + '%';
+        seg.style.background = light ? r.color : r.darkColor;
+        seg.style.opacity = s.channelFilter === 'All' || s.channelFilter === r.id ? '1' : '0.24';
+        seg.title = r.id + ' (' + Math.round(r.share * 100) + '%)';
+        stack.append(seg);
+      });
+
+      const tblWrap = box(mixCard, 'ga-tbl-wrap');
+      const table = el('table', 'ga-table');
+      table.innerHTML =
+        '<thead><tr><th>Channel group</th><th class="num">Users</th><th class="num">Sessions</th><th class="num">Engaged</th><th class="num">Eng. rate</th><th class="num">Avg. time</th><th class="num">Key events</th></tr></thead>';
+      const tbody = el('tbody');
+      rows.forEach((r) => {
+        const tr = el('tr', s.channelFilter === r.id ? 'is-sel' : '');
+        tr.innerHTML =
+          '<td><span class="ga-ch-cell"><i style="background:' +
+          (light ? r.color : r.darkColor) +
+          '"></i>' +
+          r.id +
+          '</span></td><td class="num">' +
+          fmtInt(r.users) +
+          '</td><td class="num">' +
+          fmtInt(r.sessions) +
+          '</td><td class="num">' +
+          fmtInt(r.engaged) +
+          '</td><td class="num">' +
+          r.engRate.toFixed(1) +
+          '%</td><td class="num">' +
+          fmtTime(r.avgSec) +
+          '</td><td class="num"><strong>' +
+          fmtInt(r.keyEvents) +
+          '</strong></td>';
+        tr.onclick = () => {
+          s.channelFilter = s.channelFilter === r.id ? 'All' : r.id;
+          renderView();
+        };
+        tbody.append(tr);
+      });
+      table.append(tbody);
+      tblWrap.append(table);
+    }
+
+    function renderPages() {
+      const totalViews = Math.round(sliceSeries('events').curTotal * 0.54);
+      const totalUsers = sliceSeries('users').curTotal;
+
+      const card = box(main, 'ga-card ga-table-card');
+      const head = box(card, 'ga-card-head ga-pg-head');
+      const search = el('input', 'ga-search');
+      search.type = 'search';
+      search.placeholder = 'Filter page path or title…';
+      search.setAttribute('aria-label', 'Filter pages');
+      search.value = s.pageQuery;
+      search.oninput = () => {
+        s.pageQuery = search.value;
+        renderPagesTable();
+      };
+      const catRow = box(head, 'ga-chip-row');
+      for (const cat of ['All', 'Portfolio', 'Interactive']) {
+        const b = el('button', 'ga-chip' + (s.pageCat === cat ? ' is-on' : ''), cat);
+        b.type = 'button';
+        b.onclick = () => {
+          s.pageCat = cat;
+          renderView();
+        };
+        catRow.append(b);
+      }
+      head.prepend(search);
+
+      const tblWrap = box(card, 'ga-tbl-wrap');
+      const detailBar = box(card, 'ga-pg-detail');
+
+      function renderPagesTable() {
+        const qStr = s.pageQuery.trim().toLowerCase();
+        const computed = pageBase
+          .filter((p) => (s.pageCat === 'All' || p.cat === s.pageCat))
+          .filter((p) => !qStr || p.path.toLowerCase().includes(qStr) || p.title.toLowerCase().includes(qStr))
+          .map((p) => {
+            const views = Math.round(totalViews * p.share);
+            const users = Math.round(totalUsers * p.share * 1.12);
+            const keyEvents = Math.max(1, Math.round(users * p.conv));
+            return { ...p, views, users, keyEvents };
+          });
+
+        computed.sort((a, b) => {
+          const av = a[s.pageSort];
+          const bv = b[s.pageSort];
+          if (typeof av === 'string') return av.localeCompare(bv) * s.pageDir;
+          return (av - bv) * s.pageDir;
+        });
+
+        const maxViews = Math.max(...computed.map((p) => p.views), 1);
+        tblWrap.replaceChildren();
+        const table = el('table', 'ga-table');
+        const thead = el('thead');
+        const htr = el('tr');
+        const cols = [
+          ['path', 'Page path & title', false],
+          ['views', 'Views', true],
+          ['users', 'Users', true],
+          ['engSec', 'Avg. time', true],
+          ['bounce', 'Bounce', true],
+          ['keyEvents', 'Key events', true]
+        ];
+        cols.forEach(([key, lbl, num]) => {
+          const th = el('th', num ? 'num' : '');
+          const sb = el('button', 'ga-th-btn' + (s.pageSort === key ? ' is-sort' : ''));
+          sb.type = 'button';
+          sb.textContent = lbl + (s.pageSort === key ? (s.pageDir < 0 ? ' ↓' : ' ↑') : '');
+          sb.onclick = () => {
+            if (s.pageSort === key) s.pageDir *= -1;
+            else {
+              s.pageSort = key;
+              s.pageDir = key === 'path' ? 1 : -1;
+            }
+            renderPagesTable();
+          };
+          th.append(sb);
+          htr.append(th);
+        });
+        thead.append(htr);
+        table.append(thead);
+
+        const tbody = el('tbody');
+        if (!computed.length) {
+          const tr = el('tr');
+          tr.innerHTML = '<td colspan="6" class="ga-empty">No pages match "' + qStr.replace(/</g, '&lt;') + '"</td>';
+          tbody.append(tr);
+        } else {
+          computed.forEach((p) => {
+            const tr = el('tr', s.selectedPage === p.path ? 'is-sel' : '');
+            const pct = Math.round((p.views / maxViews) * 100);
+            tr.innerHTML =
+              '<td><div class="ga-pg-cell"><span class="ga-mono">' +
+              p.path +
+              '</span><small>' +
+              p.title +
+              '</small></div></td>' +
+              '<td class="num"><div class="ga-view-cell"><span>' +
+              fmtInt(p.views) +
+              '</span><i style="width:' +
+              pct +
+              '%"></i></div></td>' +
+              '<td class="num">' +
+              fmtInt(p.users) +
+              '</td>' +
+              '<td class="num">' +
+              fmtTime(p.engSec) +
+              '</td>' +
+              '<td class="num">' +
+              p.bounce.toFixed(1) +
+              '%</td>' +
+              '<td class="num"><strong>' +
+              fmtInt(p.keyEvents) +
+              '</strong></td>';
+            tr.onclick = () => {
+              s.selectedPage = p.path;
+              renderPagesTable();
+            };
+            tbody.append(tr);
+          });
+        }
+        table.append(tbody);
+        tblWrap.append(table);
+
+        const picked = computed.find((p) => p.path === s.selectedPage) || computed[0];
+        if (picked) {
+          detailBar.innerHTML =
+            '<span class="ga-mono">' +
+            picked.path +
+            '</span>' +
+            '<span>Top channel: <b>' +
+            picked.topSrc +
+            '</b></span>' +
+            '<span>Avg. scroll depth: <b>' +
+            picked.scroll +
+            '%</b></span>' +
+            '<span>Desktop split: <b>' +
+            picked.desktop +
+            '%</b></span>';
+        } else {
+          detailBar.textContent = 'Select a page row to inspect channel and scroll metrics.';
+        }
+      }
+
+      renderPagesTable();
+    }
+
+    function renderView() {
+      repaintPrimary = noop;
+      repaintRealtime = noop;
+      rtNumEl = null;
+      rtMetaEl = null;
+      main.replaceChildren();
+      main.scrollTop = 0;
+      if (s.view === 'snapshot') renderSnapshot();
+      else if (s.view === 'realtime') renderRealtime();
+      else if (s.view === 'acquisition') renderAcquisition();
+      else renderPages();
+    }
+
+    // Gentle live Realtime heartbeat (zero DOM rebuilds; updates count + repaints tiny 30-bar canvas).
+    let tickStep = 0;
+    const liveTimer = setInterval(() => {
+      if (panel.hidden) return;
+      tickStep += 1;
+      const drift = tickStep % 3 === 0 ? 1 : tickStep % 3 === 1 ? -1 : 0;
+      s.rtTotal = clamp(s.rtTotal + drift, 26, 98);
+      if (tickStep % 4 === 0) {
+        s.rtBars.shift();
+        s.rtBars.push(clamp(3 + ((tickStep * 3) % 5), 1, 14));
+      } else {
+        const last = s.rtBars.length - 1;
+        s.rtBars[last] = clamp(s.rtBars[last] + drift, 1, 16);
+      }
+      if (rtNumEl) rtNumEl.textContent = String(s.rtTotal);
+      repaintRealtime();
+    }, 2600);
+
+    // Repaint canvases immediately on Light/Dark theme switch.
+    const themeObs = new MutationObserver(() => {
+      repaintPrimary();
+      repaintRealtime();
     });
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    // Gate ResizeObserver to actual fullscreen toggles to avoid per-frame animation overhead.
+    let lastBig = panel.classList.contains('big');
+    const resizeObs = new ResizeObserver(() => {
+      const nowBig = panel.classList.contains('big');
+      if (nowBig !== lastBig) {
+        lastBig = nowBig;
+        requestAnimationFrame(() => {
+          repaintPrimary();
+          repaintRealtime();
+        });
+      }
+    });
+    resizeObs.observe(panel);
+
+    setEsc(() => {
+      if (s.view === 'pages' && s.pageQuery) {
+        s.pageQuery = '';
+        renderView();
+        return true;
+      }
+      if (s.view === 'acquisition' && s.channelFilter !== 'All') {
+        s.channelFilter = 'All';
+        renderView();
+        return true;
+      }
+      return false;
+    });
+
+    setCleanup(() => {
+      clearInterval(liveTimer);
+      themeObs.disconnect();
+      resizeObs.disconnect();
+    });
+
+    syncHeader();
+    renderNav();
+    renderView();
   }
   function ads(winCtx) {
     const { viewer } = winCtx;
