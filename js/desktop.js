@@ -30,7 +30,8 @@ function createDesktop(root, apps, onState) {
     'css',
     'js',
     'excel',
-    'analytics'
+    'analytics',
+    'ads'
   ]);
   const trafficMarkup =
     '<div class="su-traffic">' +
@@ -7758,50 +7759,925 @@ function createDesktop(root, apps, onState) {
     renderView();
   }
   function ads(winCtx) {
-    const { viewer } = winCtx;
-    const wrap = box(viewer, 'col'),
-      head = box(wrap, 'bar');
-    head.append(el('b', '', 'Google Ads   /   Search'), el('span', 'dim', 'Draft'));
-    const main = box(wrap, 'sc pad');
-    box(main, 'title', 'Responsive search ad');
-    const both = box(main, 'gridtwo');
-    const data = (sessions.ads ??= [
-      'Same-day bike repairs',
-      'Spoke Workshop',
-      'Book a tune-up online. Bring your bike to our neighborhood workshop.'
-    ]);
-    const form = box(both),
-      preview = box(both, 'frame');
-    box(preview, 'row', 'Sponsored');
-    box(preview, 'mutedx', 'spoke.example  ›  repairs');
-    const h = box(preview),
-      p = box(preview);
-    h.style.cssText =
-      'color:light-dark(#1a0dab,#91b7fe);font-size:19px;line-height:1.3;margin:8px 0;overflow-wrap:anywhere';
-    p.style.cssText = 'font-size:13px;line-height:1.55;overflow-wrap:anywhere';
-    function render() {
-      h.textContent = data.slice(0, 2).filter(Boolean).join('  |  ');
-      p.textContent = data[2];
-    }
-    data.forEach((text, i) => {
-      const key = ['Headline 1', 'Headline 2', 'Description'][i],
-        max = i === 2 ? 90 : 30;
-      const r = box(form, 'row spread', key),
-        count = el('span', 'dim', text.length + '/' + max);
-      r.append(count);
-      const n = el(i === 2 ? 'textarea' : 'input', 'note');
-      if (i !== 2) n.style.minHeight = '32px';
-      n.setAttribute('aria-label', key);
-      n.maxLength = max;
-      n.value = text;
-      form.append(n);
-      n.oninput = () => {
-        data[i] = n.value;
-        count.textContent = n.value.length + '/' + max;
-        render();
+    const { panel, viewer, controls, title, setCleanup, setEsc } = winCtx;
+    const gadsIco = (d) =>
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+      d +
+      '"/></svg>';
+    const gadsMarkSvg =
+      '<svg class="gads-mark" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<path d="M4.2 19.6 11.4 5.2a2.1 2.1 0 0 1 3.7 1.9L7.9 21.5a2.1 2.1 0 0 1-3.7-1.9Z" fill="#FBBC04"/>' +
+      '<path d="M12.6 5.2a2.1 2.1 0 0 1 3.7 0l5.4 10.8a2.1 2.1 0 0 1-3.7 1.9L12.6 7.1a2.1 2.1 0 0 1 0-1.9Z" fill="#4285F4"/>' +
+      '<circle cx="6.2" cy="18.8" r="2.6" fill="#34A853"/>' +
+      '</svg>';
+
+    const dates30 = [
+      'Dec 16', 'Dec 17', 'Dec 18', 'Dec 19', 'Dec 20', 'Dec 21', 'Dec 22', 'Dec 23', 'Dec 24', 'Dec 25',
+      'Dec 26', 'Dec 27', 'Dec 28', 'Dec 29', 'Dec 30', 'Dec 31', 'Jan 1', 'Jan 2', 'Jan 3', 'Jan 4',
+      'Jan 5', 'Jan 6', 'Jan 7', 'Jan 8', 'Jan 9', 'Jan 10', 'Jan 11', 'Jan 12', 'Jan 13', 'Jan 14'
+    ];
+    // Normalized daily demand curve (30 days) scaled live by enabled campaigns & daily budgets.
+    const dayCurve = [
+      0.74, 0.78, 0.82, 0.79, 0.85, 0.71, 0.68, 0.81, 0.86, 0.72,
+      0.83, 0.89, 0.94, 0.91, 0.96, 0.92, 0.84, 0.98, 1.04, 0.97,
+      1.06, 1.12, 1.09, 1.02, 0.99, 1.14, 1.21, 1.16, 1.24, 1.29
+    ];
+
+    const adPresets = {
+      studio: {
+        label: 'Portfolio Studio',
+        h1: 'Creative Design & Code',
+        h2: 'Shafayat Uddin Studio',
+        h3: 'Interactive Web & Brand',
+        d1: 'Design systems, motion-rich websites, and brand craft built for speed and clarity.',
+        d2: 'Explore live case studies and book a product or web sprint directly online.',
+        path1: 'studio',
+        path2: 'work',
+        domain: 'shafaex.com',
+        sitelinks: ['Selected Work', 'Interactive About', 'Contact Studio', 'Brand Systems']
+      },
+      roastery: {
+        label: 'Coffee Roastery',
+        h1: 'Small-Batch Single Origin',
+        h2: 'Roast & Bloom Coffee',
+        h3: 'Roasted Fresh Every Monday',
+        d1: 'Direct-trade espresso and filter beans shipped within 24 hours of roasting.',
+        d2: 'Subscribe for 15% off weekly bags with free doorstep delivery nationwide.',
+        path1: 'coffee',
+        path2: 'roasts',
+        domain: 'roastbloom.example',
+        sitelinks: ['Tasting Packs', 'Espresso Blends', 'Subscriptions', 'Brew Guides']
+      },
+      workshop: {
+        label: 'Bike Workshop',
+        h1: 'Same-Day Bike Repairs',
+        h2: 'Spoke Neighborhood Shop',
+        h3: 'Book a Tune-Up Online',
+        d1: 'Certified mechanics for commuter, road, and gravel bikes. Walk-ins welcome daily.',
+        d2: 'Transparent flat-rate service packages with complimentary safety inspections.',
+        path1: 'repairs',
+        path2: 'tune-up',
+        domain: 'spoke.example',
+        sitelinks: ['Tune-Up Rates', 'Book Service', 'Wheel Building', 'Shop Hours']
+      }
+    };
+
+    function makeDefaultState() {
+      return {
+        view: 'overview',
+        days: 14,
+        primaryMetric: 'clicks',
+        secondaryMetric: 'cost',
+        hoverIdx: -1,
+        campaigns: [
+          { id: 'c1', name: 'Search — Brand & Studio', type: 'Search', enabled: true, budget: 48, cpc: 0.42, ctr: 8.6, cvr: 0.068, roas: 5.4 },
+          { id: 'c2', name: 'PMax — Storefront Launch', type: 'PMax', enabled: true, budget: 62, cpc: 0.56, ctr: 5.2, cvr: 0.054, roas: 4.8 },
+          { id: 'c3', name: 'YouTube — Motion Reel', type: 'Video', enabled: true, budget: 30, cpc: 0.24, ctr: 3.1, cvr: 0.026, roas: 3.4 },
+          { id: 'c4', name: 'Search — Design Systems', type: 'Search', enabled: true, budget: 36, cpc: 0.64, ctr: 6.4, cvr: 0.059, roas: 4.6 },
+          { id: 'c5', name: 'Display — Warm Retargeting', type: 'Display', enabled: false, budget: 22, cpc: 0.19, ctr: 1.8, cvr: 0.029, roas: 3.9 }
+        ],
+        ad: { ...adPresets.studio, preset: 'studio', device: 'desktop', showSitelinks: true },
+        kwQuery: '',
+        kwMatchFilter: 'All',
+        keywords: [
+          { id: 'k1', text: 'creative web designer', match: 'Exact', enabled: true, qs: 9, clicks: 412, ctr: 9.4, cpc: 0.44, conv: 31 },
+          { id: 'k2', text: 'interactive portfolio developer', match: 'Phrase', enabled: true, qs: 9, clicks: 328, ctr: 8.1, cpc: 0.39, conv: 24 },
+          { id: 'k3', text: 'design system consultant', match: 'Phrase', enabled: true, qs: 8, clicks: 246, ctr: 6.8, cpc: 0.62, conv: 17 },
+          { id: 'k4', text: 'motion ui agency', match: 'Broad', enabled: true, qs: 7, clicks: 194, ctr: 4.9, cpc: 0.58, conv: 11 },
+          { id: 'k5', text: 'brand identity studio', match: 'Exact', enabled: true, qs: 8, clicks: 178, ctr: 7.5, cpc: 0.51, conv: 14 },
+          { id: 'k6', text: 'free portfolio templates', match: 'Broad', enabled: false, qs: 4, clicks: 48, ctr: 1.9, cpc: 0.31, conv: 1 }
+        ]
       };
+    }
+
+    const s =
+      sessions.ads && !Array.isArray(sessions.ads) && sessions.ads.campaigns
+        ? sessions.ads
+        : (sessions.ads = makeDefaultState());
+
+    const fmtInt = (n) => Math.round(n).toLocaleString('en-US');
+    const fmtShort = (n) => {
+      if (n >= 100000) return (n / 1000).toFixed(0) + 'K';
+      if (n >= 10000) return (n / 1000).toFixed(1) + 'K';
+      if (n >= 1000) return (n / 1000).toFixed(2).replace(/0$/, '') + 'K';
+      return String(Math.round(n));
+    };
+    const fmtMoney = (n) => '$' + Math.round(n).toLocaleString('en-US');
+    const fmtMoney2 = (n) => '$' + n.toFixed(2);
+    const isLight = () => document.documentElement.dataset.theme === 'light';
+
+    const metricMeta = {
+      clicks: { label: 'Clicks', color: '#1a73e8', dark: '#8ab4f8', fmt: fmtShort, full: fmtInt },
+      impr: { label: 'Impressions', color: '#d93025', dark: '#f28b82', fmt: fmtShort, full: fmtInt },
+      conv: { label: 'Conversions', color: '#e37400', dark: '#fdd663', fmt: fmtInt, full: fmtInt },
+      cost: { label: 'Cost', color: '#188038', dark: '#81c995', fmt: fmtMoney, full: fmtMoney }
+    };
+
+    function computeAccount() {
+      const curve = dayCurve.slice(-s.days);
+      const labels = dates30.slice(-s.days);
+      const scaleDays = curve.reduce((a, b) => a + b, 0);
+      const activeCamps = s.campaigns.filter((c) => c.enabled);
+
+      const campStats = s.campaigns.map((c) => {
+        const spend = c.enabled ? c.budget * scaleDays * 0.94 : 0;
+        const clicks = c.enabled ? spend / c.cpc : 0;
+        const impr = c.enabled ? clicks / (c.ctr / 100) : 0;
+        const conv = c.enabled ? clicks * c.cvr : 0;
+        const rev = spend * c.roas;
+        return { ...c, spend, clicks, impr, conv, rev };
+      });
+
+      const totals = {
+        clicks: campStats.reduce((a, c) => a + c.clicks, 0),
+        impr: campStats.reduce((a, c) => a + c.impr, 0),
+        conv: campStats.reduce((a, c) => a + c.conv, 0),
+        cost: campStats.reduce((a, c) => a + c.spend, 0),
+        rev: campStats.reduce((a, c) => a + c.rev, 0),
+        dailyBudget: activeCamps.reduce((a, c) => a + c.budget, 0)
+      };
+
+      const series = { clicks: [], impr: [], conv: [], cost: [] };
+      const shapes = {
+        clicks: curve.map((f, i) => f * (1 + 0.04 * sin(i * 0.72))),
+        impr: curve.map((f, i) => f * (1 + 0.09 * cos(i * 0.55 + 0.6))),
+        conv: curve.map((f, i) => f * (1 + 0.14 * sin(i * 0.95 - 0.8))),
+        cost: curve.map((f, i) => f * (1 + 0.06 * cos(i * 0.68 - 0.4)))
+      };
+      for (const k of ['clicks', 'impr', 'conv', 'cost']) {
+        const sumS = shapes[k].reduce((a, b) => a + b, 0) || 1;
+        series[k] = shapes[k].map((v) => {
+          const val = (totals[k] * v) / sumS;
+          return k === 'conv' ? Math.max(0, Math.round(val * 10) / 10) : Math.round(val);
+        });
+      }
+
+      const cpc = totals.clicks ? totals.cost / totals.clicks : 0;
+      const ctr = totals.impr ? (totals.clicks / totals.impr) * 100 : 0;
+      const roas = totals.cost ? totals.rev / totals.cost : 0;
+      return { campStats, totals, series, labels, activeCount: activeCamps.length, cpc, ctr, roas };
+    }
+
+    function computeAdStrength(ad) {
+      let score = 15;
+      const hs = [ad.h1, ad.h2, ad.h3].map((x) => x.trim()).filter(Boolean);
+      const ds = [ad.d1, ad.d2].map((x) => x.trim()).filter(Boolean);
+      score += Math.min(3, hs.length) * 14;
+      if (hs.some((h) => h.length >= 16)) score += 10;
+      if (hs.length >= 2 && hs[0].toLowerCase() !== hs[1].toLowerCase()) score += 8;
+      score += Math.min(2, ds.length) * 10;
+      if (ds.some((d) => d.length >= 48)) score += 8;
+      if (ad.showSitelinks) score += 7;
+      score = clamp(score, 12, 100);
+      const label = score >= 85 ? 'Excellent' : score >= 68 ? 'Good' : score >= 45 ? 'Average' : 'Poor';
+      return { score, label };
+    }
+
+    // Header chrome
+    title.innerHTML =
+      '<span class="gads-title-wrap">' +
+      gadsMarkSvg +
+      '<span class="gads-title-app">Google Ads</span>' +
+      '<span class="gads-acct-pill">Shafaex Studio · 482-910-3314</span>' +
+      '</span>';
+
+    const rangeWrap = el('div', 'gads-range-seg');
+    rangeWrap.setAttribute('role', 'group');
+    rangeWrap.setAttribute('aria-label', 'Date range');
+    const rangeBtns = new Map();
+    for (const d of [7, 14, 30]) {
+      const rb = el('button', 'gads-range-btn', d + 'd');
+      rb.type = 'button';
+      rb.title = 'Last ' + d + ' days';
+      rb.setAttribute('aria-label', 'Last ' + d + ' days');
+      rb.onclick = () => {
+        if (s.days === d) return;
+        s.days = d;
+        s.hoverIdx = -1;
+        syncHeader();
+        renderView();
+      };
+      rangeWrap.append(rb);
+      rangeBtns.set(d, rb);
+    }
+
+    const resetBtn = el('button', 'ctl gads-head-btn', 'Reset');
+    resetBtn.type = 'button';
+    resetBtn.title = 'Reset campaigns, budgets and ad copy';
+    resetBtn.onclick = () => {
+      Object.assign(s, makeDefaultState());
+      syncHeader();
+      renderNav();
+      renderView();
+    };
+    controls.append(rangeWrap, resetBtn);
+
+    function syncHeader() {
+      for (const [d, rb] of rangeBtns.entries()) {
+        const on = s.days === d;
+        rb.classList.toggle('is-on', on);
+        press(rb, on);
+      }
+    }
+
+    // Workspace shell: left nav rail + main scrollable report viewport
+    const app = box(viewer, 'gads-app');
+    const navRail = box(app, 'gads-nav');
+    const navList = box(navRail, 'gads-nav-list');
+    const navItems = [
+      { id: 'overview', label: 'Overview', icon: 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z' },
+      { id: 'campaigns', label: 'Campaigns', icon: 'M4 6h16M4 12h16M4 18h10M18 16l2 2-2 2' },
+      { id: 'studio', label: 'Ad studio', icon: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z' },
+      { id: 'keywords', label: 'Keywords', icon: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm10 17-4.35-4.35' }
+    ];
+    const navBtns = new Map();
+    for (const item of navItems) {
+      const b = el('button', 'gads-nav-btn');
+      b.type = 'button';
+      b.title = item.label;
+      b.setAttribute('aria-label', item.label);
+      b.innerHTML = gadsIco(item.icon) + '<span class="gads-nav-lbl">' + item.label + '</span>';
+      b.onclick = () => {
+        if (s.view === item.id) return;
+        s.view = item.id;
+        s.hoverIdx = -1;
+        renderNav();
+        renderView();
+      };
+      navList.append(b);
+      navBtns.set(item.id, b);
+    }
+    const navFoot = box(navRail, 'gads-nav-foot');
+    navFoot.innerHTML =
+      '<div class="gads-opt-head"><span>Optimization</span><strong>92.4%</strong></div>' +
+      '<div class="gads-opt-bar"><i style="width:92.4%"></i></div>';
+
+    const main = box(app, 'gads-main');
+
+    function renderNav() {
+      for (const [id, b] of navBtns.entries()) {
+        const on = s.view === id;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-current', on ? 'page' : 'false');
+      }
+    }
+
+    let repaintChart = noop;
+
+    function paintDualChart(canvas, acct, readoutEl) {
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const cssW = Math.max(260, Math.round(rect.width || 620));
+      const cssH = Math.max(96, Math.round(rect.height || 124));
+      const w = Math.round(cssW * dpr);
+      const h = Math.round(cssH * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      const c = canvas.getContext('2d');
+      c.save();
+      c.scale(dpr, dpr);
+      c.clearRect(0, 0, cssW, cssH);
+
+      const light = isLight();
+      const padL = 42;
+      const padR = 42;
+      const padT = 10;
+      const padB = 22;
+      const plotW = cssW - padL - padR;
+      const plotH = cssH - padT - padB;
+      const k1 = s.primaryMetric;
+      const k2 = s.secondaryMetric;
+      const m1 = metricMeta[k1];
+      const m2 = metricMeta[k2];
+      const v1 = acct.series[k1];
+      const v2 = acct.series[k2];
+      const col1 = light ? m1.color : m1.dark;
+      const col2 = light ? m2.color : m2.dark;
+      const max1 = Math.max(...v1, 1) * 1.15;
+      const max2 = Math.max(...v2, 1) * 1.15;
+      const step = v1.length > 1 ? plotW / (v1.length - 1) : 0;
+      const xOf = (i) => padL + i * step;
+      const y1Of = (v) => padT + plotH - (v / max1) * plotH;
+      const y2Of = (v) => padT + plotH - (v / max2) * plotH;
+
+      const gridColor = light ? 'rgba(60,64,67,0.12)' : 'rgba(232,234,237,0.10)';
+      const axisColor = light ? '#5f6368' : '#9aa0a6';
+
+      c.font = '500 10px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+      c.textBaseline = 'middle';
+      for (let g = 0; g <= 3; g++) {
+        const ratio = g / 3;
+        const y = Math.round(padT + ratio * plotH) + 0.5;
+        c.strokeStyle = gridColor;
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(padL, y);
+        c.lineTo(cssW - padR, y);
+        c.stroke();
+
+        c.fillStyle = axisColor;
+        c.textAlign = 'right';
+        c.fillText(m1.fmt(max1 * (1 - ratio)), padL - 6, y);
+        c.textAlign = 'left';
+        c.fillText(m2.fmt(max2 * (1 - ratio)), cssW - padR + 6, y);
+      }
+
+      // X axis date labels
+      c.textBaseline = 'top';
+      c.fillStyle = axisColor;
+      const ticks = [0, Math.floor((v1.length - 1) / 2), v1.length - 1];
+      ticks.forEach((ti, idx) => {
+        c.textAlign = idx === 0 ? 'left' : idx === 2 ? 'right' : 'center';
+        c.fillText(acct.labels[ti], xOf(ti), padT + plotH + 7);
+      });
+
+      // Area under primary series
+      c.beginPath();
+      v1.forEach((v, i) => {
+        if (i === 0) c.moveTo(xOf(i), y1Of(v));
+        else c.lineTo(xOf(i), y1Of(v));
+      });
+      c.lineTo(xOf(v1.length - 1), padT + plotH);
+      c.lineTo(xOf(0), padT + plotH);
+      c.closePath();
+      const grad = c.createLinearGradient(0, padT, 0, padT + plotH);
+      grad.addColorStop(0, col1 + (light ? '28' : '30'));
+      grad.addColorStop(1, col1 + '02');
+      c.fillStyle = grad;
+      c.fill();
+
+      // Secondary series (crisp dashed line)
+      c.save();
+      c.beginPath();
+      v2.forEach((v, i) => {
+        if (i === 0) c.moveTo(xOf(i), y2Of(v));
+        else c.lineTo(xOf(i), y2Of(v));
+      });
+      c.setLineDash([5, 4]);
+      c.strokeStyle = col2;
+      c.lineWidth = 1.9;
+      c.lineJoin = 'round';
+      c.stroke();
+      c.restore();
+
+      // Primary series (solid bold line)
+      c.beginPath();
+      v1.forEach((v, i) => {
+        if (i === 0) c.moveTo(xOf(i), y1Of(v));
+        else c.lineTo(xOf(i), y1Of(v));
+      });
+      c.strokeStyle = col1;
+      c.lineWidth = 2.3;
+      c.lineJoin = 'round';
+      c.lineCap = 'round';
+      c.stroke();
+
+      // Hover crosshair + dual markers
+      const hi = s.hoverIdx >= 0 && s.hoverIdx < v1.length ? s.hoverIdx : v1.length - 1;
+      const hx = xOf(hi);
+      c.strokeStyle = light ? 'rgba(60,64,67,0.22)' : 'rgba(232,234,237,0.22)';
+      c.lineWidth = 1;
+      c.beginPath();
+      c.moveTo(Math.round(hx) + 0.5, padT);
+      c.lineTo(Math.round(hx) + 0.5, padT + plotH);
+      c.stroke();
+
+      const drawDot = (x, y, fill) => {
+        c.beginPath();
+        c.arc(x, y, 4.3, 0, tau);
+        c.fillStyle = fill;
+        c.fill();
+        c.lineWidth = 2;
+        c.strokeStyle = light ? '#ffffff' : '#20232b';
+        c.stroke();
+      };
+      drawDot(hx, y2Of(v2[hi]), col2);
+      drawDot(hx, y1Of(v1[hi]), col1);
+      c.restore();
+
+      if (readoutEl) {
+        readoutEl.innerHTML =
+          '<span class="gads-rd-date">' +
+          acct.labels[hi] +
+          '</span>' +
+          '<span class="gads-rd-item"><i style="background:' +
+          col1 +
+          '"></i>' +
+          m1.label +
+          ': <strong>' +
+          m1.full(v1[hi]) +
+          '</strong></span>' +
+          '<span class="gads-rd-item"><i style="background:' +
+          col2 +
+          '"></i>' +
+          m2.label +
+          ': <strong>' +
+          m2.full(v2[hi]) +
+          '</strong></span>' +
+          '<span class="gads-rd-roas">ROAS <b>' +
+          acct.roas.toFixed(2) +
+          'x</b> · CTR <b>' +
+          acct.ctr.toFixed(1) +
+          '%</b></span>';
+      }
+    }
+
+    function renderOverview() {
+      const acct = computeAccount();
+      const light = isLight();
+
+      // Classic 4 Google Ads Metric Cards + Dual-Series Chart Card
+      const hero = box(main, 'gads-card gads-hero');
+      const kpis = box(hero, 'gads-kpis');
+      for (const key of ['clicks', 'impr', 'conv', 'cost']) {
+        const meta = metricMeta[key];
+        const col = light ? meta.color : meta.dark;
+        const isPrimary = s.primaryMetric === key;
+        const isSecondary = s.secondaryMetric === key;
+        const btn = el('button', 'gads-kpi' + (isPrimary ? ' is-p1' : isSecondary ? ' is-p2' : ''));
+        btn.type = 'button';
+        btn.style.setProperty('--kcol', col);
+        btn.innerHTML =
+          '<span class="gads-kpi-top"><span class="gads-kpi-lbl">' +
+          meta.label +
+          '</span>' +
+          (isPrimary
+            ? '<span class="gads-kpi-tag">Line 1</span>'
+            : isSecondary
+              ? '<span class="gads-kpi-tag is-dash">Line 2</span>'
+              : '') +
+          '</span><strong class="gads-kpi-val">' +
+          meta.fmt(acct.totals[key]) +
+          '</strong>';
+        btn.onclick = () => {
+          if (s.primaryMetric === key) return;
+          if (s.secondaryMetric === key) {
+            s.secondaryMetric = s.primaryMetric;
+            s.primaryMetric = key;
+          } else {
+            s.secondaryMetric = s.primaryMetric;
+            s.primaryMetric = key;
+          }
+          renderView();
+        };
+        kpis.append(btn);
+      }
+
+      const readBar = box(hero, 'gads-readout');
+      const chartWrap = box(hero, 'gads-chart-wrap');
+      const cv = el('canvas', 'gads-chart-cv');
+      chartWrap.append(cv);
+      const paint = () => paintDualChart(cv, acct, readBar);
+      repaintChart = paint;
+
+      cv.onpointermove = (e) => {
+        const rect = cv.getBoundingClientRect();
+        const padL = 42;
+        const padR = 42;
+        const plotW = Math.max(1, rect.width - padL - padR);
+        const rel = clamp((e.clientX - rect.left - padL) / plotW, 0, 1);
+        const idx = Math.round(rel * (acct.labels.length - 1));
+        if (idx !== s.hoverIdx) {
+          s.hoverIdx = idx;
+          paint();
+        }
+      };
+      cv.onpointerleave = () => {
+        if (s.hoverIdx !== -1) {
+          s.hoverIdx = -1;
+          paint();
+        }
+      };
+
+      // Quick Campaigns Card below chart
+      const campCard = box(main, 'gads-card gads-quick-card');
+      const cHead = box(campCard, 'gads-card-head');
+      cHead.append(
+        el('b', '', 'Active campaigns (' + acct.activeCount + '/' + s.campaigns.length + ')'),
+        el('span', 'gads-card-sub', fmtMoney(acct.totals.dailyBudget) + '/day budget · Avg. CPC ' + fmtMoney2(acct.cpc))
+      );
+      const manageBtn = el('button', 'gads-link-btn', 'Manage all →');
+      manageBtn.type = 'button';
+      manageBtn.onclick = () => {
+        s.view = 'campaigns';
+        renderNav();
+        renderView();
+      };
+      cHead.append(manageBtn);
+
+      const qList = box(campCard, 'gads-quick-list');
+      acct.campStats.slice(0, 3).forEach((c) => {
+        const row = box(qList, 'gads-qrow' + (c.enabled ? '' : ' is-paused'));
+        const tog = el('button', 'gads-status-btn' + (c.enabled ? ' is-on' : ''));
+        tog.type = 'button';
+        tog.title = c.enabled ? 'Pause campaign' : 'Enable campaign';
+        tog.innerHTML = '<i></i>' + (c.enabled ? 'Enabled' : 'Paused');
+        tog.onclick = () => {
+          const orig = s.campaigns.find((x) => x.id === c.id);
+          if (orig) orig.enabled = !orig.enabled;
+          renderView();
+        };
+        row.append(
+          tog,
+          el('span', 'gads-cname', c.name),
+          el('span', 'gads-type-pill', c.type),
+          el('span', 'gads-qnum', fmtMoney(c.budget) + '/d'),
+          el('strong', 'gads-qroas', c.enabled ? c.roas.toFixed(1) + 'x ROAS' : '—')
+        );
+      });
+
+      requestAnimationFrame(paint);
+    }
+
+    function renderCampaigns() {
+      const acct = computeAccount();
+
+      const strip = box(main, 'gads-stat-strip');
+      for (const [lbl, val, sub] of [
+        ['Active campaigns', acct.activeCount + ' of ' + s.campaigns.length, 'Live delivery'],
+        ['Daily budget', fmtMoney(acct.totals.dailyBudget) + '/day', 'Click +/- to adjust'],
+        ['Blended CPC', fmtMoney2(acct.cpc), 'CTR ' + acct.ctr.toFixed(1) + '%'],
+        ['Blended ROAS', acct.roas.toFixed(2) + 'x', fmtInt(acct.totals.conv) + ' conversions']
+      ]) {
+        const c = box(strip, 'gads-card gads-stat');
+        c.innerHTML = '<span>' + lbl + '</span><strong>' + val + '</strong><small>' + sub + '</small>';
+      }
+
+      const card = box(main, 'gads-card gads-table-card');
+      const head = box(card, 'gads-card-head');
+      head.append(el('b', '', 'Campaigns'), el('span', 'gads-card-sub', 'Toggle status or adjust daily budgets live'));
+
+      const tblWrap = box(card, 'gads-tbl-wrap');
+      const table = el('table', 'gads-table');
+      table.innerHTML =
+        '<thead><tr><th>Status</th><th>Campaign</th><th>Type</th><th class="num">Budget / day</th><th class="num">Clicks</th><th class="num">Avg. CPC</th><th class="num">Conv.</th><th class="num">ROAS</th></tr></thead>';
+      const tbody = el('tbody');
+
+      acct.campStats.forEach((c) => {
+        const orig = s.campaigns.find((x) => x.id === c.id);
+        const tr = el('tr', c.enabled ? '' : 'is-paused');
+
+        const tdSt = el('td');
+        const tog = el('button', 'gads-status-btn' + (c.enabled ? ' is-on' : ''));
+        tog.type = 'button';
+        tog.innerHTML = '<i></i>' + (c.enabled ? 'Enabled' : 'Paused');
+        tog.onclick = () => {
+          orig.enabled = !orig.enabled;
+          renderView();
+        };
+        tdSt.append(tog);
+
+        const tdName = el('td');
+        tdName.append(el('span', 'gads-cname', c.name));
+
+        const tdType = el('td');
+        tdType.append(el('span', 'gads-type-pill', c.type));
+
+        const tdBud = el('td', 'num');
+        const stepWrap = el('div', 'gads-stepper');
+        const minus = el('button', 'gads-step-btn', '−');
+        minus.type = 'button';
+        minus.setAttribute('aria-label', 'Decrease budget for ' + c.name);
+        minus.onclick = () => {
+          orig.budget = clamp(orig.budget - 5, 10, 200);
+          renderView();
+        };
+        const valSpan = el('span', '', fmtMoney(c.budget));
+        const plus = el('button', 'gads-step-btn', '+');
+        plus.type = 'button';
+        plus.setAttribute('aria-label', 'Increase budget for ' + c.name);
+        plus.onclick = () => {
+          orig.budget = clamp(orig.budget + 5, 10, 200);
+          renderView();
+        };
+        stepWrap.append(minus, valSpan, plus);
+        tdBud.append(stepWrap);
+
+        const tdClicks = el('td', 'num', c.enabled ? fmtInt(c.clicks) : '0');
+        const tdCpc = el('td', 'num', c.enabled ? fmtMoney2(c.cpc) : '—');
+        const tdConv = el('td', 'num', c.enabled ? fmtInt(c.conv) : '0');
+        const tdRoas = el('td', 'num');
+        tdRoas.innerHTML = c.enabled ? '<strong class="gads-roas-hi">' + c.roas.toFixed(1) + 'x</strong>' : '—';
+
+        tr.append(tdSt, tdName, tdType, tdBud, tdClicks, tdCpc, tdConv, tdRoas);
+        tbody.append(tr);
+      });
+
+      table.append(tbody);
+      tblWrap.append(table);
+    }
+
+    function renderStudio() {
+      const ad = s.ad;
+      const topBar = box(main, 'gads-card gads-studio-bar');
+      const leftB = box(topBar, 'gads-studio-left');
+      leftB.append(el('b', '', 'Responsive search ad'));
+      const presetRow = box(leftB, 'gads-chip-row');
+      for (const [key, preset] of Object.entries(adPresets)) {
+        const b = el('button', 'gads-chip' + (ad.preset === key ? ' is-on' : ''), preset.label);
+        b.type = 'button';
+        b.onclick = () => {
+          Object.assign(ad, preset, { preset: key });
+          renderView();
+        };
+        presetRow.append(b);
+      }
+
+      const rightB = box(topBar, 'gads-studio-right');
+      const slBtn = el('button', 'gads-chip' + (ad.showSitelinks ? ' is-on' : ''), 'Sitelinks');
+      slBtn.type = 'button';
+      slBtn.onclick = () => {
+        ad.showSitelinks = !ad.showSitelinks;
+        renderView();
+      };
+      const devSeg = box(rightB, 'gads-seg');
+      for (const [id, lbl] of [
+        ['desktop', 'Desktop'],
+        ['mobile', 'Mobile']
+      ]) {
+        const b = el('button', 'gads-seg-btn' + (ad.device === id ? ' is-on' : ''), lbl);
+        b.type = 'button';
+        b.onclick = () => {
+          if (ad.device === id) return;
+          ad.device = id;
+          renderView();
+        };
+        devSeg.append(b);
+      }
+      rightB.prepend(slBtn);
+
+      const grid = box(main, 'gads-studio-grid');
+      const formCard = box(grid, 'gads-card gads-form-card');
+      const prevCol = box(grid, 'gads-prev-col');
+
+      // Strength Meter Card
+      const strCard = box(prevCol, 'gads-card gads-str-card');
+      const strRing = el('div', 'gads-ring');
+      const strMeta = box(strCard, 'gads-str-meta');
+      const strLbl = el('strong', '', '');
+      const strHint = el('span', '', '');
+      strMeta.append(el('small', '', 'Ad strength'), strLbl, strHint);
+      strCard.prepend(strRing);
+
+      // Live Google Search SERP Preview Card
+      const serpCard = box(prevCol, 'gads-card gads-serp-card' + (ad.device === 'mobile' ? ' is-mobile' : ''));
+      const serpInner = box(serpCard, 'gads-serp-inner');
+
+      function updatePreview() {
+        const { score, label } = computeAdStrength(ad);
+        const circ = 2 * Math.PI * 16;
+        const dash = ((score / 100) * circ).toFixed(1);
+        const ringCol =
+          score >= 85 ? 'var(--gads-green)' : score >= 68 ? 'var(--gads-blue)' : score >= 45 ? 'var(--gads-amber)' : 'var(--gads-red)';
+        strRing.innerHTML =
+          '<svg viewBox="0 0 40 40" aria-hidden="true">' +
+          '<circle class="gads-ring-bg" cx="20" cy="20" r="16"/>' +
+          '<circle class="gads-ring-fg" cx="20" cy="20" r="16" style="stroke:' +
+          ringCol +
+          ';stroke-dasharray:' +
+          dash +
+          ' ' +
+          circ.toFixed(1) +
+          '"/>' +
+          '</svg><span>' +
+          score +
+          '</span>';
+        strLbl.textContent = label;
+        strLbl.style.color = ringCol;
+        strHint.textContent =
+          score >= 85
+            ? 'Strong headlines, clear copy & sitelinks'
+            : 'Add unique headlines & fuller descriptions';
+
+        const heads = [ad.h1, ad.h2, ad.h3].map((x) => x.trim()).filter(Boolean);
+        const descs = [ad.d1, ad.d2].map((x) => x.trim()).filter(Boolean);
+        const pathTail = [ad.path1, ad.path2].map((x) => x.trim()).filter(Boolean).join(' › ');
+
+        serpInner.replaceChildren();
+        serpInner.append(el('div', 'gads-spons', 'Sponsored'));
+
+        const siteRow = box(serpInner, 'gads-serp-site');
+        siteRow.innerHTML =
+          '<span class="gads-serp-fav">' +
+          (ad.domain[0] || 'S').toUpperCase() +
+          '</span><div class="gads-serp-url"><b>' +
+          ad.domain +
+          '</b><span>https://' +
+          ad.domain +
+          (pathTail ? ' › ' + pathTail : '') +
+          '</span></div>';
+
+        const hEl = el('div', 'gads-serp-h', heads.join(' | ') || 'Add a headline to preview');
+        const dEl = el('p', 'gads-serp-d', descs.join(' ') || 'Add ad description text.');
+        serpInner.append(hEl, dEl);
+
+        if (ad.showSitelinks && ad.sitelinks?.length) {
+          const slWrap = box(serpInner, 'gads-serp-sl');
+          ad.sitelinks.forEach((txt) => {
+            slWrap.append(el('span', 'gads-sl-link', txt));
+          });
+        }
+      }
+
+      const fields = [
+        ['h1', 'Headline 1', 30, false],
+        ['h2', 'Headline 2', 30, false],
+        ['h3', 'Headline 3', 30, false],
+        ['d1', 'Description 1', 90, true],
+        ['d2', 'Description 2', 90, true]
+      ];
+      fields.forEach(([key, lbl, max, isArea]) => {
+        const fld = box(formCard, 'gads-field');
+        const r = box(fld, 'gads-field-head');
+        const count = el('span', 'gads-count', ad[key].length + '/' + max);
+        r.append(el('label', '', lbl), count);
+        const inp = el(isArea ? 'textarea' : 'input', isArea ? 'gads-textarea' : 'gads-input');
+        inp.setAttribute('aria-label', lbl);
+        inp.maxLength = max;
+        inp.value = ad[key];
+        if (isArea) inp.rows = 2;
+        inp.oninput = () => {
+          ad[key] = inp.value;
+          count.textContent = inp.value.length + '/' + max;
+          updatePreview();
+        };
+        fld.append(inp);
+      });
+
+      updatePreview();
+    }
+
+    function renderKeywords() {
+      const card = box(main, 'gads-card gads-table-card');
+      const head = box(card, 'gads-card-head gads-kw-head');
+
+      const search = el('input', 'gads-input gads-kw-search');
+      search.type = 'search';
+      search.placeholder = 'Filter keywords…';
+      search.setAttribute('aria-label', 'Filter keywords');
+      search.value = s.kwQuery;
+      search.oninput = () => {
+        s.kwQuery = search.value;
+        renderKwRows();
+      };
+
+      const chips = box(head, 'gads-chip-row');
+      for (const m of ['All', 'Exact', 'Phrase', 'Broad']) {
+        const b = el('button', 'gads-chip' + (s.kwMatchFilter === m ? ' is-on' : ''), m);
+        b.type = 'button';
+        b.onclick = () => {
+          s.kwMatchFilter = m;
+          renderView();
+        };
+        chips.append(b);
+      }
+      head.prepend(search);
+
+      // Interactive "+ Add keyword" row
+      const addForm = el('form', 'gads-kw-add');
+      const addInput = el('input', 'gads-input gads-kw-new');
+      addInput.type = 'text';
+      addInput.placeholder = 'Add keyword (e.g. macos ui design)…';
+      addInput.setAttribute('aria-label', 'New keyword');
+      const addBtn = el('button', 'gads-add-btn', '+ Add keyword');
+      addBtn.type = 'submit';
+      addForm.append(addInput, addBtn);
+      addForm.onsubmit = (e) => {
+        e.preventDefault();
+        const txt = addInput.value.trim().toLowerCase();
+        if (!txt) return;
+        s.keywords.unshift({
+          id: 'k' + Date.now(),
+          text: txt,
+          match: s.kwMatchFilter === 'All' ? 'Phrase' : s.kwMatchFilter,
+          enabled: true,
+          qs: 8,
+          clicks: 84,
+          ctr: 6.9,
+          cpc: 0.48,
+          conv: 6
+        });
+        addInput.value = '';
+        renderKwRows();
+      };
+      card.append(addForm);
+
+      const tblWrap = box(card, 'gads-tbl-wrap');
+      const formatKw = (text, match) =>
+        match === 'Exact' ? '[' + text + ']' : match === 'Phrase' ? '"' + text + '"' : text;
+      const matchCycle = { Exact: 'Phrase', Phrase: 'Broad', Broad: 'Exact' };
+
+      function renderKwRows() {
+        const qStr = s.kwQuery.trim().toLowerCase();
+        const rows = s.keywords.filter(
+          (k) => (s.kwMatchFilter === 'All' || k.match === s.kwMatchFilter) && (!qStr || k.text.includes(qStr))
+        );
+        tblWrap.replaceChildren();
+        const table = el('table', 'gads-table');
+        table.innerHTML =
+          '<thead><tr><th>Status</th><th>Keyword</th><th>Match</th><th class="num">Quality</th><th class="num">Clicks</th><th class="num">CTR</th><th class="num">Avg. CPC</th><th class="num">Conv.</th></tr></thead>';
+        const tbody = el('tbody');
+        if (!rows.length) {
+          const tr = el('tr');
+          tr.innerHTML = '<td colspan="8" class="gads-empty">No keywords match your filter.</td>';
+          tbody.append(tr);
+        } else {
+          rows.forEach((k) => {
+            const tr = el('tr', k.enabled ? '' : 'is-paused');
+
+            const tdSt = el('td');
+            const tog = el('button', 'gads-status-btn' + (k.enabled ? ' is-on' : ''));
+            tog.type = 'button';
+            tog.innerHTML = '<i></i>' + (k.enabled ? 'Eligible' : 'Paused');
+            tog.onclick = () => {
+              k.enabled = !k.enabled;
+              renderKwRows();
+            };
+            tdSt.append(tog);
+
+            const tdKw = el('td');
+            tdKw.append(el('span', 'gads-mono', formatKw(k.text, k.match)));
+
+            const tdMatch = el('td');
+            const mBtn = el('button', 'gads-type-pill is-btn', k.match);
+            mBtn.type = 'button';
+            mBtn.title = 'Click to cycle match type';
+            mBtn.onclick = () => {
+              k.match = matchCycle[k.match];
+              renderKwRows();
+            };
+            tdMatch.append(mBtn);
+
+            const tdQs = el('td', 'num');
+            const qsCls = k.qs >= 8 ? 'is-hi' : k.qs >= 6 ? 'is-mid' : 'is-lo';
+            tdQs.innerHTML = '<span class="gads-qs ' + qsCls + '">' + k.qs + '/10</span>';
+
+            tr.append(
+              tdSt,
+              tdKw,
+              tdMatch,
+              tdQs,
+              el('td', 'num', fmtInt(k.clicks)),
+              el('td', 'num', k.ctr.toFixed(1) + '%'),
+              el('td', 'num', fmtMoney2(k.cpc)),
+              el('td', 'num', String(k.conv))
+            );
+            tbody.append(tr);
+          });
+        }
+        table.append(tbody);
+        tblWrap.append(table);
+      }
+
+      renderKwRows();
+    }
+
+    function renderView() {
+      repaintChart = noop;
+      main.replaceChildren();
+      main.scrollTop = 0;
+      if (s.view === 'overview') renderOverview();
+      else if (s.view === 'campaigns') renderCampaigns();
+      else if (s.view === 'studio') renderStudio();
+      else renderKeywords();
+    }
+
+    const themeObs = new MutationObserver(() => {
+      if (s.view === 'overview') renderView();
     });
-    render();
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    let lastBig = panel.classList.contains('big');
+    const resizeObs = new ResizeObserver(() => {
+      const nowBig = panel.classList.contains('big');
+      if (nowBig !== lastBig) {
+        lastBig = nowBig;
+        requestAnimationFrame(() => repaintChart());
+      }
+    });
+    resizeObs.observe(panel);
+
+    setEsc(() => {
+      if (s.view === 'keywords' && (s.kwQuery || s.kwMatchFilter !== 'All')) {
+        s.kwQuery = '';
+        s.kwMatchFilter = 'All';
+        renderView();
+        return true;
+      }
+      return false;
+    });
+
+    setCleanup(() => {
+      themeObs.disconnect();
+      resizeObs.disconnect();
+    });
+
+    syncHeader();
+    renderNav();
+    renderView();
   }
   function meta(winCtx) {
     const { viewer } = winCtx;
