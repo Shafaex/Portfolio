@@ -34,14 +34,26 @@ const siteOrigin = new URL(find('link[rel="canonical"]').href).origin;
 function updatePageMeta(route) {
   const meta = pageMeta[route];
   const url = siteOrigin + paths[route];
+  const imageUrl = siteOrigin + '/assets/img/' + (meta.image || 'brand/og-preview.png');
+  const imageAlt = meta.alt || 'Shafayat Uddin - Building and sharing the journey.';
   document.title = meta.title;
   find('link[rel="canonical"]').href = url;
   find('meta[name="description"]').content = meta.description;
   find('meta[property="og:title"]').content = meta.title;
   find('meta[property="og:description"]').content = meta.description;
   find('meta[property="og:url"]').content = url;
-  find('meta[property="og:image"]').content = siteOrigin + '/assets/img/' + (meta.image || 'brand/about.webp');
-  find('meta[property="og:image:alt"]').content = meta.alt || 'Shafayat Uddin';
+  find('meta[property="og:image"]').content = imageUrl;
+  const ogSec = find('meta[property="og:image:secure_url"]');
+  if (ogSec) ogSec.content = imageUrl;
+  find('meta[property="og:image:alt"]').content = imageAlt;
+  const twTitle = find('meta[name="twitter:title"]');
+  if (twTitle) twTitle.content = meta.title;
+  const twDesc = find('meta[name="twitter:description"]');
+  if (twDesc) twDesc.content = meta.description;
+  const twImg = find('meta[name="twitter:image"]');
+  if (twImg) twImg.content = imageUrl;
+  const twAlt = find('meta[name="twitter:image:alt"]');
+  if (twAlt) twAlt.content = imageAlt;
 }
 
 const homePage = find('#view-home');

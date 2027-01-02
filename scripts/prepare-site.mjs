@@ -29,7 +29,7 @@ function include(folder, pattern) {
   }
 }
 
-include('assets/img/brand', /^(?:favicon\.png|profile\.webp|about\.webp|contact-qr\.png)$/);
+include('assets/img/brand', /^(?:favicon\.png|profile\.webp|about\.webp|contact-qr\.png|og-preview\.png)$/);
 include('assets/img/skills', /^(?:html|css|js|ils|ps)\.webp$|^final-cut-pro\.png$/);
 include('assets/img/brochure', /^project-brochure-\d+\.jpg$/);
 include('assets/img/home', /^\d+(-preview)?\.webp$/);
@@ -60,10 +60,13 @@ const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
 for (const [route, meta] of Object.entries(pages)) {
   const home = route === 'home';
   const url = origin + (home ? '/' : '/' + route);
+  const imageUrl = origin + '/assets/img/' + (meta.image || 'brand/og-preview.png');
+  const imageAlt = meta.alt || 'Shafayat Uddin - Building and sharing the journey.';
   const fields = {
     description: meta.description, 'og:title': meta.title, 'og:description': meta.description,
-    'og:url': url, 'og:image': origin + '/assets/img/' + (meta.image || 'brand/about.webp'),
-    'og:image:alt': meta.alt || 'Shafayat Uddin'
+    'og:url': url, 'og:image': imageUrl, 'og:image:secure_url': imageUrl, 'og:image:alt': imageAlt,
+    'twitter:title': meta.title, 'twitter:description': meta.description,
+    'twitter:image': imageUrl, 'twitter:image:alt': imageAlt
   };
   const html = template
     .replace(/<title>.*?<\/title>/, '<title>' + escape(meta.title) + '</title>')
