@@ -31,7 +31,8 @@ function createDesktop(root, apps, onState) {
     'js',
     'excel',
     'analytics',
-    'ads'
+    'ads',
+    'meta'
   ]);
   const trafficMarkup =
     '<div class="su-traffic">' +
@@ -8680,69 +8681,946 @@ function createDesktop(root, apps, onState) {
     renderView();
   }
   function meta(winCtx) {
-    const { viewer } = winCtx;
-    const wrap = box(viewer, 'col'),
-      head = box(wrap, 'bar');
-    head.append(el('b', '', 'Meta Business Suite   /   Studio Clay'), el('span', 'dim', 'Draft'));
-    const body = box(wrap, 'sc pad'),
-      grid = box(body, 'gridtwo'),
-      form = box(grid),
-      preview = box(grid, 'frame');
-    const s = (sessions.meta ??= {
-      caption: 'Out of the kiln this morning. Our speckled mugs are back in the studio.',
-      tone: 0
-    });
-    box(form, 'title', 'Create post');
-    const nav = box(form, 'row');
-    box(form, 'row', 'Post text');
-    const text = el('textarea', 'note');
-    text.value = s.caption;
-    text.setAttribute('aria-label', 'Post text');
-    form.append(text);
-    const label = box(preview, 'row', 'Studio Clay'),
-      img = surface(560, 460),
-      c = img.getContext('2d'),
-      caption = box(preview);
-    img.style.cssText = 'width:100%;display:block;margin:7px 0';
-    caption.style.overflowWrap = 'anywhere';
-    tabs(nav, ['Instagram', 'Facebook'], 'Instagram', (k) => {
-      label.textContent = k === 'Instagram' ? 'studioclay' : 'Studio Clay';
-      if (k === 'Instagram') preview.insertBefore(img, caption);
-      else preview.append(img);
-    });
-    function paint(tone) {
-      const r = seed(71);
-      paintRect(c, 0, 0, 560, 460, gradient(c, 0, 0, 550, 400, '#d8b399', '#ffeece', '#986755'));
-      path(c, 'M0 270L560 84V460H0Z', '#dda97f');
+    const { panel, viewer, controls, title, setCleanup, setEsc } = winCtx;
+    const mbsIco = (d) =>
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+      d +
+      '"/></svg>';
+    const metaMarkSvg =
+      '<svg class="mbs-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+      '<path d="M5.2 16.5c-1.8 0-3-1.4-3-3.6 0-3.2 2.2-6.4 4.8-6.4 2 0 3.4 1.6 5 4.4 1.6-2.8 3-4.4 5-4.4 2.6 0 4.8 3.2 4.8 6.4 0 2.2-1.2 3.6-3 3.6-1.9 0-3.3-1.5-5.2-4.6l-1.6-2.6-1.6 2.6c-1.9 3.1-3.3 4.6-5.2 4.6Z" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</svg>';
+
+    const studioPalettes = {
+      Terracotta: {
+        bg: ['#d8b399', '#ffeece', '#986755'],
+        table: '#dda97f',
+        mug: ['#7a2d1b', '#ec8655', '#b34626'],
+        inside: '#4f281e',
+        speckle: '#3f211978',
+        swatch: '#c85a32'
+      },
+      Sage: {
+        bg: ['#c7d2c0', '#eef3e7', '#8fa189'],
+        table: '#b9c6b1',
+        mug: ['#3b4e39', '#b8c491', '#506048'],
+        inside: '#2b3929',
+        speckle: '#24302266',
+        swatch: '#6b8562'
+      },
+      Cobalt: {
+        bg: ['#b8c7dd', '#eaf1fa', '#7f93b2'],
+        table: '#a3b5cf',
+        mug: ['#1b3564', '#6d99e3', '#2b4f94'],
+        inside: '#142442',
+        speckle: '#0e1d3666',
+        swatch: '#2d5ab0'
+      },
+      Sandstone: {
+        bg: ['#ddd5ca', '#faf6f0', '#b4a89a'],
+        table: '#cec3b5',
+        mug: ['#7d6f61', '#ebe2d5', '#a99b8c'],
+        inside: '#574d43',
+        speckle: '#4b403455',
+        swatch: '#b8a895'
+      }
+    };
+
+    function paintStudioArt(canvas, tone) {
+      const p = studioPalettes[tone] || studioPalettes.Terracotta;
+      const c = canvas.getContext('2d');
+      const r = seed(71 + tone.length * 13);
+      c.clearRect(0, 0, 560, 420);
+      paintRect(c, 0, 0, 560, 420, gradient(c, 0, 0, 550, 380, ...p.bg));
+      path(c, 'M0 248L560 76V420H0Z', p.table);
+      // Soft window sunlight beam
       c.save();
-      c.shadowColor = '#38130099';
-      c.shadowOffsetX = 52;
-      c.shadowOffsetY = 27;
-      c.shadowBlur = 24;
-      const colors = tone === 'Sage' ? ['#3b4e39', '#b8c491', '#506048'] : ['#7a2d1b', '#ec8655', '#b34626'];
-      c.lineWidth = 32;
-      c.strokeStyle = colors[2];
+      c.fillStyle = 'rgba(255,255,255,0.16)';
       c.beginPath();
-      c.arc(400, 246, 72, 0, tau);
-      c.stroke();
-      paintRect(c, 123, 131, 265, 231, gradient(c, 123, 0, 388, 0, ...colors), 50);
-      c.restore();
-      for (let i = 0; i < 570; i++) disk(c, 130 + r() * 248, 150 + r() * 190, 1.8 * r(), '#3f211978');
-      c.beginPath();
-      c.ellipse(255, 146, 132, 45, 0, 0, tau);
-      c.fillStyle = '#4f281e';
+      c.moveTo(0, 0);
+      c.lineTo(250, 0);
+      c.lineTo(130, 420);
+      c.lineTo(0, 420);
+      c.closePath();
       c.fill();
-      c.lineWidth = 10;
-      c.strokeStyle = colors[1];
+      c.restore();
+
+      c.save();
+      c.shadowColor = 'rgba(38,18,8,0.44)';
+      c.shadowOffsetX = 44;
+      c.shadowOffsetY = 24;
+      c.shadowBlur = 22;
+      c.lineWidth = 30;
+      c.strokeStyle = p.mug[2];
+      c.beginPath();
+      c.arc(392, 224, 68, 0, tau);
+      c.stroke();
+      paintRect(c, 126, 114, 256, 220, gradient(c, 126, 0, 382, 0, ...p.mug), 46);
+      c.restore();
+
+      for (let i = 0; i < 520; i++) {
+        disk(c, 134 + r() * 240, 134 + r() * 182, 1.7 * r(), p.speckle);
+      }
+      c.beginPath();
+      c.ellipse(254, 130, 128, 42, 0, 0, tau);
+      c.fillStyle = p.inside;
+      c.fill();
+      c.lineWidth = 9;
+      c.strokeStyle = p.mug[1];
       c.stroke();
     }
-    box(form, 'row', 'Product photo');
-    tabs(box(form, 'row'), ['Terracotta', 'Sage'], s.tone || 'Terracotta', (k) => {
-      s.tone = k;
-      paint(k);
+
+    const dates14 = [
+      'Jan 1', 'Jan 2', 'Jan 3', 'Jan 4', 'Jan 5', 'Jan 6', 'Jan 7',
+      'Jan 8', 'Jan 9', 'Jan 10', 'Jan 11', 'Jan 12', 'Jan 13', 'Jan 14'
+    ];
+    const igReach14 = [1420, 1680, 1540, 1890, 2120, 2480, 2310, 1980, 2260, 2640, 2890, 2540, 3020, 3280];
+    const fbReach14 = [860, 920, 890, 1040, 1180, 1260, 1140, 1090, 1210, 1340, 1460, 1290, 1520, 1640];
+
+    function makeDefaultState() {
+      return {
+        view: 'composer',
+        caption: 'Out of the kiln this morning. Our speckled terracotta mugs are back on the shelf. #ceramics #handmade',
+        tone: 'Terracotta',
+        previewPlatform: 'Instagram',
+        pubIG: true,
+        pubFB: true,
+        scheduleMode: 'now',
+        scheduleSlot: 'Today · 6:30 PM',
+        liked: false,
+        likeCount: 284,
+        toast: '',
+        plannerSelected: 'p2',
+        posts: [
+          { id: 'p1', day: 0, dayLbl: 'Mon', time: '10:00 AM', title: 'Kiln unload reel', platforms: ['IG', 'FB'], status: 'Published', tone: 'Terracotta', reach: 4280, eng: 6.8 },
+          { id: 'p2', day: 2, dayLbl: 'Wed', time: '2:15 PM', title: 'Sage glaze close-up', platforms: ['IG'], status: 'Published', tone: 'Sage', reach: 3190, eng: 7.4 },
+          { id: 'p3', day: 4, dayLbl: 'Fri', time: '6:00 PM', title: 'Weekend studio hours', platforms: ['IG', 'FB'], status: 'Scheduled', tone: 'Sandstone', reach: 0, eng: 0 },
+          { id: 'p4', day: 5, dayLbl: 'Sat', time: '11:30 AM', title: 'Cobalt pitcher drop', platforms: ['IG', 'FB'], status: 'Scheduled', tone: 'Cobalt', reach: 0, eng: 0 }
+        ],
+        inboxFilter: 'All',
+        activeThread: 't1',
+        threads: [
+          {
+            id: 't1',
+            name: 'Maya Lin',
+            handle: '@mayalin.home',
+            channel: 'IG',
+            unread: true,
+            time: '2m',
+            messages: [
+              { from: 'them', text: 'Hi! Are the speckled terracotta mugs dishwasher safe?', time: '2:14 PM' },
+              { from: 'me', text: 'Hey Maya! Yes — fired to cone 6, totally dishwasher and microwave safe.', time: '2:16 PM' },
+              { from: 'them', text: 'Amazing! Do you ship a set of 4 to Toronto?', time: '2:18 PM' }
+            ]
+          },
+          {
+            id: 't2',
+            name: 'Daniel Cho',
+            handle: 'Messenger',
+            channel: 'FB',
+            unread: true,
+            time: '18m',
+            messages: [
+              { from: 'them', text: 'Saw your Friday studio post — do we need to book ahead for Saturday pickup?', time: '1:58 PM' }
+            ]
+          },
+          {
+            id: 't3',
+            name: 'Nadia Rahman',
+            handle: '@nadia.studio',
+            channel: 'IG',
+            unread: false,
+            time: '1h',
+            messages: [
+              { from: 'them', text: 'Love the new sage glaze! Would you do a custom batch of 24 cups for our cafe?', time: '1:05 PM' },
+              { from: 'me', text: 'Thank you Nadia! Yes, we take wholesale cafe orders — sending our line sheet shortly.', time: '1:12 PM' }
+            ]
+          },
+          {
+            id: 't4',
+            name: 'Tomás Rivera',
+            handle: 'Messenger',
+            channel: 'FB',
+            unread: false,
+            time: '3h',
+            messages: [
+              { from: 'them', text: 'My cobalt pitcher just arrived packed super securely. Thanks!', time: '11:20 AM' }
+            ]
+          }
+        ],
+        insDays: 14,
+        insChannel: 'All',
+        insHover: -1
+      };
+    }
+
+    const s =
+      sessions.meta && sessions.meta.posts && sessions.meta.threads
+        ? sessions.meta
+        : (sessions.meta = makeDefaultState());
+
+    const fmtInt = (n) => Math.round(n).toLocaleString('en-US');
+    const fmtShort = (n) => {
+      if (n >= 10000) return (n / 1000).toFixed(1) + 'K';
+      if (n >= 1000) return (n / 1000).toFixed(2).replace(/0$/, '') + 'K';
+      return String(Math.round(n));
+    };
+    const isLight = () => document.documentElement.dataset.theme === 'light';
+
+    // Header chrome
+    title.innerHTML =
+      '<span class="mbs-title-wrap">' +
+      metaMarkSvg +
+      '<span class="mbs-title-app">Meta Business Suite</span>' +
+      '<span class="mbs-acct-pill">Studio Clay · IG &amp; FB</span>' +
+      '</span>';
+
+    const createBtn = el('button', 'ctl mbs-create-btn', '+ Create post');
+    createBtn.type = 'button';
+    createBtn.onclick = () => {
+      s.view = 'composer';
+      renderNav();
+      renderView();
+    };
+
+    const resetBtn = el('button', 'ctl mbs-head-btn', 'Reset');
+    resetBtn.type = 'button';
+    resetBtn.title = 'Reset draft, planner, inbox and insights';
+    resetBtn.onclick = () => {
+      Object.assign(s, makeDefaultState());
+      renderNav();
+      renderView();
+    };
+    controls.append(createBtn, resetBtn);
+
+    // Workspace shell: left nav rail + main viewport
+    const app = box(viewer, 'mbs-app');
+    const navRail = box(app, 'mbs-nav');
+    const navList = box(navRail, 'mbs-nav-list');
+    const navItems = [
+      { id: 'composer', label: 'Create post', short: 'Composer', icon: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z' },
+      { id: 'planner', label: 'Planner', short: 'Planner', icon: 'M4 6h16v14H4zM8 3v4M16 3v4M4 11h16' },
+      { id: 'inbox', label: 'Inbox', short: 'Inbox', icon: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z' },
+      { id: 'insights', label: 'Insights', short: 'Insights', icon: 'M3 3v18h18M7 15l4-4 3 3 6-6' }
+    ];
+    const navBtns = new Map();
+    let unreadBadge = null;
+    for (const item of navItems) {
+      const b = el('button', 'mbs-nav-btn');
+      b.type = 'button';
+      b.title = item.label;
+      b.setAttribute('aria-label', item.label);
+      b.innerHTML = mbsIco(item.icon) + '<span class="mbs-nav-lbl">' + item.short + '</span>';
+      if (item.id === 'inbox') {
+        unreadBadge = el('span', 'mbs-badge', '2');
+        b.append(unreadBadge);
+      }
+      b.onclick = () => {
+        if (s.view === item.id) return;
+        s.view = item.id;
+        s.insHover = -1;
+        renderNav();
+        renderView();
+      };
+      navList.append(b);
+      navBtns.set(item.id, b);
+    }
+
+    const navFoot = box(navRail, 'mbs-nav-foot');
+    navFoot.innerHTML =
+      '<div class="mbs-conn"><span class="mbs-plat is-ig">IG</span><span>@studioclay</span></div>' +
+      '<div class="mbs-conn"><span class="mbs-plat is-fb">FB</span><span>Studio Clay</span></div>';
+
+    const main = box(app, 'mbs-main');
+
+    function syncUnread() {
+      const n = s.threads.filter((t) => t.unread).length;
+      if (unreadBadge) {
+        unreadBadge.textContent = String(n);
+        unreadBadge.hidden = n === 0;
+      }
+    }
+
+    function renderNav() {
+      for (const [id, b] of navBtns.entries()) {
+        const on = s.view === id;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-current', on ? 'page' : 'false');
+      }
+      syncUnread();
+    }
+
+    let repaintInsights = noop;
+    let toastTimer = null;
+
+    function formatCaptionHtml(txt) {
+      const safe = txt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return safe.replace(/(#[a-zA-Z0-9_]+)/g, '<span class="mbs-hash">$1</span>');
+    }
+
+    function renderComposer() {
+      const grid = box(main, 'mbs-comp-grid');
+
+      // Left Column: Post Editor
+      const form = box(grid, 'mbs-card mbs-editor');
+
+      const pubRow = box(form, 'mbs-sec');
+      pubRow.append(el('span', 'mbs-sec-lbl', 'Post to'));
+      const destRow = box(pubRow, 'mbs-chip-row');
+      const igTog = el('button', 'mbs-dest-btn' + (s.pubIG ? ' is-on' : ''));
+      igTog.type = 'button';
+      igTog.innerHTML = '<span class="mbs-plat is-ig">IG</span>@studioclay';
+      igTog.onclick = () => {
+        if (s.pubIG && !s.pubFB) return;
+        s.pubIG = !s.pubIG;
+        if (!s.pubIG && s.previewPlatform === 'Instagram') s.previewPlatform = 'Facebook';
+        renderView();
+      };
+      const fbTog = el('button', 'mbs-dest-btn' + (s.pubFB ? ' is-on' : ''));
+      fbTog.type = 'button';
+      fbTog.innerHTML = '<span class="mbs-plat is-fb">FB</span>Studio Clay';
+      fbTog.onclick = () => {
+        if (s.pubFB && !s.pubIG) return;
+        s.pubFB = !s.pubFB;
+        if (!s.pubFB && s.previewPlatform === 'Facebook') s.previewPlatform = 'Instagram';
+        renderView();
+      };
+      destRow.append(igTog, fbTog);
+
+      // Artwork tone swatches
+      const artSec = box(form, 'mbs-sec');
+      artSec.append(el('span', 'mbs-sec-lbl', 'Studio media'));
+      const toneRow = box(artSec, 'mbs-chip-row');
+      for (const [name, pal] of Object.entries(studioPalettes)) {
+        const tb = el('button', 'mbs-tone-btn' + (s.tone === name ? ' is-on' : ''));
+        tb.type = 'button';
+        tb.innerHTML = '<i style="background:' + pal.swatch + '"></i>' + name;
+        tb.onclick = () => {
+          s.tone = name;
+          paintStudioArt(artCanvas, s.tone);
+          toneRow.querySelectorAll('.mbs-tone-btn').forEach((n) => n.classList.remove('is-on'));
+          tb.classList.add('is-on');
+        };
+        toneRow.append(tb);
+      }
+
+      // Caption textarea + quick insert chips
+      const capSec = box(form, 'mbs-sec mbs-sec-grow');
+      const capHead = box(capSec, 'mbs-field-head');
+      const capCount = el('span', 'mbs-count', s.caption.length + '/2200');
+      capHead.append(el('span', 'mbs-sec-lbl', 'Text & hashtags'), capCount);
+      const text = el('textarea', 'mbs-textarea');
+      text.setAttribute('aria-label', 'Post caption');
+      text.maxLength = 2200;
+      text.value = s.caption;
+      capSec.append(text);
+
+      const tagRow = box(capSec, 'mbs-chip-row');
+      for (const tag of ['+ #studioclay', '+ #stoneware', '+ #kyotocraft', '+ Shop link']) {
+        const addVal = tag === '+ Shop link' ? 'Link in bio → studioclay.example' : tag.slice(2);
+        const hb = el('button', 'mbs-chip', tag);
+        hb.type = 'button';
+        hb.onclick = () => {
+          if (!s.caption.includes(addVal)) {
+            s.caption = (s.caption.trim() + ' ' + addVal).trim();
+            text.value = s.caption;
+            capCount.textContent = s.caption.length + '/2200';
+            updateCaptionPreview();
+          }
+        };
+        tagRow.append(hb);
+      }
+
+      // Scheduling & Publish Footer
+      const pubFoot = box(form, 'mbs-pub-foot');
+      const modeSeg = box(pubFoot, 'mbs-seg');
+      for (const [id, lbl] of [
+        ['now', 'Publish now'],
+        ['schedule', 'Schedule']
+      ]) {
+        const mb = el('button', 'mbs-seg-btn' + (s.scheduleMode === id ? ' is-on' : ''), lbl);
+        mb.type = 'button';
+        mb.onclick = () => {
+          s.scheduleMode = id;
+          renderView();
+        };
+        modeSeg.append(mb);
+      }
+      if (s.scheduleMode === 'schedule') {
+        const slotBtn = el('button', 'mbs-chip is-on', s.scheduleSlot);
+        slotBtn.type = 'button';
+        slotBtn.title = 'Click to change schedule slot';
+        const slots = ['Today · 6:30 PM', 'Tomorrow · 10:00 AM', 'Sun · 5:00 PM'];
+        slotBtn.onclick = () => {
+          s.scheduleSlot = slots[(slots.indexOf(s.scheduleSlot) + 1) % slots.length];
+          slotBtn.textContent = s.scheduleSlot;
+        };
+        pubFoot.append(slotBtn);
+      }
+      const goBtn = el('button', 'mbs-primary-btn', s.scheduleMode === 'schedule' ? 'Schedule' : 'Publish');
+      goBtn.type = 'button';
+      goBtn.onclick = () => {
+        const plats = [];
+        if (s.pubIG) plats.push('IG');
+        if (s.pubFB) plats.push('FB');
+        const shortTitle = (s.caption.split(/[.!?\n]/)[0] || 'New studio post').trim().slice(0, 28);
+        const dayIdx = s.scheduleMode === 'schedule' ? 6 : 3;
+        const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const newPost = {
+          id: 'p' + Date.now(),
+          day: dayIdx,
+          dayLbl: dayNames[dayIdx],
+          time: s.scheduleMode === 'schedule' ? s.scheduleSlot.split('·')[1]?.trim() || '6:30 PM' : 'Just now',
+          title: shortTitle,
+          platforms: plats,
+          status: s.scheduleMode === 'schedule' ? 'Scheduled' : 'Published',
+          tone: s.tone,
+          reach: s.scheduleMode === 'schedule' ? 0 : 1240,
+          eng: s.scheduleMode === 'schedule' ? 0 : 8.2
+        };
+        s.posts.push(newPost);
+        s.plannerSelected = newPost.id;
+        s.toast =
+          (s.scheduleMode === 'schedule' ? 'Scheduled to Planner (' + s.scheduleSlot + ')' : 'Published to ' + plats.join(' & '));
+        renderView();
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          s.toast = '';
+          const tEl = main.querySelector('.mbs-toast');
+          if (tEl) tEl.remove();
+        }, 3200);
+      };
+      pubFoot.append(goBtn);
+
+      if (s.toast) {
+        const toast = box(form, 'mbs-toast');
+        toast.innerHTML = '<span>✓ ' + s.toast + '</span>';
+        const viewBtn = el('button', 'mbs-link-btn', 'View in Planner →');
+        viewBtn.type = 'button';
+        viewBtn.onclick = () => {
+          s.view = 'planner';
+          renderNav();
+          renderView();
+        };
+        toast.append(viewBtn);
+      }
+
+      // Right Column: Live Feed Preview Card
+      const prevWrap = box(grid, 'mbs-card mbs-prev-card');
+      const prevHead = box(prevWrap, 'mbs-card-head');
+      prevHead.append(el('b', '', 'Feed preview'));
+      const pSeg = box(prevHead, 'mbs-seg');
+      for (const plat of ['Instagram', 'Facebook']) {
+        const pb = el('button', 'mbs-seg-btn' + (s.previewPlatform === plat ? ' is-on' : ''), plat);
+        pb.type = 'button';
+        pb.onclick = () => {
+          if (s.previewPlatform === plat) return;
+          s.previewPlatform = plat;
+          renderView();
+        };
+        pSeg.append(pb);
+      }
+
+      const feed = box(prevWrap, 'mbs-feed' + (s.previewPlatform === 'Instagram' ? ' is-ig' : ' is-fb'));
+      const fHead = box(feed, 'mbs-feed-head');
+      fHead.innerHTML =
+        '<span class="mbs-avatar' +
+        (s.previewPlatform === 'Instagram' ? ' is-ig-ring' : '') +
+        '">SC</span>' +
+        '<div class="mbs-feed-meta"><b>' +
+        (s.previewPlatform === 'Instagram' ? 'studioclay' : 'Studio Clay') +
+        '</b><span>' +
+        (s.previewPlatform === 'Instagram' ? 'Kyoto Ceramics Studio' : 'Just now · Public') +
+        '</span></div>';
+
+      const artCanvas = surface(560, 420);
+      artCanvas.className = 'mbs-art-cv';
+      paintStudioArt(artCanvas, s.tone);
+
+      const capBlock = el('p', 'mbs-feed-cap');
+      function updateCaptionPreview() {
+        const prefix = s.previewPlatform === 'Instagram' ? '<b>studioclay</b> ' : '';
+        capBlock.innerHTML = prefix + formatCaptionHtml(s.caption || 'Write a caption to preview…');
+      }
+      updateCaptionPreview();
+
+      const actBar = box(feed, 'mbs-feed-acts');
+      const likeBtn = el('button', 'mbs-act-btn' + (s.liked ? ' is-liked' : ''));
+      likeBtn.type = 'button';
+      const syncLike = () => {
+        likeBtn.classList.toggle('is-liked', s.liked);
+        likeBtn.innerHTML =
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.7 13.5a4.8 4.8 0 0 1 6.8-6.8L12 7.3l.5-.6a4.8 4.8 0 0 1 6.8 6.8Z"/></svg><span>' +
+          (s.likeCount + (s.liked ? 1 : 0)) +
+          '</span>';
+      };
+      likeBtn.onclick = () => {
+        s.liked = !s.liked;
+        syncLike();
+      };
+      syncLike();
+      const cmtBtn = el('span', 'mbs-act-stat', '18 comments');
+      const shrBtn = el('span', 'mbs-act-stat', s.previewPlatform === 'Instagram' ? 'Save' : '9 shares');
+      actBar.append(likeBtn, cmtBtn, shrBtn);
+
+      if (s.previewPlatform === 'Instagram') {
+        feed.append(artCanvas, actBar, capBlock);
+      } else {
+        feed.append(capBlock, artCanvas, actBar);
+      }
+
+      text.oninput = () => {
+        s.caption = text.value;
+        capCount.textContent = text.value.length + '/2200';
+        updateCaptionPreview();
+      };
+    }
+
+    function renderPlanner() {
+      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const top = box(main, 'mbs-card mbs-plan-bar');
+      const publishedN = s.posts.filter((p) => p.status === 'Published').length;
+      const schedN = s.posts.filter((p) => p.status === 'Scheduled').length;
+      top.innerHTML =
+        '<div><b>Weekly content planner</b><span class="mbs-card-sub">' +
+        publishedN +
+        ' published · ' +
+        schedN +
+        ' scheduled this week</span></div>';
+      const newBtn = el('button', 'mbs-primary-btn', '+ Schedule post');
+      newBtn.type = 'button';
+      newBtn.onclick = () => {
+        s.scheduleMode = 'schedule';
+        s.view = 'composer';
+        renderNav();
+        renderView();
+      };
+      top.append(newBtn);
+
+      const cal = box(main, 'mbs-cal-grid');
+      days.forEach((dayName, idx) => {
+        const col = box(cal, 'mbs-card mbs-cal-day');
+        const dh = box(col, 'mbs-cal-head');
+        dh.innerHTML = '<span>' + dayName + '</span><small>Jan ' + (12 + idx) + '</small>';
+        const items = s.posts.filter((p) => p.day === idx);
+        const list = box(col, 'mbs-cal-items');
+        if (!items.length) {
+          list.append(el('span', 'mbs-cal-empty', 'Open slot'));
+        } else {
+          items.forEach((post) => {
+            const card = el('button', 'mbs-cal-post' + (s.plannerSelected === post.id ? ' is-sel' : ''));
+            card.type = 'button';
+            const pal = studioPalettes[post.tone] || studioPalettes.Terracotta;
+            card.innerHTML =
+              '<div class="mbs-cp-top"><i class="mbs-cp-dot" style="background:' +
+              pal.swatch +
+              '"></i><span>' +
+              post.time +
+              '</span></div>' +
+              '<strong>' +
+              post.title +
+              '</strong>' +
+              '<div class="mbs-cp-tags">' +
+              post.platforms.map((pl) => '<span class="mbs-plat ' + (pl === 'IG' ? 'is-ig' : 'is-fb') + '">' + pl + '</span>').join('') +
+              '<span class="mbs-st-tag ' +
+              (post.status === 'Published' ? 'is-pub' : 'is-sch') +
+              '">' +
+              post.status +
+              '</span></div>';
+            card.onclick = () => {
+              s.plannerSelected = post.id;
+              renderView();
+            };
+            list.append(card);
+          });
+        }
+      });
+
+      const picked = s.posts.find((p) => p.id === s.plannerSelected) || s.posts[0];
+      if (picked) {
+        const bar = box(main, 'mbs-card mbs-plan-detail');
+        bar.innerHTML =
+          '<div class="mbs-pd-info"><b>' +
+          picked.title +
+          '</b><span>' +
+          picked.dayLbl +
+          ' · ' +
+          picked.time +
+          ' · ' +
+          picked.platforms.join(' + ') +
+          (picked.reach ? ' · Reach ' + fmtInt(picked.reach) + ' (' + picked.eng + '% eng.)' : ' · Ready to publish') +
+          '</span></div>';
+        const actions = box(bar, 'mbs-pd-acts');
+        const shiftBtn = el('button', 'mbs-chip', 'Move +1 day');
+        shiftBtn.type = 'button';
+        shiftBtn.onclick = () => {
+          picked.day = (picked.day + 1) % 7;
+          picked.dayLbl = days[picked.day];
+          renderView();
+        };
+        const editBtn = el('button', 'mbs-chip is-on', 'Load in Composer');
+        editBtn.type = 'button';
+        editBtn.onclick = () => {
+          s.tone = picked.tone;
+          s.caption = picked.title + ' — fresh from the Studio Clay kiln. #ceramics #studioclay';
+          s.view = 'composer';
+          renderNav();
+          renderView();
+        };
+        actions.append(shiftBtn, editBtn);
+      }
+    }
+
+    function renderInbox() {
+      const split = box(main, 'mbs-inbox-grid');
+
+      // Thread List
+      const listCard = box(split, 'mbs-card mbs-thr-list');
+      const lHead = box(listCard, 'mbs-thr-head');
+      const fSeg = box(lHead, 'mbs-seg');
+      for (const f of ['All', 'IG', 'FB']) {
+        const b = el('button', 'mbs-seg-btn' + (s.inboxFilter === f ? ' is-on' : ''), f === 'All' ? 'All' : f === 'IG' ? 'IG DM' : 'Messenger');
+        b.type = 'button';
+        b.onclick = () => {
+          s.inboxFilter = f;
+          renderView();
+        };
+        fSeg.append(b);
+      }
+
+      const shown = s.threads.filter((t) => s.inboxFilter === 'All' || t.channel === s.inboxFilter);
+      const tItems = box(listCard, 'mbs-thr-items');
+      shown.forEach((t) => {
+        const last = t.messages[t.messages.length - 1];
+        const b = el('button', 'mbs-thr-row' + (s.activeThread === t.id ? ' is-on' : '') + (t.unread ? ' is-unread' : ''));
+        b.type = 'button';
+        b.innerHTML =
+          '<div class="mbs-thr-top"><b>' +
+          t.name +
+          '</b><span class="mbs-plat ' +
+          (t.channel === 'IG' ? 'is-ig' : 'is-fb') +
+          '">' +
+          t.channel +
+          '</span><small>' +
+          t.time +
+          '</small></div>' +
+          '<p>' +
+          last.text +
+          '</p>';
+        b.onclick = () => {
+          s.activeThread = t.id;
+          t.unread = false;
+          syncUnread();
+          renderView();
+        };
+        tItems.append(b);
+      });
+
+      // Active Conversation Pane
+      const active = shown.find((t) => t.id === s.activeThread) || shown[0];
+      const chatCard = box(split, 'mbs-card mbs-chat');
+      if (!active) {
+        chatCard.append(el('div', 'mbs-empty', 'No messages in this inbox filter.'));
+        return;
+      }
+      if (active.unread) {
+        active.unread = false;
+        syncUnread();
+      }
+      const cHead = box(chatCard, 'mbs-chat-head');
+      cHead.innerHTML =
+        '<div><b>' +
+        active.name +
+        '</b><span>' +
+        active.handle +
+        '</span></div><span class="mbs-plat ' +
+        (active.channel === 'IG' ? 'is-ig' : 'is-fb') +
+        '">' +
+        (active.channel === 'IG' ? 'Instagram DM' : 'Messenger') +
+        '</span>';
+
+      const msgs = box(chatCard, 'mbs-chat-msgs');
+      active.messages.forEach((m) => {
+        const bub = box(msgs, 'mbs-bubble ' + (m.from === 'me' ? 'is-me' : 'is-them'));
+        bub.innerHTML = '<span>' + m.text.replace(/</g, '&lt;') + '</span><small>' + m.time + '</small>';
+      });
+
+      const qrRow = box(chatCard, 'mbs-qr-row');
+      for (const reply of ['Ships in 2 business days!', 'Saturday pickup 11am–5pm', 'Sent you the order link']) {
+        const qb = el('button', 'mbs-chip', reply);
+        qb.type = 'button';
+        qb.onclick = () => sendReply(reply);
+        qrRow.append(qb);
+      }
+
+      const sendForm = el('form', 'mbs-chat-form');
+      const replyInp = el('input', 'mbs-input');
+      replyInp.type = 'text';
+      replyInp.placeholder = 'Reply to ' + active.name + '…';
+      replyInp.setAttribute('aria-label', 'Reply message');
+      const sendBtn = el('button', 'mbs-primary-btn', 'Send');
+      sendBtn.type = 'submit';
+      sendForm.append(replyInp, sendBtn);
+
+      function sendReply(txt) {
+        const clean = txt.trim();
+        if (!clean) return;
+        active.messages.push({ from: 'me', text: clean, time: 'Just now' });
+        active.time = 'now';
+        active.unread = false;
+        renderView();
+      }
+      sendForm.onsubmit = (e) => {
+        e.preventDefault();
+        sendReply(replyInp.value);
+      };
+      chatCard.append(sendForm);
+      requestAnimationFrame(() => {
+        msgs.scrollTop = msgs.scrollHeight;
+      });
+    }
+
+    function paintReachChart(canvas, labels, igArr, fbArr, readoutEl) {
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const cssW = Math.max(260, Math.round(rect.width || 600));
+      const cssH = Math.max(96, Math.round(rect.height || 132));
+      const w = Math.round(cssW * dpr);
+      const h = Math.round(cssH * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      const c = canvas.getContext('2d');
+      c.save();
+      c.scale(dpr, dpr);
+      c.clearRect(0, 0, cssW, cssH);
+
+      const light = isLight();
+      const padL = 40;
+      const padR = 14;
+      const padT = 10;
+      const padB = 22;
+      const plotW = cssW - padL - padR;
+      const plotH = cssH - padT - padB;
+      const showIG = s.insChannel !== 'Facebook';
+      const showFB = s.insChannel !== 'Instagram';
+      const allV = [];
+      if (showIG) allV.push(...igArr);
+      if (showFB) allV.push(...fbArr);
+      const maxV = Math.max(...allV, 100) * 1.15;
+      const step = labels.length > 1 ? plotW / (labels.length - 1) : 0;
+      const xOf = (i) => padL + i * step;
+      const yOf = (v) => padT + plotH - (v / maxV) * plotH;
+
+      const igCol = light ? '#d62976' : '#f472b6';
+      const fbCol = light ? '#0866ff' : '#60a5fa';
+      const gridCol = light ? 'rgba(60,64,67,0.12)' : 'rgba(232,234,237,0.10)';
+      const axisCol = light ? '#5f6368' : '#9aa0a6';
+
+      c.font = '500 10px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+      c.textBaseline = 'middle';
+      c.textAlign = 'right';
+      for (let g = 0; g <= 3; g++) {
+        const ratio = g / 3;
+        const y = Math.round(padT + ratio * plotH) + 0.5;
+        c.strokeStyle = gridCol;
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(padL, y);
+        c.lineTo(cssW - padR, y);
+        c.stroke();
+        c.fillStyle = axisCol;
+        c.fillText(fmtShort(maxV * (1 - ratio)), padL - 6, y);
+      }
+
+      c.textBaseline = 'top';
+      c.fillStyle = axisCol;
+      const ticks = [0, Math.floor((labels.length - 1) / 2), labels.length - 1];
+      ticks.forEach((ti, idx) => {
+        c.textAlign = idx === 0 ? 'left' : idx === 2 ? 'right' : 'center';
+        c.fillText(labels[ti], xOf(ti), padT + plotH + 6);
+      });
+
+      const drawSeries = (arr, col, fillAlpha) => {
+        c.beginPath();
+        arr.forEach((v, i) => (i === 0 ? c.moveTo(xOf(i), yOf(v)) : c.lineTo(xOf(i), yOf(v))));
+        c.lineTo(xOf(arr.length - 1), padT + plotH);
+        c.lineTo(xOf(0), padT + plotH);
+        c.closePath();
+        const grad = c.createLinearGradient(0, padT, 0, padT + plotH);
+        grad.addColorStop(0, col + fillAlpha);
+        grad.addColorStop(1, col + '02');
+        c.fillStyle = grad;
+        c.fill();
+
+        c.beginPath();
+        arr.forEach((v, i) => (i === 0 ? c.moveTo(xOf(i), yOf(v)) : c.lineTo(xOf(i), yOf(v))));
+        c.strokeStyle = col;
+        c.lineWidth = 2.2;
+        c.lineJoin = 'round';
+        c.lineCap = 'round';
+        c.stroke();
+      };
+
+      if (showFB) drawSeries(fbArr, fbCol, light ? '22' : '28');
+      if (showIG) drawSeries(igArr, igCol, light ? '24' : '2c');
+
+      const hi = s.insHover >= 0 && s.insHover < labels.length ? s.insHover : labels.length - 1;
+      const hx = xOf(hi);
+      c.strokeStyle = light ? 'rgba(60,64,67,0.22)' : 'rgba(232,234,237,0.22)';
+      c.lineWidth = 1;
+      c.beginPath();
+      c.moveTo(Math.round(hx) + 0.5, padT);
+      c.lineTo(Math.round(hx) + 0.5, padT + plotH);
+      c.stroke();
+
+      const dot = (y, col) => {
+        c.beginPath();
+        c.arc(hx, y, 4.2, 0, tau);
+        c.fillStyle = col;
+        c.fill();
+        c.lineWidth = 2;
+        c.strokeStyle = light ? '#ffffff' : '#1e2128';
+        c.stroke();
+      };
+      if (showFB) dot(yOf(fbArr[hi]), fbCol);
+      if (showIG) dot(yOf(igArr[hi]), igCol);
+      c.restore();
+
+      if (readoutEl) {
+        const tot = (showIG ? igArr[hi] : 0) + (showFB ? fbArr[hi] : 0);
+        readoutEl.innerHTML =
+          '<span class="mbs-rd-date">' +
+          labels[hi] +
+          '</span><strong>' +
+          fmtInt(tot) +
+          ' reach</strong>' +
+          (showIG ? '<span class="mbs-rd-item"><i style="background:' + igCol + '"></i>IG ' + fmtInt(igArr[hi]) + '</span>' : '') +
+          (showFB ? '<span class="mbs-rd-item"><i style="background:' + fbCol + '"></i>FB ' + fmtInt(fbArr[hi]) + '</span>' : '');
+      }
+    }
+
+    function renderInsights() {
+      const n = s.insDays;
+      const labels = dates14.slice(-n);
+      const igArr = igReach14.slice(-n);
+      const fbArr = fbReach14.slice(-n);
+      const extraPub = Math.max(0, s.posts.filter((p) => p.status === 'Published').length - 2) * 420;
+      const igSum = igArr.reduce((a, b) => a + b, 0) + (s.insChannel !== 'Facebook' ? extraPub : 0);
+      const fbSum = fbArr.reduce((a, b) => a + b, 0) + (s.insChannel !== 'Instagram' ? Math.round(extraPub * 0.5) : 0);
+      const reach = (s.insChannel !== 'Facebook' ? igSum : 0) + (s.insChannel !== 'Instagram' ? fbSum : 0);
+      const interactions = Math.round(reach * 0.074);
+      const clicks = Math.round(reach * 0.029);
+      const follows = Math.round(reach * 0.011);
+
+      const topBar = box(main, 'mbs-card mbs-ins-bar');
+      topBar.append(el('b', '', 'Cross-platform insights'));
+      const ctrl = box(topBar, 'mbs-ins-ctrls');
+      const chSeg = box(ctrl, 'mbs-seg');
+      for (const ch of ['All', 'Instagram', 'Facebook']) {
+        const b = el('button', 'mbs-seg-btn' + (s.insChannel === ch ? ' is-on' : ''), ch);
+        b.type = 'button';
+        b.onclick = () => {
+          s.insChannel = ch;
+          renderView();
+        };
+        chSeg.append(b);
+      }
+      const dSeg = box(ctrl, 'mbs-seg');
+      for (const d of [7, 14]) {
+        const b = el('button', 'mbs-seg-btn' + (s.insDays === d ? ' is-on' : ''), d + 'd');
+        b.type = 'button';
+        b.onclick = () => {
+          s.insDays = d;
+          s.insHover = -1;
+          renderView();
+        };
+        dSeg.append(b);
+      }
+
+      const kpis = box(main, 'mbs-stat-strip');
+      for (const [lbl, val, delta] of [
+        ['Accounts reached', fmtShort(reach), '+21.4%'],
+        ['Interactions', fmtInt(interactions), '+14.8%'],
+        ['Link clicks', fmtInt(clicks), '+18.2%'],
+        ['New followers', '+' + fmtInt(follows), '+9.6%']
+      ]) {
+        const c = box(kpis, 'mbs-card mbs-stat');
+        c.innerHTML = '<span>' + lbl + '</span><strong>' + val + '</strong><small class="is-up">' + delta + '</small>';
+      }
+
+      const chartCard = box(main, 'mbs-card mbs-chart-card');
+      const readBar = box(chartCard, 'mbs-readout');
+      const chartWrap = box(chartCard, 'mbs-chart-wrap');
+      const cv = el('canvas', 'mbs-chart-cv');
+      chartWrap.append(cv);
+      const paint = () => paintReachChart(cv, labels, igArr, fbArr, readBar);
+      repaintInsights = paint;
+
+      cv.onpointermove = (e) => {
+        const rect = cv.getBoundingClientRect();
+        const plotW = Math.max(1, rect.width - 54);
+        const idx = Math.round(clamp((e.clientX - rect.left - 40) / plotW, 0, labels.length - 1));
+        if (idx !== s.insHover) {
+          s.insHover = idx;
+          paint();
+        }
+      };
+      cv.onpointerleave = () => {
+        if (s.insHover !== -1) {
+          s.insHover = -1;
+          paint();
+        }
+      };
+
+      requestAnimationFrame(paint);
+    }
+
+    function renderView() {
+      repaintInsights = noop;
+      main.replaceChildren();
+      main.scrollTop = 0;
+      if (s.view === 'composer') renderComposer();
+      else if (s.view === 'planner') renderPlanner();
+      else if (s.view === 'inbox') renderInbox();
+      else renderInsights();
+    }
+
+    const themeObs = new MutationObserver(() => {
+      if (s.view === 'insights') repaintInsights();
     });
-    text.oninput = () => (caption.textContent = s.caption = text.value);
-    text.oninput();
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    let lastBig = panel.classList.contains('big');
+    const resizeObs = new ResizeObserver(() => {
+      const nowBig = panel.classList.contains('big');
+      if (nowBig !== lastBig) {
+        lastBig = nowBig;
+        requestAnimationFrame(() => repaintInsights());
+      }
+    });
+    resizeObs.observe(panel);
+
+    setEsc(() => {
+      if (s.view !== 'composer') {
+        s.view = 'composer';
+        renderNav();
+        renderView();
+        return true;
+      }
+      return false;
+    });
+
+    setCleanup(() => {
+      clearTimeout(toastTimer);
+      themeObs.disconnect();
+      resizeObs.disconnect();
+    });
+
+    renderNav();
+    renderView();
   }
   function notion(winCtx) {
     const { viewer } = winCtx;
