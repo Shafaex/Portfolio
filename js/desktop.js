@@ -6256,7 +6256,7 @@ function createDesktop(root, apps, onState) {
         for (let c = 0; c < colCount; c++) {
           const th = el('th', 'xl-col-h' + (s.sel.c === c ? ' is-hi' : ''), colLetter(c));
           if (c < sheet.headers.length) {
-            th.title = `Column ${colLetter(c)} — click to sort`;
+            th.title = `Column ${colLetter(c)} - click to sort`;
             th.onclick = () => {
               s.sel.c = c;
               sortSheet(true);
@@ -6523,7 +6523,7 @@ function createDesktop(root, apps, onState) {
       const topItem = sorted[0];
       const avg = total / Math.max(1, items.length);
       for (const [k, v] of [
-        ['Top performer', topItem ? topItem.label : '—'],
+        ['Top performer', topItem ? topItem.label : '-'],
         ['Average', formatValue(avg, sheet.formats[sheet.chartValueCol])]
       ]) {
         const card = box(kpis, 'xl-kpi');
@@ -6762,9 +6762,9 @@ function createDesktop(root, apps, onState) {
     ];
 
     const pageBase = [
-      { path: '/', title: 'Shafayat Uddin — Portfolio', cat: 'Portfolio', share: 0.31, engSec: 148, bounce: 24.1, conv: 0.044, topSrc: 'Organic Search', scroll: 82, desktop: 64 },
+      { path: '/', title: 'Shafayat Uddin - Portfolio', cat: 'Portfolio', share: 0.31, engSec: 148, bounce: 24.1, conv: 0.044, topSrc: 'Organic Search', scroll: 82, desktop: 64 },
       { path: '/projects', title: 'Selected Work & Case Studies', cat: 'Portfolio', share: 0.24, engSec: 186, bounce: 18.4, conv: 0.062, topSrc: 'Organic Search', scroll: 89, desktop: 71 },
-      { path: '/about', title: 'About — Interactive macOS Desktop', cat: 'Interactive', share: 0.21, engSec: 234, bounce: 14.2, conv: 0.051, topSrc: 'Direct', scroll: 93, desktop: 84 },
+      { path: '/about', title: 'About - Interactive macOS Desktop', cat: 'Interactive', share: 0.21, engSec: 234, bounce: 14.2, conv: 0.051, topSrc: 'Direct', scroll: 93, desktop: 84 },
       { path: '/contact', title: 'Contact & Project Inquiries', cat: 'Portfolio', share: 0.11, engSec: 114, bounce: 27.6, conv: 0.148, topSrc: 'Referral', scroll: 76, desktop: 62 },
       { path: '/emotes', title: 'Twitch Emotes & Stream Pack', cat: 'Interactive', share: 0.07, engSec: 162, bounce: 21.8, conv: 0.037, topSrc: 'Social', scroll: 84, desktop: 58 },
       { path: '/brochure', title: 'Print & Brand Brochure', cat: 'Portfolio', share: 0.04, engSec: 129, bounce: 29.4, conv: 0.029, topSrc: 'Referral', scroll: 71, desktop: 67 },
@@ -7889,11 +7889,11 @@ function createDesktop(root, apps, onState) {
         secondaryMetric: 'cost',
         hoverIdx: -1,
         campaigns: [
-          { id: 'c1', name: 'Search — Brand & Studio', type: 'Search', enabled: true, budget: 48, cpc: 0.42, ctr: 8.6, cvr: 0.068, roas: 5.4 },
-          { id: 'c2', name: 'PMax — Storefront Launch', type: 'PMax', enabled: true, budget: 62, cpc: 0.56, ctr: 5.2, cvr: 0.054, roas: 4.8 },
-          { id: 'c3', name: 'YouTube — Motion Reel', type: 'Video', enabled: true, budget: 30, cpc: 0.24, ctr: 3.1, cvr: 0.026, roas: 3.4 },
-          { id: 'c4', name: 'Search — Design Systems', type: 'Search', enabled: true, budget: 36, cpc: 0.64, ctr: 6.4, cvr: 0.059, roas: 4.6 },
-          { id: 'c5', name: 'Display — Warm Retargeting', type: 'Display', enabled: false, budget: 22, cpc: 0.19, ctr: 1.8, cvr: 0.029, roas: 3.9 }
+          { id: 'c1', name: 'Search - Brand & Studio', type: 'Search', enabled: true, budget: 48, cpc: 0.42, ctr: 8.6, cvr: 0.068, roas: 5.4 },
+          { id: 'c2', name: 'PMax - Storefront Launch', type: 'PMax', enabled: true, budget: 62, cpc: 0.56, ctr: 5.2, cvr: 0.054, roas: 4.8 },
+          { id: 'c3', name: 'YouTube - Motion Reel', type: 'Video', enabled: true, budget: 30, cpc: 0.24, ctr: 3.1, cvr: 0.026, roas: 3.4 },
+          { id: 'c4', name: 'Search - Design Systems', type: 'Search', enabled: true, budget: 36, cpc: 0.64, ctr: 6.4, cvr: 0.059, roas: 4.6 },
+          { id: 'c5', name: 'Display - Warm Retargeting', type: 'Display', enabled: false, budget: 22, cpc: 0.19, ctr: 1.8, cvr: 0.029, roas: 3.9 }
         ],
         ad: { ...adPresets.studio, preset: 'studio', device: 'desktop', showSitelinks: true },
         kwQuery: '',
@@ -8344,7 +8344,7 @@ function createDesktop(root, apps, onState) {
           el('span', 'gads-cname', c.name),
           el('span', 'gads-type-pill', c.type),
           el('span', 'gads-qnum', fmtMoney(c.budget) + '/d'),
-          el('strong', 'gads-qroas', c.enabled ? c.roas.toFixed(1) + 'x ROAS' : '—')
+          el('strong', 'gads-qroas', c.enabled ? c.roas.toFixed(1) + 'x ROAS' : '-')
         );
       });
 
@@ -8416,10 +8416,10 @@ function createDesktop(root, apps, onState) {
         tdBud.append(stepWrap);
 
         const tdClicks = el('td', 'num', c.enabled ? fmtInt(c.clicks) : '0');
-        const tdCpc = el('td', 'num', c.enabled ? fmtMoney2(c.cpc) : '—');
+        const tdCpc = el('td', 'num', c.enabled ? fmtMoney2(c.cpc) : '-');
         const tdConv = el('td', 'num', c.enabled ? fmtInt(c.conv) : '0');
         const tdRoas = el('td', 'num');
-        tdRoas.innerHTML = c.enabled ? '<strong class="gads-roas-hi">' + c.roas.toFixed(1) + 'x</strong>' : '—';
+        tdRoas.innerHTML = c.enabled ? '<strong class="gads-roas-hi">' + c.roas.toFixed(1) + 'x</strong>' : '-';
 
         tr.append(tdSt, tdName, tdType, tdBud, tdClicks, tdCpc, tdConv, tdRoas);
         tbody.append(tr);
@@ -8867,7 +8867,7 @@ function createDesktop(root, apps, onState) {
             time: '2m',
             messages: [
               { from: 'them', text: 'Hi! Are the speckled terracotta mugs dishwasher safe?', time: '2:14 PM' },
-              { from: 'me', text: 'Hey Maya! Yes — fired to cone 6, totally dishwasher and microwave safe.', time: '2:16 PM' },
+              { from: 'me', text: 'Hey Maya! Yes - fired to cone 6, totally dishwasher and microwave safe.', time: '2:16 PM' },
               { from: 'them', text: 'Amazing! Do you ship a set of 4 to Toronto?', time: '2:18 PM' }
             ]
           },
@@ -8879,7 +8879,7 @@ function createDesktop(root, apps, onState) {
             unread: true,
             time: '18m',
             messages: [
-              { from: 'them', text: 'Saw your Friday studio post — do we need to book ahead for Saturday pickup?', time: '1:58 PM' }
+              { from: 'them', text: 'Saw your Friday studio post - do we need to book ahead for Saturday pickup?', time: '1:58 PM' }
             ]
           },
           {
@@ -8891,7 +8891,7 @@ function createDesktop(root, apps, onState) {
             time: '1h',
             messages: [
               { from: 'them', text: 'Love the new sage glaze! Would you do a custom batch of 24 cups for our cafe?', time: '1:05 PM' },
-              { from: 'me', text: 'Thank you Nadia! Yes, we take wholesale cafe orders — sending our line sheet shortly.', time: '1:12 PM' }
+              { from: 'me', text: 'Thank you Nadia! Yes, we take wholesale cafe orders - sending our line sheet shortly.', time: '1:12 PM' }
             ]
           },
           {
@@ -9320,7 +9320,7 @@ function createDesktop(root, apps, onState) {
         editBtn.type = 'button';
         editBtn.onclick = () => {
           s.tone = picked.tone;
-          s.caption = picked.title + ' — fresh from the Studio Clay kiln. #ceramics #studioclay';
+          s.caption = picked.title + ' - fresh from the Studio Clay kiln. #ceramics #studioclay';
           s.view = 'composer';
           renderNav();
           renderView();
@@ -9404,7 +9404,7 @@ function createDesktop(root, apps, onState) {
       });
 
       const qrRow = box(chatCard, 'mbs-qr-row');
-      for (const reply of ['Ships in 2 business days!', 'Saturday pickup 11am–5pm', 'Sent you the order link']) {
+      for (const reply of ['Ships in 2 business days!', 'Saturday pickup 11am-5pm', 'Sent you the order link']) {
         const qb = el('button', 'mbs-chip', reply);
         qb.type = 'button';
         qb.onclick = () => sendReply(reply);
@@ -9810,7 +9810,7 @@ function createDesktop(root, apps, onState) {
               ['Updated', 'Today']
             ],
             blocks: [
-              { id: 'd1', type: 'callout', text: 'Keep every surface layered with crisp 1px hairlines, restrained radius (10–12px), and zero layout-thrashing animations.' },
+              { id: 'd1', type: 'callout', text: 'Keep every surface layered with crisp 1px hairlines, restrained radius (10-12px), and zero layout-thrashing animations.' },
               { id: 'd2', type: 'toggle', text: 'Motion & spring curves', open: true, detail: 'Use GPU-only translate3d/scale3d transitions with cubic-bezier(.16, 1, .3, 1) for entry and (.4, 0, .2, 1) for dock minimize.' },
               { id: 'd3', type: 'toggle', text: 'Light & dark surface tokens', open: false, detail: 'Prefer CSS light-dark() tokens so every card, hairline, and canvas adapts cleanly on theme toggle.' },
               { id: 'd4', type: 'note', text: 'Always verify windowed and full-screen desktop states before shipping.' }
@@ -9825,7 +9825,7 @@ function createDesktop(root, apps, onState) {
             kind: 'doc',
             props: [
               ['Bag', '35L Carry-on'],
-              ['Weather', '12°C – 19°C']
+              ['Weather', '12°C - 19°C']
             ],
             blocks: [
               { id: 'p1', type: 'todo', text: 'Mirrorless camera + 35mm prime', done: true },
