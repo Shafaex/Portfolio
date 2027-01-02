@@ -32,7 +32,8 @@ function createDesktop(root, apps, onState) {
     'excel',
     'analytics',
     'ads',
-    'meta'
+    'meta',
+    'notion'
   ]);
   const trafficMarkup =
     '<div class="su-traffic">' +
@@ -4839,33 +4840,90 @@ function createDesktop(root, apps, onState) {
     render();
   }
 
+  let playgroundMod = null;
+  let playgroundPromise = null;
+  let playgroundPreloaded = false;
+  const desktopScriptBase =
+    document.querySelector('script[src*="desktop.js"]')?.src || new URL('js/desktop.js', document.baseURI).href;
+  function preloadCodeModules() {
+    if (playgroundPreloaded || !document.head) return;
+    playgroundPreloaded = true;
+    // Fetch playground.js and its 558 KB CodeMirror bundle in parallel instead of a 2-hop waterfall.
+    for (const rel of ['playground.js', 'vendor/codemirror.js']) {
+      const href = new URL(rel, desktopScriptBase).href;
+      if (document.head.querySelector(`link[rel="modulepreload"][href="${href}"]`)) continue;
+      const link = document.createElement('link');
+      link.rel = 'modulepreload';
+      link.href = href;
+      document.head.append(link);
+    }
+  }
+  function warmPlayground() {
+    if (playgroundMod) return Promise.resolve(playgroundMod);
+    preloadCodeModules();
+    if (!playgroundPromise) {
+      playgroundPromise = import('./playground.js')
+        .then((mod) => {
+          playgroundMod = mod;
+          return mod;
+        })
+        .catch((err) => {
+          playgroundPromise = null;
+          throw err;
+        });
+    }
+    return playgroundPromise;
+  }
+
+  // Warm the code editor engine silently during idle or when hovering HTML/CSS/JS Dock icons.
+  apps.forEach((b) => {
+    if (b.dataset.tool === 'html' || b.dataset.tool === 'css' || b.dataset.tool === 'js') {
+      b.addEventListener('pointerenter', () => warmPlayground().catch(noop), { passive: true, once: true });
+      b.addEventListener('focus', () => warmPlayground().catch(noop), { passive: true, once: true });
+    }
+  });
+  if (typeof requestIdleCallback === 'function') {
+    requestIdleCallback(() => warmPlayground().catch(noop), { timeout: 2200 });
+  } else {
+    setTimeout(() => warmPlayground().catch(noop), 900);
+  }
+
   function codeApp(key, winCtx) {
     const { viewer, controls, title, setCleanup, setEsc } = winCtx;
-    // Keep the editor engine off the initial page and ignore late loads after a close.
     const host = box(viewer, 'studio');
+    const mount = ({ openStudio }) => {
+      const editor = openStudio({
+        key,
+        host,
+        title,
+        controls,
+        session: (sessions[key] ??= {}),
+        box,
+        el,
+        button,
+        press,
+        ico
+      });
+      setEsc(editor.escape);
+      setCleanup(editor.destroy);
+    };
+
+    // Instant synchronous mount whenever prewarmed on idle or Dock hover.
+    if (playgroundMod) {
+      mount(playgroundMod);
+      return;
+    }
+
     const loading = box(host, 'studio-loading', 'Opening ' + symbols[key] + '…');
     let current = true;
     setCleanup(() => {
       current = false;
     });
-    import('./playground.js')
-      .then(({ openStudio }) => {
+    warmPlayground()
+      .then((mod) => {
         if (!current) return;
         loading.remove();
-        const editor = openStudio({
-          key,
-          host,
-          title,
-          controls,
-          session: (sessions[key] ??= {}),
-          box,
-          el,
-          button,
-          press,
-          ico
-        });
-        setEsc(editor.escape);
-        setCleanup(editor.destroy);
+        mount(mod);
       })
       .catch(() => {
         if (!current) return;
@@ -9623,72 +9681,570 @@ function createDesktop(root, apps, onState) {
     renderView();
   }
   function notion(winCtx) {
-    const { viewer } = winCtx;
-    const wrap = box(viewer, 'split responsive'),
-      nav = box(wrap, 'panelnav');
-    nav.append(el('b', '', 'Private'));
-    const body = box(wrap, 'sc'),
-      data = (sessions.notion ??= {
-        'Kyoto in spring': [
-          ['Reserve the train', true],
-          ['Walk the Philosopher’s Path', false],
-          ['Find a ceramics class', false]
-        ],
-        'Packing list': [
-          ['Camera', true],
-          ['Film rolls', false],
-          ['Rain jacket', false]
-        ],
-        'Food stops': [
-          ['Nishiki Market', false],
-          ['Soba in Gion', false]
+    const { viewer, controls, title, setEsc } = winCtx;
+    const ntIco = (d) =>
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+      d +
+      '"/></svg>';
+    const ntMarkSvg =
+      '<svg class="nt-mark" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="none" stroke="currentColor" stroke-width="1.75"/>' +
+      '<path d="M8.5 16.5v-9l7 9v-9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</svg>';
+
+    const coverThemes = ['Kyoto', 'Ocean', 'Matcha', 'Dusk'];
+    function paintCover(theme) {
+      const cacheKey = 'notion-cover-' + theme;
+      if (cache.has(cacheKey)) return cache.get(cacheKey);
+      const cv = surface(960, 190);
+      const c = cv.getContext('2d');
+      if (theme === 'Kyoto') {
+        paintRect(c, 0, 0, 960, 190, gradient(c, 0, 0, 0, 190, '#ffcbbe', '#f4dec3'));
+        disk(c, 635, 76, 56, '#da5135');
+        for (let i = 0; i < 4; i++) {
+          c.beginPath();
+          c.moveTo(0, 196);
+          for (let x = 0; x <= 960; x += 6)
+            c.lineTo(x, 86 + 30 * i + 26 * sin(x * 0.009 + i * 3) + 7 * cos(x * 0.025 + i));
+          c.lineTo(960, 196);
+          c.fillStyle = ['#d89889', '#a76769', '#6c424f', '#352b42'][i];
+          c.fill();
+        }
+      } else if (theme === 'Ocean') {
+        paintRect(c, 0, 0, 960, 190, gradient(c, 0, 0, 960, 190, '#0f2942', '#26619c', '#8fd3e8'));
+        disk(c, 740, 62, 48, 'rgba(255,255,255,0.22)');
+        for (let i = 0; i < 3; i++) {
+          c.beginPath();
+          c.moveTo(0, 196);
+          for (let x = 0; x <= 960; x += 8)
+            c.lineTo(x, 108 + i * 24 + 16 * sin(x * 0.011 + i * 2.1));
+          c.lineTo(960, 196);
+          c.fillStyle = ['rgba(255,255,255,0.16)', 'rgba(14,42,71,0.34)', 'rgba(10,27,48,0.62)'][i];
+          c.fill();
+        }
+      } else if (theme === 'Matcha') {
+        paintRect(c, 0, 0, 960, 190, gradient(c, 0, 0, 960, 190, '#dfe7d5', '#c3d3b4', '#8ea67c'));
+        for (let i = 0; i < 4; i++) {
+          c.beginPath();
+          c.moveTo(0, 196);
+          for (let x = 0; x <= 960; x += 8)
+            c.lineTo(x, 96 + i * 25 + 18 * cos(x * 0.008 + i * 1.9));
+          c.lineTo(960, 196);
+          c.fillStyle = ['#b1c3a1', '#8ba379', '#617a52', '#3a4e32'][i];
+          c.fill();
+        }
+      } else {
+        paintRect(c, 0, 0, 960, 190, gradient(c, 0, 0, 960, 190, '#1e1b4b', '#4c1d95', '#db2777'));
+        disk(c, 260, 68, 52, 'rgba(253,224,71,0.28)');
+        for (let i = 0; i < 3; i++) {
+          c.beginPath();
+          c.moveTo(0, 196);
+          for (let x = 0; x <= 960; x += 8)
+            c.lineTo(x, 102 + i * 26 + 22 * sin(x * 0.01 + i * 2.4));
+          c.lineTo(960, 196);
+          c.fillStyle = ['rgba(124,58,237,0.45)', 'rgba(49,46,129,0.68)', 'rgba(23,21,54,0.88)'][i];
+          c.fill();
+        }
+      }
+      const dataUrl = cv.toDataURL('image/png');
+      cache.set(cacheKey, dataUrl);
+      return dataUrl;
+    }
+
+    function makeDefaultState() {
+      return {
+        activeId: 'kyoto',
+        query: '',
+        sidebarOpen: true,
+        font: 'sans',
+        showCover: true,
+        dbFilter: 'All',
+        pages: [
+          {
+            id: 'kyoto',
+            title: 'Kyoto in spring',
+            badge: '01',
+            fav: true,
+            cover: 'Kyoto',
+            kind: 'doc',
+            props: [
+              ['Season', 'Late March · Sakura'],
+              ['Focus', 'Architecture, ceramics & film']
+            ],
+            blocks: [
+              { id: 'b1', type: 'callout', text: 'Book morning Shinkansen seat E (right side) for clear Mt. Fuji views.' },
+              { id: 'b2', type: 'todo', text: 'Reserve JR Shinkansen green car tickets', done: true },
+              { id: 'b3', type: 'todo', text: 'Walk the Philosopher’s Path at sunrise', done: false },
+              { id: 'b4', type: 'todo', text: 'Book a wheel-throwing ceramics session in Higashiyama', done: false },
+              { id: 'b5', type: 'toggle', text: 'Film & lens notes', open: false, detail: 'Pack 35mm f/2 + 4 rolls of Portra 400 and 2 rolls of Cinestill 800T for Gion evenings.' }
+            ]
+          },
+          {
+            id: 'roadmap',
+            title: 'Project Roadmap',
+            badge: 'DB',
+            fav: true,
+            cover: 'Ocean',
+            kind: 'db',
+            props: [
+              ['Quarter', 'Q1 Studio Sprint'],
+              ['Owner', 'Shafayat Uddin']
+            ],
+            rows: [
+              { id: 'r1', name: 'Interactive macOS Desktop', tag: 'Portfolio', priority: 'High', status: 'Done' },
+              { id: 'r2', name: 'Google Analytics & Ads Apps', tag: 'Apps', priority: 'High', status: 'Done' },
+              { id: 'r3', name: 'Meta Suite & Notion Workspaces', tag: 'Apps', priority: 'High', status: 'In progress' },
+              { id: 'r4', name: 'Pera Storefront Motion Reel', tag: 'Brand', priority: 'Medium', status: 'In progress' },
+              { id: 'r5', name: 'Case Study Typography Polish', tag: 'Design', priority: 'Low', status: 'Not started' }
+            ]
+          },
+          {
+            id: 'design-sys',
+            title: 'Design System Notes',
+            badge: 'DS',
+            fav: false,
+            cover: 'Dusk',
+            kind: 'doc',
+            props: [
+              ['Platform', 'Web & macOS UI'],
+              ['Updated', 'Today']
+            ],
+            blocks: [
+              { id: 'd1', type: 'callout', text: 'Keep every surface layered with crisp 1px hairlines, restrained radius (10–12px), and zero layout-thrashing animations.' },
+              { id: 'd2', type: 'toggle', text: 'Motion & spring curves', open: true, detail: 'Use GPU-only translate3d/scale3d transitions with cubic-bezier(.16, 1, .3, 1) for entry and (.4, 0, .2, 1) for dock minimize.' },
+              { id: 'd3', type: 'toggle', text: 'Light & dark surface tokens', open: false, detail: 'Prefer CSS light-dark() tokens so every card, hairline, and canvas adapts cleanly on theme toggle.' },
+              { id: 'd4', type: 'note', text: 'Always verify windowed and full-screen desktop states before shipping.' }
+            ]
+          },
+          {
+            id: 'packing',
+            title: 'Packing list',
+            badge: 'PL',
+            fav: false,
+            cover: 'Matcha',
+            kind: 'doc',
+            props: [
+              ['Bag', '35L Carry-on'],
+              ['Weather', '12°C – 19°C']
+            ],
+            blocks: [
+              { id: 'p1', type: 'todo', text: 'Mirrorless camera + 35mm prime', done: true },
+              { id: 'p2', type: 'todo', text: '4× 35mm film rolls & light meter', done: true },
+              { id: 'p3', type: 'todo', text: 'Packable matte rain shell', done: false },
+              { id: 'p4', type: 'todo', text: 'MacBook Air + GaN travel charger', done: false }
+            ]
+          }
+        ]
+      };
+    }
+
+    const s =
+      sessions.notion && Array.isArray(sessions.notion.pages)
+        ? sessions.notion
+        : (sessions.notion = makeDefaultState());
+
+    const activePage = () => s.pages.find((p) => p.id === s.activeId) || s.pages[0];
+
+    // Header chrome
+    const titleWrap = el('span', 'nt-title-wrap');
+    titleWrap.innerHTML = ntMarkSvg + '<span class="nt-bc-root">Shafaex</span><span class="nt-bc-sep">/</span>';
+    const titlePageEl = el('span', 'nt-bc-page', activePage().title);
+    titleWrap.append(titlePageEl);
+    title.replaceChildren(titleWrap);
+
+    const sideBtn = el('button', 'ctl nt-head-btn', '');
+    sideBtn.type = 'button';
+    sideBtn.title = 'Toggle sidebar';
+    sideBtn.setAttribute('aria-label', 'Toggle sidebar');
+    sideBtn.innerHTML = ntIco('M3 4h18v16H3zM9 4v16');
+    sideBtn.onclick = () => {
+      s.sidebarOpen = !s.sidebarOpen;
+      syncChrome();
+    };
+
+    const favBtn = el('button', 'ctl nt-head-btn nt-fav-btn', '★');
+    favBtn.type = 'button';
+    favBtn.title = 'Toggle favorite';
+    favBtn.onclick = () => {
+      const p = activePage();
+      p.fav = !p.fav;
+      syncChrome();
+      renderSidebar();
+    };
+
+    const fontOrder = ['sans', 'serif', 'mono'];
+    const fontLabels = { sans: 'Sans', serif: 'Serif', mono: 'Mono' };
+    const fontBtn = el('button', 'ctl nt-head-btn', 'Aa · Sans');
+    fontBtn.type = 'button';
+    fontBtn.title = 'Switch page typography';
+    fontBtn.onclick = () => {
+      s.font = fontOrder[(fontOrder.indexOf(s.font) + 1) % fontOrder.length];
+      syncChrome();
+    };
+
+    const covBtn = el('button', 'ctl nt-head-btn', 'Cover');
+    covBtn.type = 'button';
+    covBtn.title = 'Toggle page cover';
+    covBtn.onclick = () => {
+      s.showCover = !s.showCover;
+      syncChrome();
+      renderPage();
+    };
+
+    const resetBtn = el('button', 'ctl nt-head-btn', 'Reset');
+    resetBtn.type = 'button';
+    resetBtn.title = 'Reset Notion workspace';
+    resetBtn.onclick = () => {
+      Object.assign(s, makeDefaultState());
+      syncChrome();
+      renderSidebar();
+      renderPage();
+    };
+
+    controls.append(sideBtn, favBtn, fontBtn, covBtn, resetBtn);
+
+    // Workspace shell: sidebar + document canvas
+    const app = box(viewer, 'nt-app');
+    const side = box(app, 'nt-side');
+    const sideTop = box(side, 'nt-side-top');
+    const search = el('input', 'nt-search');
+    search.type = 'search';
+    search.placeholder = 'Search pages…';
+    search.setAttribute('aria-label', 'Search pages');
+    search.value = s.query;
+    search.oninput = () => {
+      s.query = search.value;
+      renderSidebar();
+    };
+    sideTop.append(search);
+
+    const sideScroll = box(side, 'nt-side-list');
+    const newPageBtn = el('button', 'nt-new-btn', '+ New page');
+    newPageBtn.type = 'button';
+    newPageBtn.onclick = () => {
+      const id = 'pg-' + Date.now();
+      s.pages.push({
+        id,
+        title: 'Untitled note',
+        badge: 'NP',
+        fav: false,
+        cover: coverThemes[s.pages.length % coverThemes.length],
+        kind: 'doc',
+        props: [['Created', 'Just now']],
+        blocks: [
+          { id: 'b-' + Date.now(), type: 'todo', text: 'Draft first outline', done: false },
+          { id: 'n-' + Date.now(), type: 'note', text: 'Click any block below to edit or add more.' }
         ]
       });
-    tabs(nav, Object.keys(data), 'Kyoto in spring', (key) => {
-      body.replaceChildren();
-      const cover = surface(960, 204),
-        c = cover.getContext('2d');
-      cover.style.cssText = 'width:100%;display:block';
-      body.append(cover);
-      paintRect(c, 0, 0, 960, 204, gradient(c, 0, 0, 0, 204, '#ffcbbe', '#f4dec3'));
-      disk(c, 625, 85, 61, '#da5135');
-      for (let i = 0; i < 4; i++) {
-        c.beginPath();
-        c.moveTo(0, 210);
-        for (let x = 0; x < 961; x++)
-          c.lineTo(x, 94 + 32 * i + 29 * sin(x * 0.009 + i * 3) + 8 * cos(x * 0.025 + i));
-        c.lineTo(960, 210);
-        c.fillStyle = ['#d89889', '#a76769', '#6c424f', '#352b42'][i];
-        c.fill();
+      s.activeId = id;
+      s.query = '';
+      search.value = '';
+      syncChrome();
+      renderSidebar();
+      renderPage();
+      const tInp = main.querySelector('.nt-page-title');
+      if (tInp) {
+        tInp.focus();
+        tInp.select();
       }
-      const article = box(body, 'pad paper');
-      box(article, 'title', key);
-      const list = box(article);
-      function paint() {
-        list.replaceChildren();
-        data[key].forEach((a, i) => {
-          let row = box(list, 'row'),
-            n = field(row, 'Done ' + (i + 1), '', () => (a[1] = n.checked), 'checkbox');
-          n.checked = a[1];
-          field(row, 'Item ' + (i + 1), a[0], (v) => (a[0] = v));
-          button(
-            row,
-            'Remove ' + (i + 1),
-            () => {
-              data[key].splice(i, 1);
-              paint();
-            },
-            'close'
-          );
+    };
+    side.append(newPageBtn);
+
+    const main = box(app, 'nt-main');
+
+    function syncChrome() {
+      const p = activePage();
+      titlePageEl.textContent = p.title || 'Untitled';
+      app.dataset.font = s.font;
+      side.hidden = !s.sidebarOpen;
+      press(sideBtn, s.sidebarOpen);
+      favBtn.classList.toggle('is-fav', !!p.fav);
+      press(favBtn, !!p.fav);
+      fontBtn.textContent = 'Aa · ' + fontLabels[s.font];
+      press(covBtn, s.showCover);
+    }
+
+    function renderSidebar() {
+      sideScroll.replaceChildren();
+      const q = s.query.trim().toLowerCase();
+      const filtered = s.pages.filter((p) => !q || p.title.toLowerCase().includes(q));
+      const favs = filtered.filter((p) => p.fav);
+
+      const addSection = (label, list) => {
+        if (!list.length) return;
+        sideScroll.append(el('div', 'nt-side-sec', label));
+        list.forEach((p) => {
+          const b = el('button', 'nt-page-btn' + (p.id === s.activeId ? ' is-on' : ''));
+          b.type = 'button';
+          b.innerHTML =
+            '<span class="nt-pg-badge">' +
+            p.badge +
+            '</span><span class="nt-pg-name">' +
+            (p.title || 'Untitled').replace(/</g, '&lt;') +
+            '</span>';
+          b.onclick = () => {
+            s.activeId = p.id;
+            syncChrome();
+            renderSidebar();
+            renderPage();
+          };
+          sideScroll.append(b);
+        });
+      };
+
+      addSection('Favorites', favs);
+      addSection('Private', filtered);
+      if (!filtered.length) sideScroll.append(el('div', 'nt-side-empty', 'No matching pages'));
+    }
+
+    function renderPage() {
+      main.replaceChildren();
+      main.scrollTop = 0;
+      const p = activePage();
+
+      if (s.showCover) {
+        const cov = box(main, 'nt-cover');
+        cov.style.backgroundImage = 'url("' + paintCover(p.cover) + '")';
+        const covBtnIn = el('button', 'nt-cov-swap', 'Change cover (' + p.cover + ')');
+        covBtnIn.type = 'button';
+        covBtnIn.onclick = () => {
+          p.cover = coverThemes[(coverThemes.indexOf(p.cover) + 1) % coverThemes.length];
+          cov.style.backgroundImage = 'url("' + paintCover(p.cover) + '")';
+          covBtnIn.textContent = 'Change cover (' + p.cover + ')';
+        };
+        cov.append(covBtnIn);
+      }
+
+      const sheet = box(main, 'nt-sheet');
+
+      // Editable Page Title
+      const titleRow = box(sheet, 'nt-h1-row');
+      titleRow.append(el('span', 'nt-h1-badge', p.badge));
+      const titleInp = el('input', 'nt-page-title');
+      titleInp.type = 'text';
+      titleInp.value = p.title;
+      titleInp.placeholder = 'Untitled';
+      titleInp.setAttribute('aria-label', 'Page title');
+      titleInp.oninput = () => {
+        p.title = titleInp.value;
+        titlePageEl.textContent = p.title || 'Untitled';
+        renderSidebar();
+      };
+      titleRow.append(titleInp);
+
+      // Compact Page Properties Grid
+      if (p.props?.length) {
+        const pGrid = box(sheet, 'nt-props');
+        p.props.forEach(([k, v]) => {
+          const row = box(pGrid, 'nt-prop-row');
+          row.append(el('span', 'nt-prop-k', k), el('span', 'nt-prop-v', v));
         });
       }
-      paint();
-      btn(article, 'Add item', () => {
-        data[key].push(['', false]);
-        paint();
-        list.lastChild.querySelector('[type=text]').focus();
+
+      // Database Page vs Document Blocks Page
+      if (p.kind === 'db') {
+        renderDatabase(sheet, p);
+      } else {
+        renderDocBlocks(sheet, p);
+      }
+    }
+
+    function renderDatabase(sheet, p) {
+      const statuses = ['Not started', 'In progress', 'Done'];
+      const stClass = { 'Not started': 'is-todo', 'In progress': 'is-prog', Done: 'is-done' };
+      const priClass = { High: 'is-hi', Medium: 'is-mid', Low: 'is-lo' };
+
+      const bar = box(sheet, 'nt-db-bar');
+      const chips = box(bar, 'nt-chip-row');
+      for (const f of ['All', ...statuses]) {
+        const b = el('button', 'nt-chip' + (s.dbFilter === f ? ' is-on' : ''), f);
+        b.type = 'button';
+        b.onclick = () => {
+          s.dbFilter = f;
+          renderPage();
+        };
+        chips.append(b);
+      }
+      const doneN = p.rows.filter((r) => r.status === 'Done').length;
+      bar.append(el('span', 'nt-prog-lbl', doneN + '/' + p.rows.length + ' completed'));
+
+      const tblWrap = box(sheet, 'nt-tbl-wrap');
+      const table = el('table', 'nt-table');
+      table.innerHTML = '<thead><tr><th>Task</th><th>Area</th><th>Priority</th><th>Status</th></tr></thead>';
+      const tbody = el('tbody');
+      const shown = p.rows.filter((r) => s.dbFilter === 'All' || r.status === s.dbFilter);
+      shown.forEach((row) => {
+        const tr = el('tr');
+        const tdName = el('td', 'nt-td-name', row.name);
+        const tdTag = el('td');
+        tdTag.append(el('span', 'nt-tag', row.tag));
+        const tdPri = el('td');
+        tdPri.append(el('span', 'nt-pri ' + priClass[row.priority], row.priority));
+        const tdSt = el('td');
+        const stBtn = el('button', 'nt-st-btn ' + stClass[row.status], row.status);
+        stBtn.type = 'button';
+        stBtn.title = 'Click to cycle status';
+        stBtn.onclick = () => {
+          row.status = statuses[(statuses.indexOf(row.status) + 1) % statuses.length];
+          renderPage();
+        };
+        tdSt.append(stBtn);
+        tr.append(tdName, tdTag, tdPri, tdSt);
+        tbody.append(tr);
       });
+      table.append(tbody);
+      tblWrap.append(table);
+
+      const addForm = el('form', 'nt-db-add');
+      const inp = el('input', 'nt-inline-inp');
+      inp.type = 'text';
+      inp.placeholder = '+ Add a task to Project Roadmap…';
+      inp.setAttribute('aria-label', 'New roadmap task');
+      const addBtn = el('button', 'nt-add-btn', 'Add');
+      addBtn.type = 'submit';
+      addForm.append(inp, addBtn);
+      addForm.onsubmit = (e) => {
+        e.preventDefault();
+        const txt = inp.value.trim();
+        if (!txt) return;
+        p.rows.push({ id: 'r' + Date.now(), name: txt, tag: 'Studio', priority: 'Medium', status: 'Not started' });
+        s.dbFilter = 'All';
+        renderPage();
+      };
+      sheet.append(addForm);
+    }
+
+    function renderDocBlocks(sheet, p) {
+      const todos = p.blocks.filter((b) => b.type === 'todo');
+      if (todos.length) {
+        const done = todos.filter((b) => b.done).length;
+        const pct = Math.round((done / todos.length) * 100);
+        const prog = box(sheet, 'nt-prog');
+        prog.innerHTML =
+          '<div class="nt-prog-track"><i style="width:' +
+          pct +
+          '%"></i></div><span>' +
+          done +
+          '/' +
+          todos.length +
+          ' done (' +
+          pct +
+          '%)</span>';
+      }
+
+      const list = box(sheet, 'nt-blocks');
+      p.blocks.forEach((blk, idx) => {
+        if (blk.type === 'callout') {
+          const c = box(list, 'nt-callout');
+          c.append(el('span', 'nt-co-dot', 'i'));
+          const inp = el('input', 'nt-blk-inp');
+          inp.type = 'text';
+          inp.value = blk.text;
+          inp.setAttribute('aria-label', 'Callout text');
+          inp.oninput = () => (blk.text = inp.value);
+          c.append(inp);
+        } else if (blk.type === 'toggle') {
+          const wrap = box(list, 'nt-toggle' + (blk.open ? ' is-open' : ''));
+          const head = el('button', 'nt-tog-head');
+          head.type = 'button';
+          head.innerHTML = '<i class="nt-tri">▸</i><span>' + blk.text.replace(/</g, '&lt;') + '</span>';
+          head.onclick = () => {
+            blk.open = !blk.open;
+            renderPage();
+          };
+          wrap.append(head);
+          if (blk.open) {
+            const det = el('textarea', 'nt-tog-body');
+            det.rows = 2;
+            det.value = blk.detail || '';
+            det.setAttribute('aria-label', blk.text + ' details');
+            det.oninput = () => (blk.detail = det.value);
+            wrap.append(det);
+          }
+        } else if (blk.type === 'todo') {
+          const row = box(list, 'nt-todo' + (blk.done ? ' is-done' : ''));
+          const cb = el('input', 'nt-chk');
+          cb.type = 'checkbox';
+          cb.checked = !!blk.done;
+          cb.setAttribute('aria-label', 'Toggle ' + (blk.text || 'item'));
+          cb.onchange = () => {
+            blk.done = cb.checked;
+            renderPage();
+          };
+          const inp = el('input', 'nt-blk-inp');
+          inp.type = 'text';
+          inp.value = blk.text;
+          inp.placeholder = 'To-do item…';
+          inp.setAttribute('aria-label', 'To-do text');
+          inp.oninput = () => (blk.text = inp.value);
+          const del = el('button', 'nt-del-btn', '×');
+          del.type = 'button';
+          del.title = 'Remove block';
+          del.onclick = () => {
+            p.blocks.splice(idx, 1);
+            renderPage();
+          };
+          row.append(cb, inp, del);
+        } else {
+          const row = box(list, 'nt-note-row');
+          const inp = el('input', 'nt-blk-inp');
+          inp.type = 'text';
+          inp.value = blk.text;
+          inp.placeholder = 'Write a note…';
+          inp.setAttribute('aria-label', 'Note text');
+          inp.oninput = () => (blk.text = inp.value);
+          const del = el('button', 'nt-del-btn', '×');
+          del.type = 'button';
+          del.title = 'Remove block';
+          del.onclick = () => {
+            p.blocks.splice(idx, 1);
+            renderPage();
+          };
+          row.append(inp, del);
+        }
+      });
+
+      const addBar = box(sheet, 'nt-add-bar');
+      for (const [type, lbl] of [
+        ['todo', '+ To-do'],
+        ['note', '+ Note'],
+        ['callout', '+ Callout'],
+        ['toggle', '+ Toggle']
+      ]) {
+        const b = el('button', 'nt-chip', lbl);
+        b.type = 'button';
+        b.onclick = () => {
+          const nb =
+            type === 'todo'
+              ? { id: 'b' + Date.now(), type: 'todo', text: '', done: false }
+              : type === 'callout'
+                ? { id: 'b' + Date.now(), type: 'callout', text: 'Key note or reminder…' }
+                : type === 'toggle'
+                  ? { id: 'b' + Date.now(), type: 'toggle', text: 'New toggle section', open: true, detail: 'Add nested details here…' }
+                  : { id: 'b' + Date.now(), type: 'note', text: '' };
+          p.blocks.push(nb);
+          renderPage();
+          const inputs = main.querySelectorAll('.nt-blocks input[type="text"], .nt-blocks textarea');
+          const last = inputs[inputs.length - 1];
+          if (last) last.focus();
+        };
+        addBar.append(b);
+      }
+    }
+
+    setEsc(() => {
+      if (s.query) {
+        s.query = '';
+        search.value = '';
+        renderSidebar();
+        return true;
+      }
+      return false;
     });
+
+    syncChrome();
+    renderSidebar();
+    renderPage();
   }
   function spotify(winCtx) {
     const { viewer, setCleanup } = winCtx;

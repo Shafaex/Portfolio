@@ -785,7 +785,14 @@ export function openStudio({ key, host, title, controls, session: s, box, el, bu
       resize((s.percent ?? 46) + (e.key === 'ArrowLeft' ? 3 : -3));
     }
   };
-  const observer = new ResizeObserver(layout);
+  let lastCompact = host.clientWidth < 920;
+  const observer = new ResizeObserver(() => {
+    const nowCompact = host.clientWidth < 920;
+    if (nowCompact !== lastCompact) {
+      lastCompact = nowCompact;
+      layout();
+    }
+  });
   observer.observe(host);
   layout();
   show();
