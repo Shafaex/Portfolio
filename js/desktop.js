@@ -33,7 +33,8 @@ function createDesktop(root, apps, onState) {
     'analytics',
     'ads',
     'meta',
-    'notion'
+    'notion',
+    'spotify'
   ]);
   const trafficMarkup =
     '<div class="su-traffic">' +
@@ -10247,176 +10248,780 @@ function createDesktop(root, apps, onState) {
     renderPage();
   }
   function spotify(winCtx) {
-    const { viewer, setCleanup } = winCtx;
-    const wrap = box(viewer, 'col music'),
-      main = box(wrap, 'sc'),
-      hero = box(main, 'trackhero'),
-      cover = surface(260, 260),
-      hc = cover.getContext('2d');
-    hero.append(cover);
-    const info = box(hero);
-    box(info, '', 'Playlist');
-    box(info, 'title', 'Field recordings');
-    box(info, 'dim', '3 sounds  •  3 min');
-    const list = box(main, 'pad');
-    list.style.paddingBlock = '7px';
-    const names = ['Slow tide', 'Pine forest', 'Window rain'],
-      s = (sessions.spotify ??= { at: 0, pos: 0, likes: [false, true, false] }),
-      buttons = [];
-    const row = box(wrap, 'bar'),
-      now = el('b');
-    row.append(now);
-    button(row, 'Previous track', () => pick((s.at + 2) % 3), '', '‹');
-    const play = button(row, 'Play sound', toggle, 'play', '', 'primary');
-    button(row, 'Next track', () => pick((s.at + 1) % 3), '', '›');
-    const slider = field(row, 'Seek', s.pos, (n) => (s.pos = +n), 'range', 0, 59),
-      time = el('span', 'mono', '0:00');
-    row.append(time);
-    let context,
-      source,
-      filter,
-      gain,
-      run = false,
-      id = 0,
-      last = 0;
-    function coverArt(c, i) {
-      const r = seed(797 + i);
-      paintRect(
-        c,
-        0,
-        0,
-        260,
-        260,
-        gradient(
-          c,
-          0,
-          0,
-          260,
-          260,
-          ...[
-            ['#feac74', '#632454'],
-            ['#dfe895', '#007577'],
-            ['#7475f2', '#201542']
-          ][i]
-        )
-      );
-      disk(c, 164, 86, 53, '#fffad6');
-      for (let j = 0; j < 14; j++) {
+    const { panel, viewer, controls, title, setCleanup, setEsc } = winCtx;
+    const spIco = (d) =>
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+      d +
+      '"/></svg>';
+    const spMarkSvg =
+      '<svg class="sp-mark" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<circle cx="12" cy="12" r="10.5" fill="#1ed760"/>' +
+      '<path d="M7.2 9.8c3.2-1 6.9-.8 9.8.6M7.9 12.8c2.6-.7 5.5-.5 7.9.5M8.6 15.6c2-.5 4.2-.3 6 .4" fill="none" stroke="#0d120e" stroke-width="1.8" stroke-linecap="round"/>' +
+      '</svg>';
+
+    const tracks = [
+      {
+        id: 't1',
+        playlist: 'field',
+        name: 'Slow tide',
+        artist: 'Coxs Bazar Coast',
+        mood: 'Ocean waves',
+        duration: 60,
+        synth: 'noise',
+        freq: 520,
+        rate: 0.72,
+        amp: 0.08,
+        colors: ['#feac74', '#632454', '#3c143438'],
+        tint: '#8b3a5e',
+        rain: false,
+        trees: false
+      },
+      {
+        id: 't2',
+        playlist: 'field',
+        name: 'Pine forest',
+        artist: 'Sylhet Ridge',
+        mood: 'Wind canopy',
+        duration: 60,
+        synth: 'noise',
+        freq: 1350,
+        rate: 1.25,
+        amp: 0.042,
+        colors: ['#dfe895', '#007577', '#002c263d'],
+        tint: '#146d68',
+        rain: false,
+        trees: true
+      },
+      {
+        id: 't3',
+        playlist: 'field',
+        name: 'Window rain',
+        artist: 'Dhaka Monsoon',
+        mood: 'Soft rain',
+        duration: 60,
+        synth: 'noise',
+        freq: 4800,
+        rate: 0.4,
+        amp: 0.026,
+        colors: ['#7475f2', '#201542', '#0b103142'],
+        tint: '#4845a8',
+        rain: true,
+        trees: false
+      },
+      {
+        id: 't4',
+        playlist: 'field',
+        name: 'Warm hearth',
+        artist: 'Kyoto Studio',
+        mood: 'Low rumble',
+        duration: 60,
+        synth: 'noise',
+        freq: 360,
+        rate: 1.9,
+        amp: 0.095,
+        colors: ['#f6b365', '#7c2d12', '#3a140844'],
+        tint: '#9c4221',
+        rain: false,
+        trees: false
+      },
+      {
+        id: 't5',
+        playlist: 'focus',
+        name: 'Midnight Lo-Fi',
+        artist: 'Shafaex Tape',
+        mood: 'Warm Cmaj7',
+        duration: 60,
+        synth: 'pad',
+        notes: [261.63, 329.63, 392.0, 493.88],
+        freq: 820,
+        amp: 0.045,
+        colors: ['#38bdf8', '#1e1b4b', '#0f172a45'],
+        tint: '#29578c',
+        rain: false,
+        trees: false
+      },
+      {
+        id: 't6',
+        playlist: 'focus',
+        name: 'Amber Drift',
+        artist: 'Shafaex Tape',
+        mood: 'Soft Fmaj7',
+        duration: 60,
+        synth: 'pad',
+        notes: [174.61, 220.0, 261.63, 329.63],
+        freq: 760,
+        amp: 0.048,
+        colors: ['#fbbf24', '#581c87', '#2e106544'],
+        tint: '#7b3e82',
+        rain: false,
+        trees: false
+      },
+      {
+        id: 't7',
+        playlist: 'focus',
+        name: 'Studio Hum',
+        artist: 'Shafaex Tape',
+        mood: 'Deep Am9',
+        duration: 60,
+        synth: 'pad',
+        notes: [220.0, 261.63, 329.63, 493.88],
+        freq: 700,
+        amp: 0.044,
+        colors: ['#34d399', '#064e3b', '#022c2244'],
+        tint: '#136b54',
+        rain: false,
+        trees: true
+      },
+      {
+        id: 't8',
+        playlist: 'focus',
+        name: 'Soft Horizon',
+        artist: 'Shafaex Tape',
+        mood: 'Calm Dm9',
+        duration: 60,
+        synth: 'pad',
+        notes: [146.83, 220.0, 261.63, 329.63],
+        freq: 740,
+        amp: 0.046,
+        colors: ['#f472b6', '#312e81', '#1e1b4b44'],
+        tint: '#6b3a7d',
+        rain: true,
+        trees: false
+      }
+    ];
+
+    const playlists = {
+      field: { id: 'field', name: 'Field Recordings', sub: 'Ambient soundscapes by Shafaex', tint: '#3f5f5a' },
+      focus: { id: 'focus', name: 'Deep Focus', sub: 'Generative Web Audio chord pads', tint: '#2b4770' },
+      liked: { id: 'liked', name: 'Liked Songs', sub: 'Your saved soundscapes & sessions', tint: '#4c3691' }
+    };
+
+    function makeDefaultState() {
+      return {
+        playlist: 'field',
+        trackId: 't1',
+        pos: 0,
+        volume: 0.72,
+        muted: false,
+        shuffle: false,
+        repeat: false,
+        showQueue: false,
+        query: '',
+        likes: { t1: false, t2: true, t3: false, t4: false, t5: true, t6: false, t7: true, t8: false }
+      };
+    }
+
+    const s =
+      sessions.spotify && sessions.spotify.trackId && sessions.spotify.likes && !Array.isArray(sessions.spotify.likes)
+        ? sessions.spotify
+        : (sessions.spotify = makeDefaultState());
+
+    function getCoverUrl(tr) {
+      const cacheKey = 'sp-art-' + tr.id;
+      if (cache.has(cacheKey)) return cache.get(cacheKey);
+      const idx = tracks.indexOf(tr);
+      const cv = surface(240, 240);
+      const c = cv.getContext('2d');
+      const r = seed(797 + idx * 17);
+      paintRect(c, 0, 0, 240, 240, gradient(c, 0, 0, 240, 240, tr.colors[0], tr.colors[1]));
+      disk(c, 152, 78, 46, 'rgba(255,250,214,0.88)');
+      for (let j = 0; j < 12; j++) {
         c.beginPath();
-        c.moveTo(0, 260);
-        for (let x = 0; x <= 260; x++)
-          c.lineTo(x, 120 + j * 11 + sin(0.038 * x - j * 0.6) * 13 + (i === 1 ? r() * 27 : 0));
-        c.lineTo(260, 260);
-        c.fillStyle = ['#3c143431', '#002c2639', '#0b10313b'][i];
+        c.moveTo(0, 240);
+        for (let x = 0; x <= 240; x += 6)
+          c.lineTo(x, 112 + j * 10 + sin(0.04 * x - j * 0.6) * 12 + (tr.trees ? r() * 22 : 0));
+        c.lineTo(240, 240);
+        c.fillStyle = tr.colors[2];
         c.fill();
       }
-      for (let j = 0; j < 3600; j++) paintRect(c, r() * 260, r() * 260, 0.85, i === 2 ? 6 : 1, '#ffffff26');
+      for (let j = 0; j < 1400; j++) paintRect(c, r() * 240, r() * 240, 0.9, tr.rain ? 6 : 1.1, '#ffffff26');
+      const url = cv.toDataURL('image/png');
+      cache.set(cacheKey, url);
+      return url;
     }
-    function show() {
-      now.textContent = names[s.at];
-      coverArt(hc, s.at);
-      buttons.forEach((b, i) => press(b, s.at === i));
-      play.innerHTML = ico(run ? 'pause' : 'play');
-      play.setAttribute('aria-label', run ? 'Pause sound' : 'Play sound');
-      positionTime();
-    }
-    function positionTime() {
-      slider.value = Math.floor(s.pos);
-      time.textContent = '0:' + String(Math.floor(s.pos)).padStart(2, '0');
-    }
-    function tick() {
-      const current = performance.now();
-      s.pos += (current - last) / 1000;
-      last = current;
-      if (s.pos >= 60) pick((s.at + 1) % 3);
-      positionTime();
-      const v =
-        s.at === 0
-          ? 0.056 + 0.041 * sin(s.pos * 0.75)
-          : s.at === 1
-            ? 0.028 + 0.012 * sin(s.pos * 1.3)
-            : 0.021;
-      gain.gain.setTargetAtTime(v, context.currentTime, 0.07);
-    }
-    function pick(i) {
-      s.at = i;
-      s.pos = 0;
-      if (filter) filter.frequency.value = [550, 1400, 5400][i];
-      show();
-    }
-    function stop() {
-      if (!run && !context) return;
-      clearInterval(id);
-      run = false;
-      if (context) {
-        source?.stop();
-        context.close().catch(() => {});
-        context = null;
-        source = null;
-        filter = null;
+
+    const fmtSec = (sec) => {
+      const n = Math.max(0, Math.floor(sec));
+      return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+    };
+
+    const currentTrack = () => tracks.find((t) => t.id === s.trackId) || tracks[0];
+    const playlistTracks = (plId) => {
+      const q = s.query.trim().toLowerCase();
+      let list =
+        plId === 'liked' ? tracks.filter((t) => s.likes[t.id]) : tracks.filter((t) => t.playlist === plId);
+      if (q) {
+        list = tracks.filter(
+          (t) =>
+            t.name.toLowerCase().includes(q) ||
+            t.artist.toLowerCase().includes(q) ||
+            t.mood.toLowerCase().includes(q)
+        );
       }
-      show();
+      return list;
+    };
+
+    // Header chrome: Spotify mark + search input + Queue & Reset buttons
+    const titleWrap = el('span', 'sp-title-wrap');
+    titleWrap.innerHTML = spMarkSvg + '<span class="sp-title-app">Spotify</span>';
+    const search = el('input', 'sp-search');
+    search.type = 'search';
+    search.placeholder = 'Search soundscapes or mood…';
+    search.setAttribute('aria-label', 'Search tracks');
+    search.value = s.query;
+    search.oninput = () => {
+      s.query = search.value;
+      renderStage();
+    };
+    titleWrap.append(search);
+    title.replaceChildren(titleWrap);
+
+    const qBtn = el('button', 'ctl sp-head-btn', 'Queue');
+    qBtn.type = 'button';
+    qBtn.title = 'Toggle Now Playing queue';
+    qBtn.onclick = () => {
+      s.showQueue = !s.showQueue;
+      syncQueueVisibility();
+    };
+
+    const resetBtn = el('button', 'ctl sp-head-btn', 'Reset');
+    resetBtn.type = 'button';
+    resetBtn.title = 'Reset Spotify player';
+    resetBtn.onclick = () => {
+      stop();
+      Object.assign(s, makeDefaultState());
+      search.value = '';
+      renderAll();
+    };
+    controls.append(qBtn, resetBtn);
+
+    // 3-Zone Workspace Shell + Persistent Bottom Player Bar
+    const app = box(viewer, 'sp-app');
+    const body = box(app, 'sp-body');
+    const side = box(body, 'sp-side');
+    const stage = box(body, 'sp-main');
+    const queuePane = box(body, 'sp-queue');
+    const player = box(app, 'sp-player');
+
+    // Web Audio Soundscape & Pad Engine
+    let ctxAudio = null;
+    let activeNodes = [];
+    let filterNode = null;
+    let masterGain = null;
+    let run = false;
+    let tickId = 0;
+    let lastTs = 0;
+
+    function clearNodes() {
+      activeNodes.forEach((n) => {
+        try {
+          n.stop?.();
+          n.disconnect?.();
+        } catch {}
+      });
+      activeNodes = [];
+      filterNode = null;
+      masterGain = null;
     }
-    function toggle() {
-      if (run) return stop();
-      try {
-        context = new AudioContext();
-        filter = context.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.value = [550, 1400, 5400][s.at];
-        const buf = context.createBuffer(1, context.sampleRate * 3, context.sampleRate),
-          samples = buf.getChannelData(0);
+
+    function startAudioFor(tr) {
+      if (!ctxAudio) ctxAudio = new AudioContext();
+      clearNodes();
+      filterNode = ctxAudio.createBiquadFilter();
+      filterNode.type = 'lowpass';
+      filterNode.frequency.value = tr.freq;
+
+      masterGain = ctxAudio.createGain();
+      masterGain.gain.value = 0;
+      filterNode.connect(masterGain).connect(ctxAudio.destination);
+
+      if (tr.synth === 'noise') {
+        const buf = ctxAudio.createBuffer(1, ctxAudio.sampleRate * 3, ctxAudio.sampleRate);
+        const samples = buf.getChannelData(0);
         for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
-        source = context.createBufferSource();
-        source.buffer = buf;
-        source.loop = true;
-        gain = context.createGain();
-        gain.gain.value = 0;
-        source.connect(filter).connect(gain).connect(context.destination);
-        source.start();
-        context.resume().catch(() => {
-          if (run) stop();
+        const src = ctxAudio.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        src.connect(filterNode);
+        src.start();
+        activeNodes.push(src, filterNode, masterGain);
+      } else {
+        // Gentle musical chord pad via detuned sine/triangle voices
+        const notes = tr.notes || [261.63, 329.63, 392.0];
+        notes.forEach((hz, idx) => {
+          const osc = ctxAudio.createOscillator();
+          const voiceGain = ctxAudio.createGain();
+          osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+          osc.frequency.value = hz;
+          osc.detune.value = (idx - 1.5) * 4;
+          voiceGain.gain.value = 0.24 / notes.length;
+          osc.connect(voiceGain).connect(filterNode);
+          osc.start();
+          activeNodes.push(osc, voiceGain);
         });
-        last = performance.now();
+        activeNodes.push(filterNode, masterGain);
+      }
+      ctxAudio.resume().catch(() => {
+        if (run) stop();
+      });
+      applyGain();
+    }
+
+    function applyGain() {
+      if (!masterGain || !ctxAudio) return;
+      const tr = currentTrack();
+      const vol = s.muted ? 0 : s.volume;
+      const mod =
+        tr.synth === 'noise'
+          ? 0.72 + 0.28 * sin(s.pos * (tr.rate || 0.8))
+          : 0.78 + 0.22 * sin(s.pos * 0.55);
+      masterGain.gain.setTargetAtTime(tr.amp * vol * mod, ctxAudio.currentTime, 0.08);
+    }
+
+    function stop() {
+      if (!run && !ctxAudio) return;
+      clearInterval(tickId);
+      run = false;
+      clearNodes();
+      if (ctxAudio) {
+        ctxAudio.close().catch(() => {});
+        ctxAudio = null;
+      }
+      syncPlaybackUI();
+    }
+
+    function togglePlay() {
+      if (run) {
+        stop();
+        return;
+      }
+      try {
+        startAudioFor(currentTrack());
+        lastTs = performance.now();
         run = true;
-        id = setInterval(tick, 100);
-        show();
+        tickId = setInterval(tick, 120);
+        syncPlaybackUI();
       } catch {
         stop();
-        now.textContent = 'Audio unavailable';
       }
     }
-    names.forEach((name, i) => {
-      const item = box(list, 'song'),
-        b = button(
-          item,
-          name,
-          () => {
-            if (i !== s.at) pick(i);
-            if (!run) toggle();
-          },
-          '',
-          name
-        );
-      buttons.push(b);
-      const pic = surface(260, 260);
-      coverArt(pic.getContext('2d'), i);
-      b.prepend(pic);
-      const fav = button(
-        item,
-        'Save ' + name,
-        () => {
-          s.likes[i] = !s.likes[i];
-          fav.innerHTML = ico(s.likes[i] ? 'check' : 'plus');
-          press(fav, s.likes[i]);
-        },
-        s.likes[i] ? 'check' : 'plus'
+
+    function pickTrack(tr, autoPlay = true) {
+      s.trackId = tr.id;
+      s.pos = 0;
+      if (run) {
+        try {
+          startAudioFor(tr);
+        } catch {
+          stop();
+        }
+      } else if (autoPlay) {
+        togglePlay();
+        return;
+      }
+      renderAll();
+    }
+
+    function stepTrack(dir) {
+      const list = playlistTracks(s.playlist);
+      const pool = list.length ? list : tracks;
+      const idx = pool.findIndex((t) => t.id === s.trackId);
+      let nextIdx;
+      if (s.shuffle && pool.length > 1) {
+        nextIdx = (idx + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length;
+      } else {
+        nextIdx = idx < 0 ? 0 : (idx + dir + pool.length) % pool.length;
+      }
+      pickTrack(pool[nextIdx], run);
+    }
+
+    function tick() {
+      const now = performance.now();
+      s.pos += (now - lastTs) / 1000;
+      lastTs = now;
+      const tr = currentTrack();
+      if (s.pos >= tr.duration) {
+        if (s.repeat) {
+          s.pos = 0;
+        } else {
+          stepTrack(1);
+          return;
+        }
+      }
+      applyGain();
+      syncProgress();
+    }
+
+    // Persistent Bottom Player Bar elements
+    const plLeft = box(player, 'sp-pl-left');
+    const plThumb = el('img', 'sp-pl-art');
+    plThumb.alt = '';
+    const plMeta = box(plLeft, 'sp-pl-meta');
+    const plName = el('strong', '', '');
+    const plArt = el('span', '', '');
+    plMeta.append(plName, plArt);
+    const plLike = el('button', 'sp-icon-btn sp-like-btn');
+    plLike.type = 'button';
+    plLike.title = 'Save to Liked Songs';
+    plLike.onclick = () => {
+      const tr = currentTrack();
+      s.likes[tr.id] = !s.likes[tr.id];
+      renderAll();
+    };
+    plLeft.append(plThumb, plMeta, plLike);
+
+    const plCenter = box(player, 'sp-pl-center');
+    const plBtns = box(plCenter, 'sp-pl-btns');
+    const shufBtn = el('button', 'sp-icon-btn');
+    shufBtn.type = 'button';
+    shufBtn.title = 'Shuffle';
+    shufBtn.setAttribute('aria-label', 'Shuffle');
+    shufBtn.innerHTML = spIco('M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5');
+    shufBtn.onclick = () => {
+      s.shuffle = !s.shuffle;
+      syncPlaybackUI();
+    };
+
+    const prevBtn = el('button', 'sp-icon-btn');
+    prevBtn.type = 'button';
+    prevBtn.title = 'Previous';
+    prevBtn.setAttribute('aria-label', 'Previous track');
+    prevBtn.innerHTML = spIco('M19 20 9 12l10-8v16ZM5 19V5');
+    prevBtn.onclick = () => stepTrack(-1);
+
+    const playBtn = el('button', 'sp-play-btn');
+    playBtn.type = 'button';
+    playBtn.setAttribute('aria-label', 'Play');
+    playBtn.onclick = togglePlay;
+
+    const nextBtn = el('button', 'sp-icon-btn');
+    nextBtn.type = 'button';
+    nextBtn.title = 'Next';
+    nextBtn.setAttribute('aria-label', 'Next track');
+    nextBtn.innerHTML = spIco('M5 4l10 8-10 8V4ZM19 5v14');
+    nextBtn.onclick = () => stepTrack(1);
+
+    const repBtn = el('button', 'sp-icon-btn');
+    repBtn.type = 'button';
+    repBtn.title = 'Repeat track';
+    repBtn.setAttribute('aria-label', 'Repeat track');
+    repBtn.innerHTML = spIco('M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3');
+    repBtn.onclick = () => {
+      s.repeat = !s.repeat;
+      syncPlaybackUI();
+    };
+    plBtns.append(shufBtn, prevBtn, playBtn, nextBtn, repBtn);
+
+    const plSeekRow = box(plCenter, 'sp-seek-row');
+    const curTimeEl = el('span', 'sp-time', '0:00');
+    const seekInp = el('input', 'sp-range');
+    seekInp.type = 'range';
+    seekInp.min = '0';
+    seekInp.max = '60';
+    seekInp.value = String(Math.floor(s.pos));
+    seekInp.setAttribute('aria-label', 'Seek position');
+    seekInp.oninput = () => {
+      s.pos = Number(seekInp.value);
+      syncProgress();
+    };
+    const totTimeEl = el('span', 'sp-time', '1:00');
+    plSeekRow.append(curTimeEl, seekInp, totTimeEl);
+
+    const plRight = box(player, 'sp-pl-right');
+    const muteBtn = el('button', 'sp-icon-btn');
+    muteBtn.type = 'button';
+    muteBtn.title = 'Mute or unmute';
+    muteBtn.setAttribute('aria-label', 'Toggle mute');
+    muteBtn.onclick = () => {
+      s.muted = !s.muted;
+      applyGain();
+      syncVolume();
+    };
+    const volInp = el('input', 'sp-range sp-vol');
+    volInp.type = 'range';
+    volInp.min = '0';
+    volInp.max = '100';
+    volInp.value = String(Math.round(s.volume * 100));
+    volInp.setAttribute('aria-label', 'Volume');
+    volInp.oninput = () => {
+      s.volume = Number(volInp.value) / 100;
+      if (s.volume > 0 && s.muted) s.muted = false;
+      applyGain();
+      syncVolume();
+    };
+    plRight.append(muteBtn, volInp);
+
+    function syncProgress() {
+      const tr = currentTrack();
+      const val = clamp(Math.floor(s.pos), 0, tr.duration);
+      seekInp.max = String(tr.duration);
+      seekInp.value = String(val);
+      seekInp.style.setProperty('--pct', ((val / tr.duration) * 100).toFixed(1) + '%');
+      curTimeEl.textContent = fmtSec(val);
+      totTimeEl.textContent = fmtSec(tr.duration);
+    }
+
+    function syncVolume() {
+      const pct = s.muted ? 0 : Math.round(s.volume * 100);
+      volInp.value = String(pct);
+      volInp.style.setProperty('--pct', pct + '%');
+      muteBtn.innerHTML = spIco(
+        pct === 0
+          ? 'M11 5 6 9H2v6h4l5 4V5ZM22 9l-6 6M16 9l6 6'
+          : 'M11 5 6 9H2v6h4l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14'
       );
-      press(fav, s.likes[i]);
-      item.append(el('span', 'dim', '1:00'));
+    }
+
+    function syncQueueVisibility() {
+      const show = s.showQueue || panel.classList.contains('big');
+      queuePane.hidden = !show;
+      press(qBtn, show);
+    }
+
+    function syncPlaybackUI() {
+      const tr = currentTrack();
+      const liked = !!s.likes[tr.id];
+      plThumb.src = getCoverUrl(tr);
+      plName.textContent = tr.name;
+      plArt.textContent = tr.artist + ' · ' + tr.mood;
+      plLike.classList.toggle('is-liked', liked);
+      plLike.innerHTML = spIco(liked ? 'M20 6 9 17l-5-5' : 'M12 5v14M5 12h14');
+      playBtn.innerHTML = run
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12 8 5.2Z"/></svg>';
+      playBtn.setAttribute('aria-label', run ? 'Pause' : 'Play');
+      shufBtn.classList.toggle('is-on', s.shuffle);
+      press(shufBtn, s.shuffle);
+      repBtn.classList.toggle('is-on', s.repeat);
+      press(repBtn, s.repeat);
+      app.classList.toggle('is-playing', run);
+      syncProgress();
+      syncVolume();
+
+      const heroPlay = stage.querySelector('.sp-hero-play');
+      if (heroPlay) {
+        heroPlay.innerHTML = playBtn.innerHTML;
+        heroPlay.setAttribute('aria-label', run ? 'Pause playlist' : 'Play playlist');
+      }
+      stage.querySelectorAll('.sp-row').forEach((r) => {
+        const active = r.dataset.id === tr.id;
+        r.classList.toggle('is-cur', active);
+        r.classList.toggle('is-playing', active && run);
+      });
+    }
+
+    function renderSidebar() {
+      side.replaceChildren();
+      side.append(el('div', 'sp-side-sec', 'Your Library'));
+      const likedCount = Object.values(s.likes).filter(Boolean).length;
+      for (const pl of Object.values(playlists)) {
+        const count =
+          pl.id === 'liked' ? likedCount : tracks.filter((t) => t.playlist === pl.id).length;
+        const b = el('button', 'sp-pl-item' + (s.playlist === pl.id ? ' is-on' : ''));
+        b.type = 'button';
+        const sample = pl.id === 'liked' ? tracks.find((t) => s.likes[t.id]) || tracks[0] : tracks.find((t) => t.playlist === pl.id);
+        b.innerHTML =
+          '<span class="sp-pl-ico" style="background:' +
+          pl.tint +
+          '">' +
+          (pl.id === 'liked' ? '♥' : pl.id === 'field' ? '≈' : '♪') +
+          '</span>' +
+          '<div class="sp-pl-txt"><b>' +
+          pl.name +
+          '</b><span>' +
+          count +
+          (count === 1 ? ' track' : ' tracks') +
+          '</span></div>';
+        if (sample && pl.id !== 'liked') {
+          const icoEl = b.querySelector('.sp-pl-ico');
+          icoEl.style.backgroundImage = 'url("' + getCoverUrl(sample) + '")';
+          icoEl.textContent = '';
+        }
+        b.onclick = () => {
+          s.playlist = pl.id;
+          s.query = '';
+          search.value = '';
+          renderAll();
+        };
+        side.append(b);
+      }
+    }
+
+    function renderStage() {
+      stage.replaceChildren();
+      const pl = playlists[s.playlist] || playlists.field;
+      const list = playlistTracks(s.playlist);
+      const tr = currentTrack();
+      const heroTrack = list.find((t) => t.id === tr.id) || list[0] || tr;
+
+      const hero = box(stage, 'sp-hero');
+      hero.style.setProperty('--sp-tint', s.query ? '#2c3d55' : heroTrack.tint || pl.tint);
+      const art = el('img', 'sp-hero-art');
+      art.alt = '';
+      art.src = getCoverUrl(heroTrack);
+      const meta = box(hero, 'sp-hero-meta');
+      meta.append(
+        el('span', 'sp-hero-kicker', s.query ? 'Search results' : 'Playlist'),
+        el('h2', 'sp-hero-title', s.query ? '"' + s.query.trim() + '"' : pl.name),
+        el('p', 'sp-hero-sub', pl.sub + ' · ' + list.length + (list.length === 1 ? ' track' : ' tracks'))
+      );
+
+      const hActs = box(meta, 'sp-hero-acts');
+      const hPlay = el('button', 'sp-hero-play');
+      hPlay.type = 'button';
+      hPlay.onclick = () => {
+        if (!list.length) return;
+        if (!list.some((t) => t.id === s.trackId)) pickTrack(list[0], true);
+        else togglePlay();
+      };
+      const hShuf = el('button', 'sp-hero-chip' + (s.shuffle ? ' is-on' : ''), 'Shuffle');
+      hShuf.type = 'button';
+      hShuf.onclick = () => {
+        s.shuffle = !s.shuffle;
+        renderStage();
+        syncPlaybackUI();
+      };
+      hActs.append(hPlay, hShuf);
+      hero.append(art, meta);
+
+      const tbl = box(stage, 'sp-tracks');
+      const head = box(tbl, 'sp-th');
+      head.innerHTML = '<span>#</span><span>Title</span><span>Mood</span><span></span><span>Time</span>';
+
+      if (!list.length) {
+        tbl.append(el('div', 'sp-empty', s.playlist === 'liked' ? 'Save a track with + to add it here.' : 'No matching tracks.'));
+      } else {
+        list.forEach((item, i) => {
+          const isCur = item.id === s.trackId;
+          const liked = !!s.likes[item.id];
+          const row = box(tbl, 'sp-row' + (isCur ? ' is-cur' : '') + (isCur && run ? ' is-playing' : ''));
+          row.dataset.id = item.id;
+
+          const num = box(row, 'sp-num');
+          num.innerHTML = '<span class="sp-idx">' + (i + 1) + '</span><span class="sp-eq"><i></i><i></i><i></i></span>';
+
+          const mainBtn = el('button', 'sp-track-btn');
+          mainBtn.type = 'button';
+          mainBtn.innerHTML =
+            '<img class="sp-row-art" src="' +
+            getCoverUrl(item) +
+            '" alt=""><span class="sp-row-txt"><b>' +
+            item.name +
+            '</b><small>' +
+            item.artist +
+            '</small></span>';
+          mainBtn.onclick = () => {
+            if (item.id === s.trackId) togglePlay();
+            else pickTrack(item, true);
+          };
+
+          const mood = el('span', 'sp-mood', item.mood);
+          const fav = el('button', 'sp-row-like' + (liked ? ' is-liked' : ''));
+          fav.type = 'button';
+          fav.title = liked ? 'Remove from Liked Songs' : 'Save to Liked Songs';
+          fav.setAttribute('aria-label', (liked ? 'Unlike ' : 'Like ') + item.name);
+          fav.innerHTML = spIco(liked ? 'M20 6 9 17l-5-5' : 'M12 5v14M5 12h14');
+          fav.onclick = (e) => {
+            e.stopPropagation();
+            s.likes[item.id] = !s.likes[item.id];
+            renderAll();
+          };
+          const dur = el('span', 'sp-dur', fmtSec(item.duration));
+          row.append(num, mainBtn, mood, fav, dur);
+        });
+      }
+    }
+
+    function renderQueue() {
+      queuePane.replaceChildren();
+      const tr = currentTrack();
+      queuePane.append(el('div', 'sp-q-head', 'Now Playing'));
+
+      const card = box(queuePane, 'sp-q-card');
+      const img = el('img', 'sp-q-art');
+      img.alt = '';
+      img.src = getCoverUrl(tr);
+      const info = box(card, 'sp-q-info');
+      info.innerHTML =
+        '<b>' +
+        tr.name +
+        '</b><span>' +
+        tr.artist +
+        '</span><small>' +
+        tr.mood +
+        ' · ' +
+        (tr.synth === 'pad' ? 'Web Audio synth pad' : 'Filtered field ambient') +
+        '</small>';
+      card.append(img, info);
+
+      queuePane.append(el('div', 'sp-q-head', 'Next in Queue'));
+      const upList = box(queuePane, 'sp-q-list');
+      const list = playlistTracks(s.playlist);
+      const pool = list.length ? list : tracks;
+      const curIdx = pool.findIndex((t) => t.id === tr.id);
+      const upcoming = [];
+      for (let i = 1; i <= Math.min(4, pool.length - 1); i++) {
+        upcoming.push(pool[(curIdx + i) % pool.length]);
+      }
+      upcoming.forEach((next) => {
+        const b = el('button', 'sp-q-row');
+        b.type = 'button';
+        b.innerHTML =
+          '<img src="' +
+          getCoverUrl(next) +
+          '" alt=""><span><b>' +
+          next.name +
+          '</b><small>' +
+          next.artist +
+          '</small></span>';
+        b.onclick = () => pickTrack(next, true);
+        upList.append(b);
+      });
+    }
+
+    function renderAll() {
+      renderSidebar();
+      renderStage();
+      renderQueue();
+      syncQueueVisibility();
+      syncPlaybackUI();
+    }
+
+    const onKey = (e) => {
+      if (e.code === 'Space' && !e.target.closest('input,textarea,button')) {
+        e.preventDefault();
+        togglePlay();
+      }
+    };
+    panel.addEventListener('keydown', onKey);
+
+    let lastBig = panel.classList.contains('big');
+    const resizeObs = new ResizeObserver(() => {
+      const nowBig = panel.classList.contains('big');
+      if (nowBig !== lastBig) {
+        lastBig = nowBig;
+        syncQueueVisibility();
+      }
     });
-    setCleanup(stop);
-    show();
+    resizeObs.observe(panel);
+
+    setEsc(() => {
+      if (s.query) {
+        s.query = '';
+        search.value = '';
+        renderStage();
+        return true;
+      }
+      return false;
+    });
+
+    setCleanup(() => {
+      stop();
+      resizeObs.disconnect();
+      panel.removeEventListener('keydown', onKey);
+    });
+
+    renderAll();
   }
   function other(tool, ctx) {
     const launchers = {

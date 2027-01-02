@@ -8761,3 +8761,713 @@
     padding: 12px 14px 16px;
   }
 }
+
+
+/* ============================================================================
+   Spotify Desktop Workspace
+   ============================================================================ */
+#mba-desktop .su-panel[data-app='spotify'] {
+  --sp-shell: light-dark(#eef0f2, #000000);
+  --sp-bg: light-dark(#ffffff, #121212);
+  --sp-bg-2: light-dark(#f6f7f8, #1a1a1a);
+  --sp-hover: light-dark(#eceef1, #242424);
+  --sp-player: light-dark(#fafafa, #0a0a0a);
+  --sp-rule: light-dark(#e2e4e8, #242424);
+  --sp-text: light-dark(#18181b, #ffffff);
+  --sp-muted: light-dark(#5f636b, #a7a7a7);
+  --sp-green: light-dark(#169c46, #1ed760);
+  width: min(862px, calc(100% - 28px));
+  height: min(412px, calc(100% - 18px));
+  border-radius: 12px;
+  background: var(--sp-shell);
+  color: var(--sp-text);
+}
+#mba-desktop .su-panel[data-app='spotify'] .su-header {
+  height: 36px;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  background: var(--sp-shell);
+  color: var(--sp-text);
+  border-bottom: 1px solid var(--sp-rule);
+  border-radius: 12px 12px 0 0;
+}
+#mba-desktop .su-panel[data-app='spotify'] .su-viewer {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 0 0 12px 12px;
+}
+#mba-desktop .su-panel[data-app='spotify'] .sp-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+#mba-desktop .su-panel[data-app='spotify'] .sp-mark {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  stroke: none;
+}
+#mba-desktop .su-panel[data-app='spotify'] .sp-mark circle {
+  stroke: none;
+}
+#mba-desktop .su-panel[data-app='spotify'] .sp-title-app {
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+#mba-desktop .su-panel[data-app='spotify'] input.sp-search {
+  flex: 0 1 220px;
+  min-width: 120px;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--sp-rule);
+  background: var(--sp-bg-2);
+  color: var(--sp-text);
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-size: 10.5px;
+  line-height: 1;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#mba-desktop .su-panel[data-app='spotify'] input.sp-search:focus {
+  border-color: var(--sp-green);
+}
+#mba-desktop .su-panel[data-app='spotify'] .su-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+#mba-desktop .su-panel[data-app='spotify'] .sp-head-btn {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--sp-rule);
+  background: var(--sp-bg-2);
+  color: var(--sp-muted);
+  font-size: 10.5px;
+  font-weight: 560;
+}
+#mba-desktop .su-panel[data-app='spotify'] .sp-head-btn:hover {
+  color: var(--sp-text);
+  background: var(--sp-hover);
+}
+#mba-desktop .su-panel[data-app='spotify'] .sp-head-btn[aria-pressed='true'] {
+  color: var(--sp-green);
+  border-color: color-mix(in srgb, var(--sp-green) 45%, transparent);
+}
+
+/* Main 3-Zone App + Player Bar */
+#mba-desktop .sp-app {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--sp-shell);
+  color: var(--sp-text);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  font-size: 11.5px;
+  line-height: 1.38;
+  text-align: left;
+}
+#mba-desktop .sp-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 6px;
+  padding: 6px 6px 0;
+}
+#mba-desktop .su-panel.big .sp-body {
+  gap: 8px;
+  padding: 8px 8px 0;
+}
+
+/* Left Library Sidebar */
+#mba-desktop .sp-side {
+  width: 174px;
+  flex: none;
+  border-radius: 9px;
+  background: var(--sp-bg);
+  border: 1px solid var(--sp-rule);
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: auto;
+}
+#mba-desktop .su-panel.big .sp-side {
+  width: 214px;
+  padding: 10px 8px;
+}
+#mba-desktop .sp-side-sec {
+  padding: 2px 6px 5px;
+  font-size: 10px;
+  font-weight: 680;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sp-muted);
+}
+#mba-desktop .sp-pl-item {
+  width: 100%;
+  padding: 6px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  transition: background-color 0.14s ease;
+}
+#mba-desktop .sp-pl-item:hover {
+  background: var(--sp-hover);
+}
+#mba-desktop .sp-pl-item.is-on {
+  background: var(--sp-hover);
+}
+#mba-desktop .sp-pl-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 5px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  background-size: cover;
+  background-position: center;
+}
+#mba-desktop .sp-pl-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+#mba-desktop .sp-pl-txt b {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--sp-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#mba-desktop .sp-pl-item.is-on .sp-pl-txt b {
+  color: var(--sp-green);
+}
+#mba-desktop .sp-pl-txt span {
+  font-size: 10px;
+  color: var(--sp-muted);
+}
+
+/* Center Stage */
+#mba-desktop .sp-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 9px;
+  background: var(--sp-bg);
+  border: 1px solid var(--sp-rule);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: thin;
+}
+#mba-desktop .sp-hero {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  padding: 14px 16px 12px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--sp-tint, #3f5f5a) 72%, var(--sp-bg)) 0%,
+    var(--sp-bg) 100%
+  );
+}
+#mba-desktop .su-panel.big .sp-hero {
+  padding: 22px 24px 18px;
+  gap: 18px;
+}
+#mba-desktop .sp-hero-art {
+  width: 88px;
+  height: 88px;
+  border-radius: 6px;
+  flex: none;
+  object-fit: cover;
+  box-shadow: 0 10px 26px rgb(0 0 0 / 34%);
+}
+#mba-desktop .su-panel.big .sp-hero-art {
+  width: 126px;
+  height: 126px;
+}
+#mba-desktop .sp-hero-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+#mba-desktop .sp-hero-kicker {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sp-text);
+  opacity: 0.8;
+}
+#mba-desktop .sp-hero-title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 780;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--sp-text);
+}
+#mba-desktop .su-panel.big .sp-hero-title {
+  font-size: 29px;
+}
+#mba-desktop .sp-hero-sub {
+  margin: 0;
+  font-size: 10.5px;
+  color: var(--sp-muted);
+}
+#mba-desktop .sp-hero-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+}
+#mba-desktop .sp-hero-play {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--sp-green);
+  color: #0b110d;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 14px rgb(0 0 0 / 26%);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+#mba-desktop .sp-hero-play:hover {
+  transform: scale(1.05);
+  filter: brightness(1.05);
+}
+#mba-desktop .sp-hero-play svg,
+#mba-desktop .sp-play-btn svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+  stroke: none;
+}
+#mba-desktop .sp-hero-chip {
+  height: 24px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--sp-rule);
+  background: var(--sp-bg-2);
+  color: var(--sp-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+#mba-desktop .sp-hero-chip:hover {
+  color: var(--sp-text);
+}
+#mba-desktop .sp-hero-chip.is-on {
+  color: var(--sp-green);
+  border-color: color-mix(in srgb, var(--sp-green) 50%, transparent);
+}
+
+/* Tracklist */
+#mba-desktop .sp-tracks {
+  padding: 0 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#mba-desktop .sp-th,
+#mba-desktop .sp-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 92px 26px 36px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+}
+#mba-desktop .sp-th {
+  font-size: 9.5px;
+  font-weight: 640;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sp-muted);
+  border-bottom: 1px solid var(--sp-rule);
+  margin-bottom: 3px;
+}
+#mba-desktop .sp-th span:last-child,
+#mba-desktop .sp-dur {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#mba-desktop .sp-row {
+  border-radius: 6px;
+  transition: background-color 0.12s ease;
+}
+#mba-desktop .sp-row:hover {
+  background: var(--sp-hover);
+}
+#mba-desktop .sp-row.is-cur {
+  background: color-mix(in srgb, var(--sp-green) 10%, transparent);
+}
+#mba-desktop .sp-num {
+  display: grid;
+  place-items: center;
+  color: var(--sp-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+#mba-desktop .sp-row.is-cur .sp-num {
+  color: var(--sp-green);
+}
+#mba-desktop .sp-eq {
+  display: none;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+}
+#mba-desktop .sp-eq i {
+  width: 2.5px;
+  border-radius: 2px;
+  background: var(--sp-green);
+  animation: spEq 0.72s ease-in-out infinite alternate;
+}
+#mba-desktop .sp-eq i:nth-child(1) {
+  height: 55%;
+  animation-delay: 0s;
+}
+#mba-desktop .sp-eq i:nth-child(2) {
+  height: 100%;
+  animation-delay: 0.22s;
+}
+#mba-desktop .sp-eq i:nth-child(3) {
+  height: 70%;
+  animation-delay: 0.42s;
+}
+@keyframes spEq {
+  from { transform: scaleY(0.32); transform-origin: bottom; }
+  to { transform: scaleY(1); transform-origin: bottom; }
+}
+#mba-desktop .sp-row.is-playing .sp-idx {
+  display: none;
+}
+#mba-desktop .sp-row.is-playing .sp-eq {
+  display: inline-flex;
+}
+#mba-desktop .sp-track-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  text-align: left;
+}
+#mba-desktop .sp-row-art {
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  flex: none;
+  object-fit: cover;
+}
+#mba-desktop .sp-row-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+#mba-desktop .sp-row-txt b {
+  font-size: 11.5px;
+  font-weight: 590;
+  color: var(--sp-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#mba-desktop .sp-row.is-cur .sp-row-txt b {
+  color: var(--sp-green);
+}
+#mba-desktop .sp-row-txt small {
+  font-size: 10px;
+  color: var(--sp-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#mba-desktop .sp-mood {
+  font-size: 10px;
+  color: var(--sp-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#mba-desktop .sp-row-like {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--sp-muted);
+}
+#mba-desktop .sp-row-like svg,
+#mba-desktop .sp-icon-btn svg {
+  width: 13px;
+  height: 13px;
+}
+#mba-desktop .sp-row-like:hover {
+  color: var(--sp-text);
+}
+#mba-desktop .sp-row-like.is-liked,
+#mba-desktop .sp-like-btn.is-liked {
+  color: var(--sp-green);
+}
+#mba-desktop .sp-dur {
+  font-size: 10.5px;
+  color: var(--sp-muted);
+}
+#mba-desktop .sp-empty {
+  padding: 24px 8px;
+  text-align: center;
+  color: var(--sp-muted);
+}
+
+/* Right Now Playing / Queue Panel */
+#mba-desktop .sp-queue {
+  width: 196px;
+  flex: none;
+  border-radius: 9px;
+  background: var(--sp-bg);
+  border: 1px solid var(--sp-rule);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+}
+#mba-desktop .su-panel.big .sp-queue {
+  width: 232px;
+  padding: 12px;
+}
+#mba-desktop .sp-q-head {
+  font-size: 10px;
+  font-weight: 680;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sp-muted);
+}
+#mba-desktop .sp-q-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--sp-rule);
+}
+#mba-desktop .sp-q-art {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 7px;
+  object-fit: cover;
+}
+#mba-desktop .sp-q-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+#mba-desktop .sp-q-info b {
+  font-size: 12.5px;
+  font-weight: 660;
+}
+#mba-desktop .sp-q-info span {
+  font-size: 10.5px;
+  color: var(--sp-muted);
+}
+#mba-desktop .sp-q-info small {
+  font-size: 9.5px;
+  color: var(--sp-green);
+  margin-top: 2px;
+}
+#mba-desktop .sp-q-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+#mba-desktop .sp-q-row {
+  width: 100%;
+  padding: 5px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+#mba-desktop .sp-q-row:hover {
+  background: var(--sp-hover);
+}
+#mba-desktop .sp-q-row img {
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  flex: none;
+  object-fit: cover;
+}
+#mba-desktop .sp-q-row span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+#mba-desktop .sp-q-row b {
+  font-size: 11px;
+  font-weight: 580;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#mba-desktop .sp-q-row small {
+  font-size: 9.5px;
+  color: var(--sp-muted);
+}
+
+/* Bottom Persistent Spotify Player Bar */
+#mba-desktop .sp-player {
+  flex: none;
+  height: 58px;
+  padding: 0 12px;
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(240px, 1.5fr) minmax(110px, 0.75fr);
+  align-items: center;
+  gap: 12px;
+  background: var(--sp-player);
+  border-top: 1px solid var(--sp-rule);
+}
+#mba-desktop .sp-pl-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+#mba-desktop .sp-pl-art {
+  width: 38px;
+  height: 38px;
+  border-radius: 5px;
+  flex: none;
+  object-fit: cover;
+}
+#mba-desktop .sp-pl-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+#mba-desktop .sp-pl-meta strong {
+  font-size: 11.5px;
+  font-weight: 620;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#mba-desktop .sp-pl-meta span {
+  font-size: 10px;
+  color: var(--sp-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#mba-desktop .sp-pl-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+#mba-desktop .sp-pl-btns {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#mba-desktop .sp-icon-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--sp-muted);
+  transition: color 0.14s ease;
+}
+#mba-desktop .sp-icon-btn:hover {
+  color: var(--sp-text);
+}
+#mba-desktop .sp-icon-btn.is-on {
+  color: var(--sp-green);
+}
+#mba-desktop .sp-play-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--sp-text);
+  color: var(--sp-bg);
+  display: grid;
+  place-items: center;
+  transition: transform 0.12s ease;
+}
+#mba-desktop .sp-play-btn:hover {
+  transform: scale(1.06);
+}
+#mba-desktop .sp-seek-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#mba-desktop .sp-time {
+  font-size: 9.5px;
+  color: var(--sp-muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 24px;
+}
+#mba-desktop .sp-time:last-child {
+  text-align: right;
+}
+#mba-desktop .sp-pl-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+#mba-desktop .su-panel[data-app='spotify'] input.sp-range {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--sp-green) 0 var(--pct, 0%),
+    light-dark(#d4d7dc, #464646) var(--pct, 0%) 100%
+  );
+  border: none;
+  padding: 0;
+  outline: none;
+  cursor: pointer;
+}
+#mba-desktop .su-panel[data-app='spotify'] input.sp-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sp-text);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 35%);
+}
+#mba-desktop .su-panel[data-app='spotify'] input.sp-vol {
+  max-width: 78px;
+}
+
+@container (max-width: 640px) {
+  #mba-desktop .sp-side,
+  #mba-desktop .sp-queue {
+    display: none;
+  }
+}
