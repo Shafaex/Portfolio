@@ -4789,159 +4789,49 @@ function createDesktop(root, apps, onActive) {
   }
 
   function codeApp(key) {
-    const newline = String.fromCharCode(10);
-    const defaults = {
-      html: [
-        '<article>',
-        '  <small>FIELD NOTES   /   06</small>',
-        '  <h1>Still life.</h1>',
-        '  <p>A morning at the studio.</p>',
-        '</article>'
-      ],
-      css: [
-        '.prism {',
-        '  background: linear-gradient(',
-        '    135deg,',
-        '#fff09b,',
-        '#ff6957,',
-        '#9828ef',
-        '  );',
-        '  border-radius: 38%;',
-        '}'
-      ],
-      js: [
-        'const options = {',
-        '  count: 135,',
-        '  speed: 2,',
-        '  twist: 6,',
-        '  color: "#57edff"',
-        '};',
-        '',
-        'drawSpiral(options);'
-      ]
+    // Keep the editor engine off the initial page and ignore late loads after a Dock switch.
+    const host = box(viewer, 'studio');
+    const loading = box(host, 'studio-loading', 'Opening ' + symbols[key] + '…');
+    let current = true;
+    cleanup = () => {
+      current = false;
     };
-    const original = defaults[key].join(newline),
-      s = (sessions[key] ??= { value: original }),
-      wrap = box(viewer, 'col');
-    const top = box(wrap, 'bar');
-    top.append(el('b', '', symbols[key]));
-    btn(top, 'Reset', () => {
-      area.value = s.value = original;
-      render();
-    });
-    const split = box(wrap, 'split'),
-      src = box(split, 'src'),
-      nums = box(src, 'nums'),
-      area = el('textarea', 'texteditor');
-    area.spellcheck = false;
-    area.value = s.value;
-    area.setAttribute('aria-label', 'Edit ' + symbols[key]);
-    src.append(area);
-    const live = box(split, 'col'),
-      h = box(live, 'bar', 'Preview'),
-      prev = box(live, 'desk');
-    prev.style.position = 'relative';
-    const status = box(wrap, 'bar');
-    status.style.cssText = 'background:#12649b;color:white;min-height:22px;padding:3px 11px';
-    let frame = 0,
-      run = false,
-      t = 0,
-      last = 0,
-      canvas = surface(640, 480);
-    const c = canvas.getContext('2d');
-    let spin = 2,
-      count = 135,
-      twist = 6,
-      color = '#57edff';
-    function plot() {
-      paintRect(c, 0, 0, 640, 480, '#0b1020');
-      for (let i = 0; i < count; i++) {
-        const f = i / count,
-          angle = f * twist * tau + t,
-          x = 320 + cos(angle) * f * 207,
-          y = 240 + sin(angle) * f * 207;
-        disk(c, x, y, 5 * f + 2, color);
-        disk(c, x, y, 13 * f + 5, color + '28');
-      }
-    }
-    function loop(now) {
-      t += Math.min(60, now - last) * spin * 0.001;
-      last = now;
-      plot();
-      frame = requestAnimationFrame(loop);
-    }
-    if (key === 'js') {
-      h.style.justifyContent = 'space-between';
-      const toggle = btn(h, 'Run', () => {
-        run = !run;
-        toggle.textContent = run ? 'Pause' : 'Run';
-        toggle.setAttribute('aria-label', toggle.textContent);
-        if (run) {
-          last = performance.now();
-          frame = requestAnimationFrame(loop);
-        } else cancelAnimationFrame(frame);
+    import('./playground.js')
+      .then(({ openStudio }) => {
+        if (!current) return;
+        loading.remove();
+        const editor = openStudio({
+          key,
+          host,
+          title,
+          controls,
+          session: (sessions[key] ??= {}),
+          box,
+          el,
+          button,
+          press,
+          ico
+        });
+        esc = editor.escape;
+        cleanup = editor.destroy;
+      })
+      .catch(() => {
+        if (!current) return;
+        controls.replaceChildren();
+        host.replaceChildren();
+        button(
+          host,
+          'Retry editor',
+          () => {
+            host.remove();
+            codeApp(key);
+          },
+          '',
+          'Could not open editor. Retry'
+        );
       });
-      cleanup = () => cancelAnimationFrame(frame);
-    }
-    function render() {
-      const v = (s.value = area.value),
-        lines = v.split(newline).length;
-      nums.textContent = Array.from({ length: lines }, (_, i) => i + 1).join(newline);
-      status.textContent =
-        key.toUpperCase() +
-        '      •      ' +
-        lines +
-        ' lines      •      ' +
-        { html: 'Article text', css: 'Gradient and radius', js: 'Spiral parameters' }[key];
-      prev.replaceChildren();
-      if (key === 'html') {
-        prev.style.cssText =
-          'position:relative;background:#f5ecd7;color:#392118;padding:18px;justify-content:start';
-        const paper = box(prev, 'fill'),
-          read = (k) => v.split('<' + k + '>')[1]?.split('</' + k + '>')[0] || '';
-        box(paper, '', read('small')).style.letterSpacing = '2px';
-        box(paper, '', read('h1')).style.cssText =
-          'font:italic clamp(27px,6cqw,69px)/1.15 Georgia;letter-spacing:-.06em';
-        box(paper, '', read('p')).style.font = '15px Georgia';
-        const a = surface(520, 170),
-          b = a.getContext('2d');
-        a.style.cssText = 'width:100%;margin-top:12px';
-        paper.append(a);
-        paintRect(b, 0, 0, 520, 170, '#e6c092');
-        disk(b, 350, 80, 77, '#ed5d23');
-        paintRect(b, 76, 45, 140, 151, '#093b31', 62);
-        paintRect(b, 21, 128, 290, 80, '#c73d19');
-        disk(b, 232, 150, 63, '#efe6cc');
-      } else if (key === 'css') {
-        const cols = v.match(/#[a-f0-9]{6}/gi) || ['#ff6644', '#8822dd'];
-        const angle = +(v.match(/(-?\d+)deg/)?.[1] || 0),
-          rad = clamp(+(v.match(/(\d+)%/)?.[1] || 0), 0, 50);
-        const gradient = 'linear-gradient(' + angle + 'deg,' + cols.join(',') + ')';
-        for (let i = 0; i < 8; i++) {
-          const p = box(prev);
-          p.style.cssText =
-            'position:absolute;width:min(53%,27cqw);aspect-ratio:1;box-shadow:0 3px 14px #10001c46;border-radius:' +
-            rad +
-            '%;transform:rotate(' +
-            i * 13 +
-            'deg) translateX(' +
-            (i * 5 - 18) +
-            '%);background:' +
-            gradient;
-        }
-      } else {
-        prev.append(canvas);
-        count = clamp(+(v.match(/count:\s*(\d+)/)?.[1] || 135), 1, 650);
-        twist = +(v.match(/twist:\s*(\d+)/)?.[1] || 6);
-        spin = +(v.match(/speed:\s*(-?[\d.]+)/)?.[1] || 2) || 0;
-        color = v.match(/#[a-f0-9]{6}/i)?.[0] || '#57edff';
-        plot();
-      }
-    }
-    area.oninput = render;
-    area.onscroll = () => (nums.style.transform = 'translateY(-' + area.scrollTop + 'px)');
-    render();
   }
+
   // Draw the focus app's landscape once per palette, independently of timer ticks.
   function focusScene(scene) {
     const key = 'focus-' + scene;
@@ -6121,7 +6011,9 @@ function createDesktop(root, apps, onActive) {
     // Keep the Dock's position stable for the minimize/restore animation.
     const fillScreen =
       expanded &&
-      ['fcp', 'illustrator', 'photoshop', 'figma', 'github', 'react-native'].includes(active?.dataset.tool) &&
+      ['fcp', 'illustrator', 'photoshop', 'figma', 'github', 'react-native', 'html', 'css', 'js'].includes(
+        active?.dataset.tool
+      ) &&
       !panel.hidden;
     root.classList.toggle('workspace-full', fillScreen);
     q('.mba-dock-floor').inert = visible && fillScreen;

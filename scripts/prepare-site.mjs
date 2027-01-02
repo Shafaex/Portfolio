@@ -14,6 +14,8 @@ const files = [
   'css/contact.css',
   'js/index.js',
   'js/desktop.js',
+  'js/playground.js',
+  'js/vendor/codemirror.js',
   'js/emotes.js',
   'js/projects.js',
   'js/contact.js',
